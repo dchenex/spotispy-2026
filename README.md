@@ -287,7 +287,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - 💡 **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
 - **14:55** · Time Machine: the Listening Ages play straight on, no extra press; lanes tightened so the last age clears the on-screen buttons
 - **15:00** · Titles never move during transitions: side titles and subheadings only fade, and the old slide's titles are gone before the new ones appear (checked on every transition: no overlapping text)
-- **15:00** · Taste Map → Fingerprint: avatars fly to their fingerprints, land, then slowly cross-fade into them; Time Machine subtitle shortened so it clears the toggle buttons
+- **15:00** · Taste Map → Fingerprint: avatars fly to their fingerprint cards and each one dissolves into its fingerprint as the shape grows out of it (and the reverse on the way out); Time Machine subtitle shortened so it clears the toggle buttons
+- **15:10** · Avatar flights end with a real fade on landing, not a pop
 
 ### Instagram page (`instagram.html`)
 
@@ -297,3 +298,4 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, through the day:** videos re-recorded after each deck change (tags, Taste Map, Fingerprint, Fest lineup and special guest, roast lines, trinkets).
 - **5 Dec, ~11:45:** higher-quality encode, lossless frame capture and standard colour tagging.
 - **5 Dec, 12:15:** added to this repo.
+- **5 Dec, 15:10:** video 10 (Fingerprint) shows the genre emojis with small labels, like the deck.
