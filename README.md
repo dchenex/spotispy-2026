@@ -72,17 +72,45 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 
 Every change to the show, oldest first (Pacific time). The full diffs are in the repo's commit history.
 
-### Before this repo (up to 4 Dec 2026)
+### Before this repo
 
-- First version of the show: data pulled from everyone's Top Songs 2026 playlists, 16 interactive slides, presentation mode with morphing transitions, and an Excel workbook of the data.
-- Avatars use first + last initials; trinkets (award and roast hats/glasses) worn from the Awards onward; the separate trinket sheet removed.
-- Artist Race scored at 1 point per song, with a call-out every 20 songs and contributor avatars sized by songs.
-- Transitions reworked: Intro → Crew title hand-off, Crew → Race as people-only, Race → Most Shared redone as a people-only morph.
-- Roast: friends without an award trinket on the second row, revealed in order; subheading "Boom, Roasted."; ROASTED stamp.
-- Fest poster: an epic reveal, headliners revealed automatically.
-- Thank You: a bigger finale.
-- A realistic iceberg; Iceberg and Taste Map swapped; intro credit "Brought to you by: Daniel Chen".
-- Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
+Times come from the project's file timestamps (Pacific time), so they're approximate to within a few minutes.
+
+**Wed 3 Dec 2026: data and planning**
+- **~20:40** · Project kickoff. Daniel's *Top Songs 2026* playlist pulled, with album, release type and date, global plays, explicit tag, label and each artist's monthly listeners.
+- **~21:40** · Tran, Israel, Josh, Hanni and Styles imported, with the same fields for every song.
+- **~21:45** · Inspiration notes written: about 400 lines of chart ideas focused on comparing friends rather than one stats page per person. Reference decks reviewed: SpotiSpy 2024 and GTML Seasons 1 and 2.
+- **~22:00** · First chart mockup gallery started.
+- **~22:20** · Extra song data researched: SongBPM covered tempo, key and mood for Daniel's 100 songs. Later dropped, so the show uses no audio-analysis data.
+- **~22:30** · Jacqulyn and Kevin imported (8 friends, 800 songs).
+- **~22:40** · First festival lineup algorithm: tiers by monthly listeners, shared artists first, then round-robin so everyone is represented.
+- **~23:00** · Chris and Katherine playlists pulled.
+
+**Thu 4 Dec 2026: the show gets built**
+- **~07:15** · Chris, Katherine and Lianne song details finished.
+- **~19:15** · Brett, Kelsey and Rechenna imported (14 friends, 1,400 songs).
+- **~20:00** · Mockup gallery rebuilt with four chart sets and the first trinkets (award hats and glasses).
+- **~20:15** · Apple Music genres matched for every song. Each one is an exact match on title, artist and length; no genre is guessed. They're grouped into radar genres.
+- **~20:30** · Real build starts: one interactive slide per topic on the real data, assembled into a single offline HTML file. This is the 16-slide structure: Intro, Crew, Artist Race, Most Shared, Awards, Roast, Time Machine, Iceberg, Taste Map, Fingerprint, Taste Twins, Fan Map, Who's the Hub, Guess Who, Fest and Thank You.
+- **~20:50** · Thank You slide first rendered.
+- **~21:15** · Roast lines drafted and approved (gentle and music-only).
+- **~21:30** · Animation pass: every slide gets a dramatic entrance, and avatars become the thread through the show.
+- **~21:45** · Transitions pass: avatars fly from slide to slide wearing their trinkets, and the page counter auto-hides.
+- **~22:00** · Genre groups refined.
+- **~22:05** · Guess Who rounds built: songs only one friend has, with clues, then the reveal.
+- **~22:40** · Iceberg redrawn to look like a real iceberg, from a reference photo.
+- **Through the evening** · Daniel's feedback applied:
+  - Avatars show first and last initials.
+  - Artist Race scores 1 point per song, with a call-out every 20 songs and contributor avatars sized by songs.
+  - The separate trinket sheet was removed.
+  - Intro → Crew title hand-off and the Race → Most Shared morph were redone.
+  - Roast: friends without trinkets on the second row, revealed in order; subheading "Boom, Roasted." and the ROASTED stamp.
+  - Fest poster: an epic reveal with automatic headliners.
+  - Thank You: a bigger finale.
+  - Iceberg and Taste Map swapped.
+  - Intro credit added.
+  - Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
+- **23:23** · This repo created with the show as `index.html`. From here on, every change is a commit.
 
 ### Fri 4 Dec 2026
 
