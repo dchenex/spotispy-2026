@@ -173,6 +173,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:35** · Taste match: pairs with nothing shared now score on genre mix alone (5–12%) instead of 0%
 - **13:40** · Most Shared: click an artist to list their songs on our lists (who has each, best rank)
 - **13:42** · Keyboard hint only on the opening slide, bottom-left; Most Shared highlights the row you clicked
+- **13:50** · Iceberg: video-style entrance (berg bobs up, tiers fill top to bottom, then the abyss bars); click a tier for its spotlight card
+- **13:50** · Most Shared: Group Wrapped playlist moved to the bottom-right corner
 
 ### Instagram page (`instagram.html`)
 

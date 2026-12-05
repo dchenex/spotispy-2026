@@ -2048,7 +2048,7 @@ defineChart({
     const artTop = [...ARTIST_FANS].sort((a, b) => b[1].length - a[1].length || d3.sum(b[1], x => x.c) - d3.sum(a[1], x => x.c)).slice(0, 10)
       .map(([a, fans]) => ({ key: "a" + a.id, title: a.name, sub: `${a.genre} · ${fmtN(a.listeners)} monthly listeners`, artist: a, fans: fans.slice().sort((x, y) => y.c - x.c).map(x => x.f), cnt: new Map(fans.map(x => [x.f, x.c])), rankOf: i => FRIENDS[i].songs.findIndex(s => s.artist === a) + 1 }));
     const rowY = k => 140 + k * 53, avX = j => 462 + j * 28; // 14 avatars end at x≈839, count follows at ≤x 850
-    const PX = 950, OFF_Y = 566, OFF_R = 12, offX = n => PX + 27 + n * 66; // "not on the board" cluster, under the callouts
+    const PX = 950, OFF_Y = 420, OFF_R = 12, offX = n => PX + 27 + n * 66; // "not on the board" cluster, under the callouts
     const anthem = songsTop[0], topA = artTop[0];
     const fanT = (j, s = 1) => `translate(${avX(j)},0) scale(${s})`;
     // one home avatar per friend: the highest row they appear in, else the "not on the board" cluster
@@ -2088,6 +2088,7 @@ defineChart({
     function panel(row, instant) {
       gP.selectAll("*").interrupt(); gP.selectAll("*").remove();
       curRow = row || null; paintRows();
+      gN.selectAll(".off,.offlbl,.offname").style("display", row ? "none" : null);
       const px = PX;
       if (row && mode === "artists") { artistSongs(row, instant); return; }
       if (row) {
@@ -2140,18 +2141,18 @@ defineChart({
         st.append("text").attr("text-anchor", "middle").attr("dy", ".36em").attr("font-size", 26).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", C.pink).text("TIE");
       }
       const playlist = [...SONG_FANS].filter(d => d[1].length >= 2).length;
-      panelTitle(c2, px, 385, "Group Wrapped playlist");
-      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 425).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
-      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 448).attr("font-size", 12).attr("fill", C.ink2).text("songs appear in 2+ friends' top 100s");
+      panelTitle(c2, px, 548, "Group Wrapped playlist"); // bottom-right corner of the slide
+      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 588).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
+      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 611).attr("font-size", 12).attr("fill", C.ink2).text("songs appear in 2+ friends' top 100s");
       // button: opens the group's shared-songs playlist on Spotify in a new tab (needs internet)
       const pl = c2.append("a").attr("href", "https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt").attr("target", "_blank").attr("rel", "noopener").attr("class", "plbtn").style("cursor", "pointer")
         .on("click", ev => ev.stopPropagation());
       // pill sized to its label: 20 px padding each side, sits just right of the big number
-      const plR = pl.append("rect").attr("x", px + 92).attr("y", 393).attr("height", 38).attr("rx", 19).attr("fill", C.violet);
-      const plT = pl.append("text").attr("y", 412).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
+      const plR = pl.append("rect").attr("x", px + 92).attr("y", 556).attr("height", 38).attr("rx", 19).attr("fill", C.violet);
+      const plT = pl.append("text").attr("y", 575).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
       const fitPl = () => { const w = plT.node().getComputedTextLength() + 40; plR.attr("width", w); plT.attr("x", px + 92 + w / 2 + .5); };
       fitPl(); document.fonts && document.fonts.ready.then(fitPl);
-      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text(hov(mode === "artists" ? "Click an artist to list their songs on our lists." : "Click a row to see where each friend ranks it."));
+      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 486).attr("font-size", 12).attr("fill", C.ink3).text(hov(mode === "artists" ? "Click an artist to list their songs on our lists." : "Click a row to see where each friend ranks it."));
     }
     function draw() {
       g.selectAll("*").interrupt(); gN.selectAll("*").interrupt();
@@ -3372,10 +3373,12 @@ defineChart({
     // ---- left tier labels ----
     const g = svg.append("g");
     const moreG = svg.append("g");
-    tiers.forEach((t, k) => {
-      const [b0, b1] = bands[k], my = (b0 + b1) / 2;
-      g.append("text").attr("x", 140).attr("y", my - 14).attr("font-size", 14).attr("font-weight", 900).attr("fill", C.ink).text(t[3]);
-      g.append("text").attr("x", 140).attr("y", my + 3).attr("font-size", 12).attr("fill", C.ink2).text(t[2] + " listeners");
+    const tierLab = tiers.map((t, k) => {
+      const [b0, b1] = bands[k], my = (b0 + b1) / 2, lg = g.append("g").attr("class", "clickable").on("click", ev => { ev.stopPropagation(); spotlight(spot === k ? null : k); });
+      lg.append("rect").attr("x", 134).attr("y", my - 32).attr("width", 128).attr("height", 40).attr("fill", "transparent");
+      lg.append("text").attr("class", "tname").attr("x", 140).attr("y", my - 14).attr("font-size", 14).attr("font-weight", 900).attr("fill", C.ink).text(t[3]);
+      lg.append("text").attr("x", 140).attr("y", my + 3).attr("font-size", 12).attr("fill", C.ink2).text(t[2] + " listeners");
+      return lg;
     });
 
     const gN = svg.append("g");
@@ -3463,21 +3466,52 @@ defineChart({
 
     htmlCtrl(content, 950, 92, [["all", "All artists"], ["shared", "Shared only"]], k => { onlyShared = k === "shared"; draw(); namesIn(); }, "all");
     function upd(s) { if (nameSel) nameSel.attr("opacity", r => s === null || r.e.fans.some(fc => fc.f === s) ? 1 : 0.12); rowsA.attr("opacity", d => s === null || d.f.id === s ? 1 : .3); }
-    function namesIn() { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + 60})`).transition().delay(r => r.y * 1.5 + Math.random() * 150).duration(700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
+    function namesIn(slow) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? 700 + (r.y - APEX) * 2.2 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
+    // ---- tier spotlight (click a tier label): dashed frame, other tiers dim, a fact card ----
+    let spot = null;
+    const hl = svg.append("rect").attr("x", 132).attr("width", 948).attr("rx", 12).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 2.5).attr("stroke-dasharray", "9 6").attr("opacity", 0).attr("pointer-events", "none");
+    const cardG = svg.append("g").attr("pointer-events", "none");
+    svg.on("click.spot", () => { if (spot !== null) spotlight(null); });
+    function spotlight(k) {
+      spot = k; cardG.selectAll("*").interrupt().remove();
+      tierLab.forEach((lg, j) => lg.select(".tname").transition().duration(200).attr("fill", j === k ? C.pink : C.ink));
+      if (k === null) { hl.transition().duration(200).attr("opacity", 0); upd(SEL); return; }
+      const [b0, b1] = bands[k];
+      hl.attr("y", b0 + 3).attr("height", b1 - b0 - 6).attr("opacity", 0).transition().duration(250).attr("opacity", 1);
+      nameSel.transition().duration(300).attr("opacity", r => r.e.tier === k ? 1 : .15);
+      const pool = entries.filter(e => e.tier === k), shared = pool.filter(e => e.fans.length > 1).length;
+      const pick = k === 0 ? d3.greatest(pool, e => e.a.listeners) : d3.least(pool, e => e.a.listeners);
+      const who = d3.greatest(FRIENDS, f => pool.filter(e => e.fans.some(fc => fc.f === f.id)).length), whoN = pool.filter(e => e.fans.some(fc => fc.f === who.id)).length;
+      const lines = [
+        [`${tiers[k][3]} · ${tiers[k][2]} listeners`, 15, 900, C.pink],
+        [`${pool.length} artists, ${shared} shared by 2+ friends`, 13, 700, C.ink],
+        [pick ? `${k === 0 ? "Biggest" : "Deepest"}: ${trunc(pick.a.name, 24)} · ${fmtN(pick.a.listeners)}` : "", 13, 700, C.ink],
+        [pick ? `${FRIENDS[pick.fans[0].f].name}'s pick` : "", 11.5, 600, C.ink2],
+        [`Lives here most: ${who.name} (${whoN} artist${whoN === 1 ? "" : "s"})`, 13, 800, who.color]
+      ].filter(l => l[0]);
+      const cw = 360, ch = 26 + lines.length * 21, cxC = cx, cy = k >= 2 ? b0 - ch - 10 : b1 + 10;
+      const c = cardG.append("g").attr("opacity", 0).attr("transform", `translate(${cxC - cw / 2},${cy + 12})`);
+      c.append("rect").attr("width", cw).attr("height", ch).attr("rx", 12).attr("fill", "#16161C").attr("fill-opacity", .96).attr("stroke", C.pink).attr("stroke-width", 2);
+      lines.forEach(([t, fs, fw, col], i) => c.append("text").attr("x", 18).attr("y", 28 + i * 21).attr("font-size", fs).attr("font-weight", fw).attr("fill", col).text(t));
+      c.transition().duration(300).ease(d3.easeBackOut.overshoot(1.3)).attr("opacity", 1).attr("transform", `translate(${cxC - cw / 2},${cy})`);
+    }
     function enter() {
+      spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.select(".tname").attr("fill", C.ink));
       // the berg bobs up and settles at the waterline; two ripples spread from it
-      [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,34)").transition().duration(1300).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
+      [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,40)").transition().duration(1400).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
       ripG.selectAll("*").interrupt().remove();
       [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
         .transition().delay(250 + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
-      namesIn();
-      // the abyss bars grow from the avatars
+      namesIn(true);
+      tierLab.forEach((lg, k) => lg.interrupt().attr("opacity", 0).attr("transform", "translate(-16,0)").transition().delay(600 + (bands[k][0] - APEX) * 2.2).duration(450).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", null));
+      moreG.interrupt().attr("opacity", 0).transition().delay(2300).duration(400).attr("opacity", 1);
+      // the abyss bars grow from the avatars once the berg is full
       rowsA.each(function (d, i) {
-        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(500 + i * 40).duration(600).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
-        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(900 + i * 40).duration(300).attr("opacity", 1);
+        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(2200 + i * 45).duration(600).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
+        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(2600 + i * 45).duration(300).attr("opacity", 1);
       });
     }
-    function reset() { rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
+    function reset() { spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); });
     return {
