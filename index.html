@@ -237,14 +237,15 @@ const PAIRS = [];
 const MATCH = d3.range(N).map(() => Array(N).fill(null));
 for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const p = pairStats(i, j); p.a = i; p.b = j; PAIRS.push(p); MATCH[i][j] = MATCH[j][i] = p; }
 // taste match % = 85% shared songs + artists (rank-weighted, as before) + 15% genre-mix similarity (the Fingerprint radar overlap).
-// Shared songs and artists dominate; genres only nudge pairs that already share something. Nothing shared = 0% (Daniel's call).
+// Shared songs and artists dominate; genres give every pair a base, so pairs with nothing shared still score a little (Daniel's call).
 { const W_SHARE = 0.85, W_GENRE = 0.15;
   const sx = d3.extent(PAIRS, p => Math.sqrt(p.raw));
   PAIRS.forEach(p => { const A = FRIENDS[p.a], B = FRIENDS[p.b]; p.genreSim = d3.sum(A.genreShare, (v, i) => Math.min(v, B.genreShare[i])); });
   const gx = d3.extent(PAIRS, p => p.genreSim);
-  PAIRS.forEach(p => { p.shareN = (Math.sqrt(p.raw) - sx[0]) / (sx[1] - sx[0]); p.genreN = (p.genreSim - gx[0]) / (gx[1] - gx[0]); p.score = W_SHARE * p.shareN + W_GENRE * p.genreN; });
-  const live = PAIRS.filter(p => p.raw > 0), cx = d3.extent(live, p => p.score);
-  PAIRS.forEach(p => p.pct = p.raw > 0 ? Math.round(12 + 84 * (p.score - cx[0]) / (cx[1] - cx[0])) : 0); }
+  PAIRS.forEach(p => { p.shareN = (Math.sqrt(p.raw) - sx[0]) / (sx[1] - sx[0]); p.genreN = p.genreSim; /* raw overlap (0–1): any two mixes share something, so nobody lands on 0 */ p.score = W_SHARE * p.shareN + W_GENRE * p.genreN; });
+  // every pair gets a score: pairs with nothing shared still earn their genre-mix part (up to ~15%)
+  const cmax = d3.max(PAIRS, p => p.score);
+  PAIRS.forEach(p => p.pct = Math.round(96 * p.score / cmax)); }
 FRIENDS.forEach(f => { f.twin = d3.greatest(d3.range(N).filter(j => j !== f.id), j => MATCH[f.id][j].pct); });
 
 // hierarchical (average-linkage) leaf order for the matrix
@@ -3929,7 +3930,7 @@ defineChart({
 // ---------- 8. TASTE TWINS MATRIX ----------
 defineChart({
   num: 11, key: "matrix", name: "Taste Twins Matrix", vtitle: "Taste Twins",
-  sub: "Who matches who<small>0% = nothing in common · otherwise 12–96%: mostly shared songs (rank-weighted) + shared artists, a little genre mix</small>",
+  sub: "Who matches who<small>Match % = mostly shared songs (rank-weighted) + shared artists, plus genre mix · pairs with nothing shared score on genres alone</small>",
   caption: "Friend-by-friend compatibility heatmap ordered by taste cluster; hover a cell for the song that brings the pair together, click it to list their shared songs with the ones ONLY those two share flagged first.",
   build({ svg, content }) {
     const cs = Math.min(35, Math.floor(480 / FRIENDS.length)), x0 = 172, y0 = 140, AR = 13, px = 720, PW = 520;
@@ -3979,7 +3980,7 @@ defineChart({
       const notes = gPanel.append("g").attr("transform", `translate(${px},450)`);
       panelTitle(notes, 0, 0, "Reading the grid");
       const line = (y, html) => notes.append("text").attr("y", y).attr("font-size", 12).attr("fill", C.ink2).html(html);
-      line(24, `${noSong} of ${PAIRS.length} pairs share no songs at all; ${floor} share nothing, not even an artist (0%).`);
+      line(24, `${noSong} of ${PAIRS.length} pairs share no songs; ${floor} share no artists either (${d3.min(PAIRS.filter(p => !p.raw), p => p.pct) ?? 0}–${d3.max(PAIRS.filter(p => !p.raw), p => p.pct) ?? 0}%, genres only).`);
       if (loners.length) line(44, `Still looking for a twin: ` + loners.map(f => `<tspan fill="${f.color}" font-weight="700">${f.name}</tspan> (best ${MATCH[f.id][f.twin].pct}% w/ ${FRIENDS[f.twin].name})`).join(", ") + ".");
       line(64, "Hover a cell for your song in common · click it for the full list.");
       // legend over the real range
@@ -3987,7 +3988,7 @@ defineChart({
       panelTitle(lg, 0, 0, "Match %");
       const ext = d3.extent(PAIRS, p => p.pct), steps = d3.range(ext[0], ext[1] + 0.01, (ext[1] - ext[0]) / 11);
       steps.forEach((v, k) => lg.append("rect").attr("x", k * 40).attr("y", 12).attr("width", 38).attr("height", 14).attr("rx", 3).attr("fill", HEAT(v)));
-      [[0, ext[0] + "% · nothing shared"], [steps.length - 1, ext[1] + "% · closest pair"]].forEach(([k, t], q) => lg.append("text").attr("x", q ? k * 40 + 38 : 0).attr("y", 44).attr("text-anchor", q ? "end" : "start").attr("font-size", 11).attr("fill", C.ink2).text(t));
+      [[0, ext[0] + "% · least alike"], [steps.length - 1, ext[1] + "% · closest pair"]].forEach(([k, t], q) => lg.append("text").attr("x", q ? k * 40 + 38 : 0).attr("y", 44).attr("text-anchor", q ? "end" : "start").attr("font-size", 11).attr("fill", C.ink2).text(t));
     }
     function panelPair(d) {
       gPanel.selectAll("*").remove();

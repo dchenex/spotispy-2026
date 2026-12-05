@@ -170,6 +170,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:30** · Chart pass: Most Shared calls the 3-way tie a 3-way tie; Network Graph labels no longer overlap; Time Machine uses the Taste Map's log time axis; Taste Twins leaves 0% cells blank; Fan Map ribbons brighten with how much a pair shares; Artist Race opens on a "Who takes #1?" teaser
 - **13:30** · Taste match now blends in genre-mix similarity (15%) on top of shared songs and artists (85%)
 - **13:30** · Fest poster: "Group Chat Valley" (no "The"); link preview image updated to match
+- **13:35** · Taste match: pairs with nothing shared now score on genre mix alone (5–12%) instead of 0%
 
 ### Instagram page (`instagram.html`)
 
