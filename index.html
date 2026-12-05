@@ -722,19 +722,25 @@ const TRINKET_DEFS = {
       k.ell(0, -1.74, .56, .1, "#4A4560");
       k.sparkle(.74, -1.62, .13, TK.white, .3);
     } },
-  headbeanie: { slot: "head", label: "Headphones", award: "Day-One Listener", top: -1.2, anchor: -.72, colors: [TK.green, TK.white, "#8FF0B4", TK.pink],
+  headbeanie: { award: "Day-One Listener", slot: "head", label: "Headphones", top: -1.24, anchor: -.72, colors: [TK.green, TK.white, "#8FF0B4", TK.pink],
     draw(k) {
-      // padded headband over the top of the head
-      k.line("M-.98,-.3 C-1.02,-1.3 1.02,-1.3 .98,-.3", TK_INK, .24 + 2 * k.sw);
-      k.line("M-.98,-.3 C-1.02,-1.3 1.02,-1.3 .98,-.3", "#2A2A33", .24);
-      k.line("M-.62,-.9 C-.3,-1.04 .3,-1.04 .62,-.9", TK.green, .07);
-      k.hl("M-.5,-.98 Q-.2,-1.06 .1,-1.06", .04, .6);
+      // headband: dark shell, padded underside with stitching, highlight
+      k.line("M-.94,-.36 C-1.0,-1.36 1.0,-1.36 .94,-.36", TK_INK, .22 + 2 * k.sw);
+      k.line("M-.94,-.36 C-1.0,-1.36 1.0,-1.36 .94,-.36", "#2C2C36", .22);
+      k.line("M-.62,-.9 C-.34,-1.08 .34,-1.08 .62,-.9", "#43434F", .11);
+      if (k.fine) k.line("M-.58,-.92 C-.32,-1.06 .32,-1.06 .58,-.92", "#6A6A78", .015, { op: .9 }).attr("stroke-dasharray", ".05 .05");
+      k.hl("M-.78,-.86 C-.62,-1.08 -.3,-1.16 0,-1.16", .045, .55);
       [-1, 1].forEach(s => {
         const X = x => x * s;
-        k.part(`M${X(.8)},-.62 L${X(.8)},.02 Q${X(.8)},.1 ${X(.88)},.1 L${X(1.14)},.1 Q${X(1.24)},.1 ${X(1.24)},-.02 L${X(1.24)},-.52 Q${X(1.24)},-.66 ${X(1.1)},-.66 L${X(.88)},-.66 Q${X(.8)},-.66 ${X(.8)},-.62Z`, "#2A2A33",
-          [[`M${X(.94)},-.6 L${X(1.12)},-.6 Q${X(1.18)},-.6 ${X(1.18)},-.52 L${X(1.18)},-.02 Q${X(1.18)},.04 ${X(1.12)},.04 L${X(.94)},.04Z`, TK.green], [`M${X(1.08)},-.6 L${X(1.12)},-.6 Q${X(1.18)},-.6 ${X(1.18)},-.52 L${X(1.18)},-.02 Q${X(1.18)},.04 ${X(1.12)},.04 L${X(1.08)},.04Z`, TK.greenD]],
-          [[`M${X(1.0)},-.5 L${X(1.0)},-.1`, .045, .85]]);
-        if (k.idle) { const wv = k.at(X(1.36), -.28); wv.g.attr("transform", `translate(${X(1.36)},-.28) scale(${s},1)`); wv.line("M0,-.16 Q.1,0 0,.16", TK.green, .055, { cls: "tk-wave" }); wv.line("M.13,-.28 Q.3,0 .13,.28", TK.green, .055, { cls: "tk-wave tk-wave2" }); }
+        // metal slider
+        k.part(`M${X(.86)},-.5 L${X(1.0)},-.5 L${X(1.0)},-.36 L${X(.86)},-.36Z`, "#B9BCC8", [[`M${X(.94)},-.5 L${X(1.0)},-.5 L${X(1.0)},-.36 L${X(.94)},-.36Z`, "#8E92A3"]]);
+        // ear cup: rounded shell, black cushion against the head, green cap with gloss
+        const cup = `M${X(.78)},-.34 Q${X(.78)},-.5 ${X(.94)},-.5 L${X(1.16)},-.5 Q${X(1.32)},-.5 ${X(1.32)},-.34 L${X(1.32)},.16 Q${X(1.32)},.32 ${X(1.16)},.32 L${X(.94)},.32 Q${X(.78)},.32 ${X(.78)},.16Z`;
+        k.part(cup, "#2C2C36", [[`M${X(.78)},-.5 L${X(.9)},-.5 L${X(.9)},.32 L${X(.78)},.32Z`, "#15151A"]]);
+        k.part(`M${X(.96)},-.36 Q${X(.96)},-.42 ${X(1.02)},-.42 L${X(1.16)},-.42 Q${X(1.25)},-.42 ${X(1.25)},-.32 L${X(1.25)},.14 Q${X(1.25)},.24 ${X(1.16)},.24 L${X(1.02)},.24 Q${X(.96)},.24 ${X(.96)},.18Z`, TK.green,
+          [[`M${X(1.15)},-.42 L${X(1.16)},-.42 Q${X(1.25)},-.42 ${X(1.25)},-.32 L${X(1.25)},.14 Q${X(1.25)},.24 ${X(1.16)},.24 L${X(1.15)},.24Z`, TK.greenD], [`M${X(1.12)},-.42 L${X(1.25)},-.42 L${X(1.25)},.24 L${X(1.12)},.24Z`, TK.greenD]], [[`M${X(1.03)},-.32 L${X(1.03)},.08`, .045, .85]]);
+        k.circ(X(1.1), -.09, .06, "#0E5A2A", { stroke: false, op: .7 });
+        if (k.idle) { const wv = k.at(X(1.44), -.09); wv.g.attr("transform", `translate(${X(1.44)},-.09) scale(${s},1)`); wv.line("M0,-.14 Q.09,0 0,.14", TK.green, .05, { cls: "tk-wave" }); wv.line("M.12,-.25 Q.27,0 .12,.25", TK.green, .05, { cls: "tk-wave tk-wave2" }); }
       });
     } },
   vinylglasses: { slot: "eyes", label: "Vinyl-record glasses", award: "Singles Stan", anchor: -.42, colors: [TK.green, "#2A2A33", TK.white, TK.pink],
@@ -760,26 +766,42 @@ const TRINKET_DEFS = {
     } },
   sunglasses: { slot: "eyes", label: "Deal With It shades", award: "Parental Advisory", anchor: -.42, colors: ["#111114", TK.white, TK.pink, TK.gold],
     draw(k) {
-      // the meme's 8-bit shades: one full top row, two stepped lenses, white pixel glints
-      const P = .095, X0 = -8 * P, Y0 = -.62;
-      const rows = [[[0, 15]], [[0, 6], [9, 15]], [[1, 6], [10, 15]], [[2, 5], [11, 14]]];
+      const P = .1, X0 = -8 * P, Y0 = -.64;
       const px = (c0, c1, r) => `M${(X0 + c0 * P).toFixed(3)},${(Y0 + r * P).toFixed(3)} h${((c1 - c0 + 1) * P).toFixed(3)} v${P} h${(-(c1 - c0 + 1) * P).toFixed(3)}Z`;
+      // the meme's shape: a solid brow bar, then two lenses that step in at the bottom
+      const rows = [[[-1, 16]], [[0, 6], [9, 15]], [[0, 6], [9, 15]], [[1, 5], [10, 14]]];
       const body = rows.flatMap((runs, r) => runs.map(([a, b]) => px(a, b, r))).join(" ");
-      k.fillOnly(body, "#111114");
-      if (k.fine) [[2, 3, 1], [3, 3, 2], [11, 12, 1], [12, 12, 2]].forEach(([a, b, r]) => k.fillOnly(px(a, b, r), TK.white));
-      else [[2, 2, 1], [11, 11, 1]].forEach(([a, b, r]) => k.fillOnly(px(a, b, r), TK.white));
-      k.fillOnly(px(-1, -1, 0) + " " + px(16, 16, 0), "#111114"); // arms
+      k.g.append("path").attr("d", body).attr("fill", "rgba(0,0,0,.28)").attr("transform", "translate(.035,.05)"); // soft drop shadow
+      k.fillOnly(body, "#0E0E11");
+      k.fillOnly(px(0, 15, 0), "#1E1E24"); // brow bar a touch lighter so the lenses read as lenses
+      // staircase glints, top-left of each lens
+      const g = k.fine ? [[1, 2, 1], [2, 3, 2], [10, 11, 1], [11, 12, 2]] : [[1, 1, 1], [10, 10, 1]];
+      g.forEach(([a, b, r]) => k.fillOnly(px(a, b, r), TK.white));
     } },
-  showercap: { slot: "head", label: "Shower cap", award: "Squeaky Clean", top: -1.62, anchor: -.72, colors: ["#9FE7F5", TK.white, "#FFE14D", "#C9F4FF"],
+  showercap: { award: "Squeaky Clean", slot: "head", label: "Shower cap", grow: .84, top: -1.57, anchor: -.62, colors: ["#9FE7F5", TK.white, "#FFE14D", "#C9F4FF"],
     draw(k0) {
-      const k = k0.at(0, -.13); // lifted so the frilly edge clears the monogram
-      k.part("M-1.04,-.52 C-1.2,-1.58 1.2,-1.58 1.04,-.52 Q0,-.34 -1.04,-.52Z", "#9FE7F5", [["M.35,-1.3 C.9,-1.22 1.12,-.9 1.04,-.52 Q.85,-.46 .66,-.44 C.72,-.82 .62,-1.12 .35,-1.3Z", "#6CCBE0"]], [["M-.74,-.9 Q-.6,-1.18 -.28,-1.3", .08]]);
-      if (k.fine) [[-.5, -.8], [-.1, -1.1], [.3, -.78], [-.62, -1.12], [.6, -1.05], [.05, -.72]].forEach(([x, y]) => k.circ(x, y, .055, TK.white, { stroke: false, op: .9 }));
-      // frilly elastic edge
-      d3.range(11).forEach(i => { const t = i / 10, x = -1.04 + 2.08 * t, y = -.52 + 2 * t * (1 - t) * .18 * 2 / 2 + 2 * t * (1 - t) * .18 * 0; k.circ(x, y + 2 * t * (1 - t) * .18, .085, TK.white, { w: k.sw * .8 }); });
-      // rubber duck on top
-      if (k.r >= 12) { const d = k.at(.42, -1.38); d.ell(0, 0, .2, .13, "#FFE14D"); d.circ(.12, -.15, .1, "#FFE14D"); d.part("M.2,-.16 L.32,-.13 L.2,-.1Z", "#FF8A2B"); if (k.fine) d.circ(.14, -.18, .02, TK_INK, { stroke: false }); }
-      if (k.idle) [[-.9, -1.3, .07, 0], [-1.05, -1.0, .05, .8], [.95, -1.4, .06, 1.5]].forEach(([x, y, rr, dl]) => k.at(x, y).circ(0, 0, rr, "rgba(255,255,255,.25)", { stroke: "#E6FAFF", w: .02, cls: "tk-bubble" }).style("animation-delay", dl + "s"));
+      const k = k0.at(0, -.02); // snug on the head (the whole cap is scaled down around its hem)
+      // elastic ruffle: one scalloped band
+          const N = 12, pts = d3.range(N + 1).map(i => { const t = i / N, x = -1.08 + 2.16 * t; return [x, -.5 + 4 * t * (1 - t) * .16]; });
+          let d = `M${pts[0][0]},${pts[0][1] - .05}`;
+          pts.slice(1).forEach((p, i) => { const q = pts[i]; d += ` Q${((q[0] + p[0]) / 2).toFixed(3)},${((q[1] + p[1]) / 2 + .14).toFixed(3)} ${p[0].toFixed(3)},${(p[1] - .05).toFixed(3)}`; });
+          d += ` L${pts[N][0]},${pts[N][1] - .12} Q0,${-.5 + .16 - .17} ${pts[0][0]},${pts[0][1] - .12}Z`;
+          k.part(d, TK.white, [], []);
+      const dome = "M-1.06,-.52 C-1.24,-1.0 -.86,-1.52 0,-1.52 C.86,-1.52 1.24,-1.0 1.06,-.52 Q0,-.32 -1.06,-.52Z";
+      k.part(dome, "#A8EAF7", [["M.3,-1.5 C.9,-1.42 1.2,-1.0 1.06,-.52 Q.86,-.46 .66,-.43 C.78,-.9 .66,-1.24 .3,-1.5Z", "#7FD4E8"], ["M-1.06,-.52 Q0,-.32 1.06,-.52 L1.04,-.62 Q0,-.44 -1.04,-.62Z", "#8FDCEC"]],
+        [["M-.76,-.92 Q-.62,-1.24 -.26,-1.38", .09, .85], ["M-.5,-1.3 Q-.4,-1.34 -.32,-1.36", .04, .6]]);
+      // gathered pleats
+      if (k.fine) [-.7, -.42, -.14, .14, .42, .7].forEach(x => k.line(`M${x},${-.5 + (1 - x * x) * .1} Q${x * .92},${-.76} ${x * .8},${-.9 + Math.abs(x) * .16}`, "#6CC6DB", .03, { op: .75 }));
+      // polka dots
+      if (k.fine) [[-.52, -1.02], [-.12, -1.26], [.3, -1.02], [.64, -1.2], [.0, -.8], [-.78, -.72], [.78, -.74]].forEach(([x, y]) => k.circ(x, y, .06, "#E8FBFF", { stroke: false, op: .95 }));
+      // rubber duck
+      if (k.r >= 12) {
+        const u = k.at(.44, -1.5);
+        u.part("M-.26,.02 C-.3,.14 .2,.18 .26,.04 C.3,-.06 .16,-.1 .08,-.06 C-.04,-.02 -.18,-.12 -.32,-.12 C-.28,-.06 -.26,-.02 -.26,.02Z", "#FFD84A", [["M-.26,.06 C-.1,.14 .16,.14 .26,.04 C.2,.16 -.18,.16 -.26,.06Z", "#F0B400"]]);
+        u.circ(.12, -.15, .11, "#FFD84A"); u.part("M.21,-.16 L.32,-.13 Q.33,-.1 .3,-.09 L.2,-.11Z", "#FF8A2B");
+        if (k.fine) { u.circ(.15, -.18, .022, TK_INK, { stroke: false }); u.line("M-.12,-.01 Q-.02,.04 .06,-.01", "#E0A800", .025); }
+      }
+      if (k.idle) [[-.92, -1.36, .07, 0], [-1.1, -1.04, .05, .8], [.98, -1.44, .06, 1.5]].forEach(([x, y, rr, dl]) => k.at(x, y).circ(0, 0, rr, "rgba(255,255,255,.35)", { stroke: "#E6FAFF", w: .02, cls: "tk-bubble" }).style("animation-delay", dl + "s"));
     } },
   visor: { slot: "head", face: true, label: "Runner's visor", award: "Marathoner", top: -.9, anchor: -.6, colors: [TK.pink, TK.white, TK.green, "#8FD8FF"],
     draw(k) {
@@ -790,7 +812,7 @@ const TRINKET_DEFS = {
       const drop = tkKit(k.at(.84, -.02).g.append("g").attr("class", k.idle ? "tk-drip" : null), k.r);
       drop.path("M0,-.13 Q.09,-.01 .075,.04 A.075,.075 0 0 1 -.075,.04 Q-.09,-.01 0,-.13Z", "#8FD8FF", { w: k.sw * .8 });
     } },
-  propeller: { slot: "head", label: "Propeller beanie", award: "Short Attention Span", top: -1.62, anchor: -.72, colors: ["#FFC83D", "#2D7BFF", TK.pink, TK.green],
+  propeller: { slot: "head", label: "Propeller beanie", award: "Short Attention Span", grow: .86, top: -1.48, anchor: -.62, colors: ["#FFC83D", "#2D7BFF", TK.pink, TK.green],
     draw(k) {
       k.line("M0,-1.26 L0,-1.46", TK_INK, .06 + 2 * k.sw); k.line("M0,-1.26 L0,-1.46", "#8A8A99", .06);
       tkBeanie(k, { base: "#FFC83D", shade: "#E39A14", cuff: "#2D7BFF", cuffD: "#1F5CCB",
@@ -962,17 +984,25 @@ const TRINKET_DEFS = {
       k.sparkle(1.0, -.84, .12, TK.white, .4);
     } },
   // karaoke headset mic: band over the crown, ear pad, a boom mic swinging round to the mouth (Jacky: Own Biggest Fan)
-  headsetmic: { slot: "head", label: "Karaoke headset mic", roast: "ownpicks", top: -1.16, anchor: -.6, colors: ["#2A2A33", TK.pink, TK.gold, TK.white],
+  headsetmic: { roast: "ownpicks", slot: "head", label: "Karaoke headset mic", top: -1.18, anchor: -.6, colors: ["#2A2A33", TK.pink, TK.gold, TK.white],
     draw(k) {
-      k.line("M-1.02,-.18 C-1.06,-1.22 1.06,-1.22 1.02,-.18", "#1A1A20", .2);
-      k.line("M-1.02,-.18 C-1.06,-1.22 1.06,-1.22 1.02,-.18", "#3A3A46", .1);
-      k.hl("M-.62,-.86 Q-.3,-.98 .1,-.98", .045, .6);
-      [-1, 1].forEach(s => k.part(`M${1.0 * s - .14},-.44 Q${1.0 * s},-.52 ${1.0 * s + .14},-.44 L${1.0 * s + .14},.04 Q${1.0 * s},.12 ${1.0 * s - .14},.04Z`, "#2A2A33", [[`M${1.0 * s - .14},-.2 L${1.0 * s + .14},-.2 L${1.0 * s + .14},.04 Q${1.0 * s},.12 ${1.0 * s - .14},.04Z`, TK.pink]]));
-      k.line("M-1.0,-.06 C-1.0,.5 -.7,.72 -.36,.72", "#1A1A20", .075);
-      k.circ(-.3, .72, .13, "#2A2A33"); k.circ(-.3, .72, .09, "#4A4A58", { stroke: false });
-      if (k.fine) [[-.34, .68], [-.26, .68], [-.34, .76], [-.26, .76]].forEach(([x, y]) => k.circ(x, y, .018, "#9A9AA6", { stroke: false }));
-      k.sparkle(1.2, -.96, .12, TK.gold, .2); k.sparkle(-1.22, -.78, .09, TK.pink, 1.0);
-      if (k.idle) { const n = k.at(1.3, -.5); tkText(tkKit(n.g, k.r), 0, 0, "\u266A", .34, TK.pink); }
+      k.line("M-1.0,-.24 C-1.04,-1.26 1.04,-1.26 1.0,-.24", TK_INK, .13 + 2 * k.sw);
+      k.line("M-1.0,-.24 C-1.04,-1.26 1.04,-1.26 1.0,-.24", "#34343F", .13);
+      k.hl("M-.66,-.9 Q-.34,-1.02 .04,-1.02", .035, .6);
+      [-1, 1].forEach(s => {
+        const X = x => x * s;
+        k.circ(X(1.02), -.14, .27, "#2A2A33");
+        k.circ(X(1.02), -.14, .19, TK.pink); k.circ(X(1.02), -.14, .1, "#C9307C", { stroke: false });
+        k.hl(`M${X(.92)},-.26 Q${X(.96)},-.3 ${X(1.02)},-.31`, .035, .8);
+      });
+      // boom arm from the left cup to the mouth, foam windscreen with a pink ring
+      k.line("M-.96,.08 C-.98,.52 -.72,.74 -.42,.76", TK_INK, .07 + 2 * k.sw);
+      k.line("M-.96,.08 C-.98,.52 -.72,.74 -.42,.76", "#34343F", .07);
+      k.part("M-.42,.66 Q-.16,.6 -.14,.76 Q-.16,.92 -.42,.86 Q-.5,.76 -.42,.66Z", "#1E1E24", [], [["M-.36,.69 Q-.26,.67 -.2,.7", .03, .6]]);
+      if (k.fine) [[-.34, .74], [-.26, .74], [-.3, .8], [-.22, .8], [-.36, .81]].forEach(([x, y]) => k.circ(x, y, .015, "#5A5A66", { stroke: false }));
+      k.part("M-.46,.68 L-.4,.66 L-.4,.86 L-.46,.84Z", TK.pink);
+      k.sparkle(1.22, -.96, .12, TK.gold, .2); k.sparkle(-1.24, -.82, .09, TK.pink, 1.0);
+      if (k.idle) { const n = k.at(1.34, -.56); tkText(tkKit(n.g, k.r), 0, 0, "♪", .34, TK.pink); }
     } },
   // bandit mask: black domino mask with eye holes and flapping ties (Styles: stole the most from Music League)
   bandit: { slot: "eyes", label: "Bandit mask", roast: "thief", anchor: -.42, colors: ["#1A1A20", TK.white, TK.gold, TK.pink],
@@ -1014,16 +1044,36 @@ TRINKET_DEFS.popcorn = { slot: "head", label: "Popcorn bucket", roast: "movies",
     k.part("M-.9,-1.5 Q0,-1.62 .9,-1.5 L.88,-1.4 Q0,-1.5 -.88,-1.4Z", "#E8443A");
     if (k.idle) [[ .98,-1.0,.07],[-1.02,-.9,.06],[1.1,-.55,.06]].forEach(([x,y,r])=>k.circ(x,y,r,"#FFF6E0",{op:.9}));
   } };
-TRINKET_DEFS.shako = { slot: "head", label: "Marching-band shako", award: "Marathoner", top: -2.4, anchor: -.8, colors: ["#1F2A6B", TK.gold, TK.white, "#E8443A"],
+TRINKET_DEFS.shako = { slot: "head", label: "Marching-band shako", award: "Marathoner", top: -2.12, anchor: -.8, colors: ["#1F2A6B", TK.gold, TK.white, "#E8443A"],
   draw(k) {
     // plume
-    k.part("M.0,-1.6 C-.3,-1.9 -.18,-2.3 .08,-2.42 C.06,-2.2 .3,-1.95 .0,-1.6Z", TK.white, [["M.0,-1.6 C-.1,-1.8 -.06,-2.0 .06,-2.1 C.08,-1.95 .14,-1.8 .0,-1.6Z", "#E8443A"]]);
+    { const pl = k.at(0, -1.6); pl.g.attr("transform", "translate(0,-1.6) scale(.62)"); // a shorter plume so it clears labels above the avatar
+      pl.part("M.0,0 C-.3,-.3 -.18,-.7 .08,-.82 C.06,-.6 .3,-.35 .0,0Z", TK.white, [["M.0,0 C-.1,-.2 -.06,-.4 .06,-.5 C.08,-.35 .14,-.2 .0,0Z", "#E8443A"]]); }
     k.part("M-.6,-.8 L-.54,-1.62 Q0,-1.7 .54,-1.62 L.6,-.8 Q0,-.7 -.6,-.8Z", "#1F2A6B", [["M.3,-1.66 L.54,-1.62 L.6,-.8 L.36,-.76Z", "#151D4F"]], [["M-.42,-1.5 L-.46,-.95", .05, .6]]);
     k.part("M-.55,-1.62 Q0,-1.72 .55,-1.62 L.55,-1.5 Q0,-1.6 -.55,-1.5Z", TK.gold);
     k.part("M-.6,-.92 Q0,-.84 .6,-.92 L.6,-.82 Q0,-.74 -.6,-.82Z", TK.gold);
     k.path(tkPoly(tkStarPts(0, -1.22, .22, .09)), TK.gold);
     k.part("M-.66,-.8 Q0,-.68 .66,-.8 Q.5,-.56 0,-.56 Q-.5,-.56 -.66,-.8Z", "#111114");
   } };
+TRINKET_DEFS.fantiara = { slot: "head", label: "Fan-club tiara", roast: "loyal", grow: .86, top: -1.53, anchor: -.74, colors: ["#E9ECF5", TK.pink, "#8FD8FF", TK.gold],
+  draw(k) {
+    // silver tiara: scalloped arches rising to a tall centre point
+    const crown = "M-.84,-.8 C-.86,-.98 -.8,-1.06 -.7,-1.08 C-.66,-.98 -.6,-.96 -.52,-1.0 C-.5,-1.16 -.44,-1.26 -.36,-1.28 C-.3,-1.14 -.2,-1.12 -.12,-1.2 C-.08,-1.36 -.04,-1.48 0,-1.56 C.04,-1.48 .08,-1.36 .12,-1.2 C.2,-1.12 .3,-1.14 .36,-1.28 C.44,-1.26 .5,-1.16 .52,-1.0 C.6,-.96 .66,-.98 .7,-1.08 C.8,-1.06 .86,-.98 .84,-.8 Q0,-.92 -.84,-.8Z";
+    k.part(crown, "#E9ECF5", [["M0,-1.56 C.04,-1.48 .08,-1.36 .12,-1.2 C.2,-1.12 .3,-1.14 .36,-1.28 C.44,-1.26 .5,-1.16 .52,-1.0 C.6,-.96 .66,-.98 .7,-1.08 C.8,-1.06 .86,-.98 .84,-.8 Q.4,-.86 0,-.88Z", "#C7CCDD"],
+      ["M-.84,-.8 Q0,-.92 .84,-.8 L.84,-.86 Q0,-.98 -.84,-.86Z", "#AEB4C9"]], [["M-.62,-.94 Q-.4,-1.02 -.3,-1.16", .045, .9], ["M-.06,-1.3 L-.02,-1.46", .035, .9]]);
+    // filigree swirls
+    if (k.fine) [[-.36, -1.0], [.36, -1.0]].forEach(([x, y]) => k.line(`M${x - .1},${y + .04} Q${x},${y - .1} ${x + .1},${y + .04}`, "#9AA1B8", .03));
+    // gems: pink heart centre, blue side gems, pearls at the arch tips
+    const hp = tkHeart(.3).replace(/(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => `${(+x).toFixed(3)},${(+y - 1.12).toFixed(3)}`);
+    k.part(hp, TK.pink, [], [["M-.07,-1.16 Q-.05,-1.2 -.01,-1.2", .035, .95]]);
+    [[-.48, -1.02], [.48, -1.02]].forEach(([x, y]) => { k.circ(x, y, .075, "#8FD8FF"); k.circ(x - .025, y - .025, .022, TK.white, { stroke: false }); });
+    [[-.7, -1.08], [-.36, -1.28], [.36, -1.28], [.7, -1.08], [0, -1.56]].forEach(([x, y]) => { k.circ(x, y, .05, "#FFF6FB"); });
+    // pink satin banner across the forehead with folded tails
+    [-1, 1].forEach(s => k.part(`M${.8 * s},-.86 L${1.04 * s},-.84 L${.96 * s},-.73 L${1.04 * s},-.6 L${.8 * s},-.62Z`, "#C9307C"));
+    k.part("M-.84,-.88 Q0,-1.0 .84,-.88 L.84,-.6 Q0,-.72 -.84,-.6Z", TK.pink, [["M-.84,-.68 Q0,-.8 .84,-.68 L.84,-.6 Q0,-.72 -.84,-.6Z", "#E0388C"]], [["M-.66,-.88 Q-.3,-.95 .1,-.95", .035, .7]]);
+    k.sparkle(-.98, -1.22, .11, TK.white, .2); k.sparkle(.96, -1.06, .08, TK.gold, .9); k.sparkle(.3, -1.6, .07, TK.white, 1.4);
+  } };
+
 const SLOT_ORDER = ["eyes", "head"];
 const FACE_SLOTS = ["eyes"];
 let TRINKETS = new Map(); // fid -> [{t, award, kind: "award"|"roast"}] (exactly one per friend once the Roast is set up)
@@ -2609,7 +2659,7 @@ const ROAST_SRC = {"approved": {
 // plus a short roast title (Daniel's picks). Crowned friends keep their award trinket.
 const ROAST_HAT = {
   Israel: ["popcorn", "Soundtrack Hunter"], Josh: ["partyhat", "Club & Kids' Party DJ"], Styles: ["bandit", "Music League Bandit"],
-  Jacqulyn: ["cateye", "Theme Song Star"], Lianne: ["shutter", "Rave Machine"], Rechenna: ["bobble", "Fan Club President"], Jacky: ["headsetmic", "Own Biggest Fan"] };
+  Jacqulyn: ["cateye", "Theme Song Star"], Lianne: ["shutter", "Rave Machine"], Rechenna: ["fantiara", "Fan Club President"], Jacky: ["headsetmic", "Own Biggest Fan"] };
 // the trinket legend (shared_post.js) titles roast-set trinkets via ROAST_TITLES[roast key]; assigned ones get their roast title
 const ROAST_TITLES = Object.fromEntries(Object.entries(TRINKET_DEFS).filter(([, d]) => d.roast).map(([t, d]) => [d.roast, d.label]));
 // everyone without a superlative trinket gets their roast trinket (exactly one item per person, all unique)
