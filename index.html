@@ -4551,8 +4551,8 @@ defineChart({
       },
       // hand-off into Guess Who (#14): a slow dive into the middle of the chart. The camera pushes in while every artist dot and
       // friend streams outward past us (nearer things faster, so it reads as depth); the mystery card then grows out of the centre
-      leaveMs: 2000,
-      leave(ms = 2000, to) {
+      leaveMs: 4000, // Daniel: twice as slow
+      leave(ms = 4000, to) {
         const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9); // centre of the graph
         [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").duration(ms * .25).attr("opacity", 0));
         content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)

@@ -187,6 +187,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **14:30** · Iceberg arrival: the whole berg rises as one piece, breaches out of the water, crashes back with a splash and settles
 - **14:30** · Network Graph → Guess Who: slower 2-second dive into the Hub with artist dots and friends streaming past the camera
 - **14:40** · Iceberg stays one solid piece whenever it moves (no gap at the waterline); Network dive heads into the middle of the graph, everyone streams past
+- **14:45** · Network dive slowed to 4 seconds
 
 ### Instagram page (`instagram.html`)
 
