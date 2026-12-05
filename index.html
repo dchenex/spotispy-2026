@@ -567,6 +567,7 @@ const PRES = { on: false, i: 0, busy: false };
 // centre 0,0, y down) inside a scale(r) group, so a piece reads the same from r=10 to r=90.
 // Outline width is set in px (then divided by r) so small avatars keep a crisp ~1 px line.
 const TK_INK = "#16121F";
+let TK_CLIP = 0; // unique ids for the per-part clip paths
 const TK = { gold: "#FFC83D", goldD: "#E39A14", goldL: "#FFF1B0", pink: "#FF4FA3", pinkD: "#C9307C", green: "#1DB954", greenD: "#128C3E", white: "#FFFFFF" };
 const tkStar4 = s => `M0,${-s} Q0,0 ${s},0 Q0,0 0,${s} Q0,0 ${-s},0 Q0,0 0,${-s}Z`;
 const tkHeart = s => `M0,${.36 * s} C${-.62 * s},${-.04 * s} ${-.42 * s},${-.66 * s} 0,${-.3 * s} C${.42 * s},${-.66 * s} ${.62 * s},${-.04 * s} 0,${.36 * s}Z`;
@@ -593,7 +594,11 @@ function tkKit(g, r) {
   // a part: base fill, shade/extra fills clipped by eye (kept inside), highlights, then the outline on top
   k.part = (d, base, shades = [], hls = [], o = {}) => {
     k.fillOnly(d, base, { rule: o.rule });
-    shades.forEach(([sd, c]) => k.fillOnly(sd, c, { rule: o.rule }));
+    if (shades.length) {
+      const id = "tkc" + (++TK_CLIP), cp = g.append("clipPath").attr("id", id); cp.append("path").attr("d", d).attr("fill-rule", o.rule || null);
+      const sg = g.append("g").attr("clip-path", `url(#${id})`);
+      shades.forEach(([sd, c]) => sg.append("path").attr("d", sd).attr("fill", c).attr("fill-rule", o.rule || null));
+    }
     hls.forEach(h => k.hl(...[].concat(h)));
     return k.path(d, null, { rule: o.rule, w: o.w });
   };
@@ -717,10 +722,13 @@ const TRINKET_DEFS = {
       k.ell(0, -1.74, .56, .1, "#4A4560");
       k.sparkle(.74, -1.62, .13, TK.white, .3);
     } },
-  headbeanie: { slot: "head", label: "Headphone beanie", award: "Day-One Listener", top: -1.28, anchor: -.72, colors: [TK.green, TK.white, "#8FF0B4", TK.pink],
+  headbeanie: { slot: "head", label: "Headphones", award: "Day-One Listener", top: -1.2, anchor: -.72, colors: [TK.green, TK.white, "#8FF0B4", TK.pink],
     draw(k) {
-      tkBeanie(k, { base: "#EDEDF3", shade: "#C4C4D2", cuff: TK.green, cuffD: TK.greenD,
-        dome: [["M-.95,-.72 C-.97,-.9 -.92,-1.0 -.86,-1.05 L.86,-1.05 C.92,-1.0 .97,-.9 .95,-.72Z", "rgba(29,185,84,.0)"]] });
+      // padded headband over the top of the head
+      k.line("M-.98,-.3 C-1.02,-1.3 1.02,-1.3 .98,-.3", TK_INK, .24 + 2 * k.sw);
+      k.line("M-.98,-.3 C-1.02,-1.3 1.02,-1.3 .98,-.3", "#2A2A33", .24);
+      k.line("M-.62,-.9 C-.3,-1.04 .3,-1.04 .62,-.9", TK.green, .07);
+      k.hl("M-.5,-.98 Q-.2,-1.06 .1,-1.06", .04, .6);
       [-1, 1].forEach(s => {
         const X = x => x * s;
         k.part(`M${X(.8)},-.62 L${X(.8)},.02 Q${X(.8)},.1 ${X(.88)},.1 L${X(1.14)},.1 Q${X(1.24)},.1 ${X(1.24)},-.02 L${X(1.24)},-.52 Q${X(1.24)},-.66 ${X(1.1)},-.66 L${X(.88)},-.66 Q${X(.8)},-.66 ${X(.8)},-.62Z`, "#2A2A33",
@@ -728,7 +736,6 @@ const TRINKET_DEFS = {
           [[`M${X(1.0)},-.5 L${X(1.0)},-.1`, .045, .85]]);
         if (k.idle) { const wv = k.at(X(1.36), -.28); wv.g.attr("transform", `translate(${X(1.36)},-.28) scale(${s},1)`); wv.line("M0,-.16 Q.1,0 0,.16", TK.green, .055, { cls: "tk-wave" }); wv.line("M.13,-.28 Q.3,0 .13,.28", TK.green, .055, { cls: "tk-wave tk-wave2" }); }
       });
-      k.circ(0, -1.32, .11, TK.green); // pom
     } },
   vinylglasses: { slot: "eyes", label: "Vinyl-record glasses", award: "Singles Stan", anchor: -.42, colors: [TK.green, "#2A2A33", TK.white, TK.pink],
     draw(k) {
@@ -751,20 +758,21 @@ const TRINKET_DEFS = {
       k.circ(.6, -.97, .12, TK.green, { w: k.sw * .7 }); // tiny album-pin
       if (k.fine) { k.circ(.6, -.97, .045, TK.greenD, { stroke: false }); k.hl("M.52,-1.02 A.08,.08 0 0 1 .6,-1.06", .03, .9); }
     } },
-  sunglasses: { slot: "eyes", label: "Dark sunglasses", award: "Parental Advisory", anchor: -.42, colors: [TK.pink, TK.white, "#3A3A48", TK.gold],
+  sunglasses: { slot: "eyes", label: "Deal With It shades", award: "Parental Advisory", anchor: -.42, colors: ["#111114", TK.white, TK.pink, TK.gold],
     draw(k) {
-      [-1, 1].forEach(s => { k.line(`M${.82 * s},-.57 L${.98 * s},-.5`, TK_INK, .07 + 2 * k.sw); });
-      k.line("M-.1,-.54 Q0,-.62 .1,-.54", TK_INK, .07 + 2 * k.sw); k.line("M-.1,-.54 Q0,-.62 .1,-.54", "#3A3A48", .07);
-      [-1, 1].forEach(s => {
-        const X = x => x * s;
-        const lens = `M${X(-.86)},-.63 L${X(-.08)},-.63 Q${X(-.05)},-.62 ${X(-.07)},-.52 Q${X(-.12)},-.19 ${X(-.43)},-.19 Q${X(-.76)},-.19 ${X(-.84)},-.45 Q${X(-.88)},-.6 ${X(-.86)},-.63Z`;
-        k.part(lens, "#121218", [[`M${X(-.8)},-.36 Q${X(-.45)},-.3 ${X(-.1)},-.4 Q${X(-.14)},-.19 ${X(-.43)},-.19 Q${X(-.72)},-.19 ${X(-.8)},-.36Z`, "rgba(255,79,163,.42)"]],
-          [[`M${X(-.7)},-.55 L${X(-.58)},-.32`, .07, .9], [`M${X(-.54)},-.56 L${X(-.48)},-.46`, .04, .75]]);
-        k.line(`M${X(-.84)},-.62 L${X(-.1)},-.62`, "#4A4A5A", .04, { op: k.fine ? 1 : 0 });
-      });
+      // the meme's 8-bit shades: one full top row, two stepped lenses, white pixel glints
+      const P = .095, X0 = -8 * P, Y0 = -.62;
+      const rows = [[[0, 15]], [[0, 6], [9, 15]], [[1, 6], [10, 15]], [[2, 5], [11, 14]]];
+      const px = (c0, c1, r) => `M${(X0 + c0 * P).toFixed(3)},${(Y0 + r * P).toFixed(3)} h${((c1 - c0 + 1) * P).toFixed(3)} v${P} h${(-(c1 - c0 + 1) * P).toFixed(3)}Z`;
+      const body = rows.flatMap((runs, r) => runs.map(([a, b]) => px(a, b, r))).join(" ");
+      k.fillOnly(body, "#111114");
+      if (k.fine) [[2, 3, 1], [3, 3, 2], [11, 12, 1], [12, 12, 2]].forEach(([a, b, r]) => k.fillOnly(px(a, b, r), TK.white));
+      else [[2, 2, 1], [11, 11, 1]].forEach(([a, b, r]) => k.fillOnly(px(a, b, r), TK.white));
+      k.fillOnly(px(-1, -1, 0) + " " + px(16, 16, 0), "#111114"); // arms
     } },
-  showercap: { slot: "head", label: "Shower cap", award: "Squeaky Clean", top: -1.5, anchor: -.6, colors: ["#9FE7F5", TK.white, "#FFE14D", "#C9F4FF"],
-    draw(k) {
+  showercap: { slot: "head", label: "Shower cap", award: "Squeaky Clean", top: -1.62, anchor: -.72, colors: ["#9FE7F5", TK.white, "#FFE14D", "#C9F4FF"],
+    draw(k0) {
+      const k = k0.at(0, -.13); // lifted so the frilly edge clears the monogram
       k.part("M-1.04,-.52 C-1.2,-1.58 1.2,-1.58 1.04,-.52 Q0,-.34 -1.04,-.52Z", "#9FE7F5", [["M.35,-1.3 C.9,-1.22 1.12,-.9 1.04,-.52 Q.85,-.46 .66,-.44 C.72,-.82 .62,-1.12 .35,-1.3Z", "#6CCBE0"]], [["M-.74,-.9 Q-.6,-1.18 -.28,-1.3", .08]]);
       if (k.fine) [[-.5, -.8], [-.1, -1.1], [.3, -.78], [-.62, -1.12], [.6, -1.05], [.05, -.72]].forEach(([x, y]) => k.circ(x, y, .055, TK.white, { stroke: false, op: .9 }));
       // frilly elastic edge
@@ -958,11 +966,11 @@ const TRINKET_DEFS = {
     draw(k) {
       k.line("M-1.02,-.18 C-1.06,-1.22 1.06,-1.22 1.02,-.18", "#1A1A20", .2);
       k.line("M-1.02,-.18 C-1.06,-1.22 1.06,-1.22 1.02,-.18", "#3A3A46", .1);
-      k.hl("M-.62,-.92 Q-.3,-1.08 .1,-1.06", .05, .7);
+      k.hl("M-.62,-.86 Q-.3,-.98 .1,-.98", .045, .6);
       [-1, 1].forEach(s => k.part(`M${1.0 * s - .14},-.44 Q${1.0 * s},-.52 ${1.0 * s + .14},-.44 L${1.0 * s + .14},.04 Q${1.0 * s},.12 ${1.0 * s - .14},.04Z`, "#2A2A33", [[`M${1.0 * s - .14},-.2 L${1.0 * s + .14},-.2 L${1.0 * s + .14},.04 Q${1.0 * s},.12 ${1.0 * s - .14},.04Z`, TK.pink]]));
-      k.line("M-1.0,-.06 C-.98,.36 -.78,.5 -.5,.5", "#1A1A20", .075);
-      k.circ(-.44, .5, .13, "#2A2A33"); k.circ(-.44, .5, .09, "#4A4A58", { stroke: false });
-      if (k.fine) [[-.48, .46], [-.4, .46], [-.48, .54], [-.4, .54]].forEach(([x, y]) => k.circ(x, y, .018, "#9A9AA6", { stroke: false }));
+      k.line("M-1.0,-.06 C-1.0,.5 -.7,.72 -.36,.72", "#1A1A20", .075);
+      k.circ(-.3, .72, .13, "#2A2A33"); k.circ(-.3, .72, .09, "#4A4A58", { stroke: false });
+      if (k.fine) [[-.34, .68], [-.26, .68], [-.34, .76], [-.26, .76]].forEach(([x, y]) => k.circ(x, y, .018, "#9A9AA6", { stroke: false }));
       k.sparkle(1.2, -.96, .12, TK.gold, .2); k.sparkle(-1.22, -.78, .09, TK.pink, 1.0);
       if (k.idle) { const n = k.at(1.3, -.5); tkText(tkKit(n.g, k.r), 0, 0, "\u266A", .34, TK.pink); }
     } },
