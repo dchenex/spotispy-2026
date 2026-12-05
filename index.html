@@ -9,16 +9,16 @@
 <meta property="og:site_name" content="SpotiSpy 2026">
 <meta property="og:title" content="SpotiSpy 2026 · Our year in music">
 <meta property="og:description" content="15 friends, 1,500 songs and one made-up festival. The group's 2026 Spotify Top Songs, as a show.">
-<meta property="og:image" content="https://dchenex.github.io/spotispy-2026/preview.jpg">
+<meta property="og:image" content="https://dchenex.github.io/spotispy-2026/preview-2.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:secure_url" content="https://dchenex.github.io/spotispy-2026/preview.jpg">
+<meta property="og:image:secure_url" content="https://dchenex.github.io/spotispy-2026/preview-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The SpotiSpy Fest 2026 poster: Olivia Dean and Bruno Mars headlining, Noah Kahan as special guest">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SpotiSpy 2026 · Our year in music">
 <meta name="twitter:description" content="15 friends, 1,500 songs and one made-up festival. The group's 2026 Spotify Top Songs, as a show.">
-<meta name="twitter:image" content="https://dchenex.github.io/spotispy-2026/preview.jpg">
+<meta name="twitter:image" content="https://dchenex.github.io/spotispy-2026/preview-2.jpg">
 <meta name="theme-color" content="#0A0A0C">
 <style>
 @font-face {
@@ -218,6 +218,9 @@ FRIENDS.forEach(f => {
   f.nostalgia = med(ss.map(s => 2026.9 - s.year));
 });
 
+// ---- genre shares (Apple Music genres grouped into the approved radar categories; a song with two groups counts half to each) ----
+FRIENDS.forEach(f => { f.genreShare = GENRES.map(gn => d3.mean(f.songs, s => s.genres.includes(gn) ? 1 / s.genres.length : 0)); });
+
 // pairwise taste match
 const N = FRIENDS.length;
 function pairStats(a, b) {
@@ -233,7 +236,15 @@ function pairStats(a, b) {
 const PAIRS = [];
 const MATCH = d3.range(N).map(() => Array(N).fill(null));
 for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const p = pairStats(i, j); p.a = i; p.b = j; PAIRS.push(p); MATCH[i][j] = MATCH[j][i] = p; }
-{ const ext = d3.extent(PAIRS, p => Math.sqrt(p.raw)); PAIRS.forEach(p => p.pct = p.raw > 0 ? Math.round(12 + 84 * (Math.sqrt(p.raw) - ext[0]) / (ext[1] - ext[0])) : 0); } // nothing in common = 0% (Daniel's call)
+// taste match % = 85% shared songs + artists (rank-weighted, as before) + 15% genre-mix similarity (the Fingerprint radar overlap).
+// Shared songs and artists dominate; genres only nudge pairs that already share something. Nothing shared = 0% (Daniel's call).
+{ const W_SHARE = 0.85, W_GENRE = 0.15;
+  const sx = d3.extent(PAIRS, p => Math.sqrt(p.raw));
+  PAIRS.forEach(p => { const A = FRIENDS[p.a], B = FRIENDS[p.b]; p.genreSim = d3.sum(A.genreShare, (v, i) => Math.min(v, B.genreShare[i])); });
+  const gx = d3.extent(PAIRS, p => p.genreSim);
+  PAIRS.forEach(p => { p.shareN = (Math.sqrt(p.raw) - sx[0]) / (sx[1] - sx[0]); p.genreN = (p.genreSim - gx[0]) / (gx[1] - gx[0]); p.score = W_SHARE * p.shareN + W_GENRE * p.genreN; });
+  const live = PAIRS.filter(p => p.raw > 0), cx = d3.extent(live, p => p.score);
+  PAIRS.forEach(p => p.pct = p.raw > 0 ? Math.round(12 + 84 * (p.score - cx[0]) / (cx[1] - cx[0])) : 0); }
 FRIENDS.forEach(f => { f.twin = d3.greatest(d3.range(N).filter(j => j !== f.id), j => MATCH[f.id][j].pct); });
 
 // hierarchical (average-linkage) leaf order for the matrix
@@ -262,8 +273,7 @@ FRIENDS.forEach(f => {
 const HUB = d3.greatest(FRIENDS, f => f.reach);
 const LONE = d3.least(FRIENDS, f => f.reach);
 
-// ---- genre shares (Apple Music genres grouped into the approved radar categories; a song with two groups counts half to each) ----
-FRIENDS.forEach(f => { f.genreShare = GENRES.map(gn => d3.mean(f.songs, s => s.genres.includes(gn) ? 1 / s.genres.length : 0)); });
+// (genre shares are computed above, before the taste match uses them)
 
 // ---- Spotify-style Listening Age: the 5-year release window where a friend's rank-weighted share most exceeds the group's ----
 {
@@ -1653,6 +1663,12 @@ defineChart({
 
     // call-out log: the leader at every 20-song checkpoint, filled in as the countdown passes it
     const cpData = CPS.map(r => ({ r, lead: frames[100 - r].vals[0] }));
+    // teaser on the empty board, until the countdown starts
+    const NART = new Set(FRIENDS.flatMap(f => f.songs.flatMap(s => s.artists))).size;
+    const teaser = svg.append("g").attr("pointer-events", "none").attr("transform", `translate(${(xL + xR) / 2},${y0 + TOP * (bh + gap) / 2})`);
+    teaser.append("text").attr("text-anchor", "middle").attr("y", -18).attr("font-size", 15).attr("font-weight", 800).attr("letter-spacing", 3).attr("fill", C.ink3).text(`${N} FRIENDS · ${NART.toLocaleString()} ARTISTS · 100 RANKS`);
+    teaser.append("text").attr("text-anchor", "middle").attr("y", 26).attr("font-size", 40).attr("font-weight", 900).attr("fill", C.ink).text("Who takes #1?");
+    teaser.append("text").attr("text-anchor", "middle").attr("y", 58).attr("font-size", 13).attr("font-weight", 600).attr("fill", C.ink2).text("Counting down from everyone's #100");
     const keyG = svg.append("g").attr("transform", "translate(1080,150)");
     keyG.append("text").attr("x", 0).attr("y", -14).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("EVERY 20 SONGS");
     const chips = keyG.selectAll("g.chip").data(cpData).join("g").attr("class", "chip").attr("transform", (d, i) => `translate(0,${i * 38})`);
@@ -1758,6 +1774,7 @@ defineChart({
     }
 
     function render(i, dur, ease = d3.easeLinear) {
+      if (i >= 0) teaser.interrupt().attr("display", "none");
       const fr = frames[i];
       const vis = fr.vals.slice(0, TOP); vis.forEach((d, r) => d.rk = r); rankNow = vis;
       const x = d3.scaleLinear().domain([0, Math.max(5, vis[0].v)]).range([xL, xR]);
@@ -1818,6 +1835,7 @@ defineChart({
     }
     // the starting grid: no bars, nothing scored yet
     function renderEmpty() {
+      teaser.interrupt().attr("display", null).attr("opacity", 0).transition().duration(400).attr("opacity", 1);
       fi = -1; rankNow = []; contribNow = FRIENDS.map(() => 0);
       g.selectAll("g.bar,g.bar-out").interrupt().remove();
       const x = d3.scaleLinear().domain([0, 5]).range([xL, xR]);
@@ -1880,7 +1898,7 @@ defineChart({
       rings.filter(f => f.id === win.fan).interrupt().attr("r", RR + 2).attr("opacity", 1).transition().duration(900).ease(d3.easeCubicOut).attr("r", RR + 12).attr("opacity", 0);
     }
     function stop() { timers.forEach(t => t.stop()); timers.clear(); playing = false; playBtn.text("▶ Play"); }
-    function start(delay) { playing = true; playBtn.text("❚❚ Pause"); later(advance, delay); }
+    function start(delay) { teaser.interrupt().transition().duration(250).attr("opacity", 0).on("end", () => teaser.attr("display", "none")); playing = true; playBtn.text("❚❚ Pause"); later(advance, delay); }
     // one beat of the countdown: reveal the next rank, with the tier / lead-change / finish moments
     function advance() {
       const prev = fi >= 0 ? frames[fi] : null;
@@ -2065,18 +2083,29 @@ defineChart({
       c0.append("text").attr("x", px).attr("y", 172).attr("font-size", 24).attr("font-weight", 900).attr("fill", C.pink).text(`“${trunc(anthem.title, 20)}”`);
       c0.append("text").attr("x", px).attr("y", 193).attr("font-size", 13).attr("fill", C.ink2).text(`${anthem.sub} · avg rank #${Math.round(d3.mean(anthem.fans, anthem.rankOf))}`);
       c0.append("text").attr("x", px).attr("y", 212).attr("font-size", 11).attr("fill", C.ink3).text(anthemTies > 1 ? `${anthemTies} songs tie at ${anthem.fans.length} lists; best avg rank wins` : `no other song is on ${anthem.fans.length} lists`);
-      const aTie = artTop.filter(d => d.fans.length === topA.fans.length && d3.sum([...d.cnt.values()]) === d3.sum([...topA.cnt.values()]));
-      panelTitle(c1, px, 250, aTie.length > 1 ? "Most-shared artist · tie" : "Most-shared artist");
-      const nm = c1.append("text").attr("x", px).attr("y", 280).attr("font-size", aTie.length > 1 ? 18 : 22).attr("font-weight", 900).attr("fill", C.ink);
-      const joined = aTie.map(d => d.title).join(" & ");
-      if (aTie.length === 2 && joined.length <= 30) { nm.append("tspan").text(aTie[0].title); nm.append("tspan").attr("class", "tie2").text(" & " + aTie[1].title); } // second name lands a beat later
-      else nm.text(aTie.length > 1 ? trunc(joined, 30) : trunc(topA.title, 22));
-      c1.append("text").attr("x", px).attr("y", 300).attr("font-size", 12).attr("fill", C.ink2).text(`${topA.fans.length} of ${N} friends · ${d3.sum([...topA.cnt.values()])} songs across their lists${aTie.length > 1 ? " (each)" : ""}`);
-      const cav = (i, k, y) => avatar(c1.append("g").attr("class", "cav").datum(k).attr("transform", `translate(${px + 10 + k * 22},${y})`), FRIENDS[i], 10);
-      if (aTie.length === 1) topA.fans.forEach((i, k) => cav(i, k, 322));
-      else aTie.slice(0, 2).forEach((a, t) => a.fans.forEach((i, k) => cav(i, k, 322 + t * 24)));
+      // every artist on the top fan count is part of the tie (same rule as the bracket in the list); song count only orders them
+      const aTie = artTop.filter(d => d.fans.length === topA.fans.length), songsOf = d => d3.sum([...d.cnt.values()]);
+      panelTitle(c1, px, 250, aTie.length > 2 ? `Most-shared artist · ${aTie.length}-way tie` : aTie.length > 1 ? "Most-shared artist · tie" : "Most-shared artist");
+      const cav = (g, i, k, x, y, r) => avatar(g.append("g").attr("class", "cav").datum(k).attr("transform", `translate(${x},${y})`), FRIENDS[i], r);
+      if (aTie.length === 1) {
+        c1.append("text").attr("x", px).attr("y", 280).attr("font-size", 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(topA.title, 22));
+        c1.append("text").attr("x", px).attr("y", 300).attr("font-size", 12).attr("fill", C.ink2).text(`${topA.fans.length} of ${N} friends · ${songsOf(topA)} songs across their lists`);
+        topA.fans.forEach((i, k) => cav(c1, i, k, px + 10 + k * 22, 322, 10));
+      } else {
+        // one line per tied artist: name, then who has them
+        aTie.slice(0, 3).forEach((a, t) => {
+          const y = 276 + t * 24, row = c1.append("g").attr("class", t ? "tie2" : null);
+          row.append("text").attr("x", px).attr("y", y).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 900).attr("fill", C.ink).text(trunc(a.title, 15));
+          a.fans.forEach((i, k) => cav(c1, i, k, px + 136 + k * 19, y, 8.5));
+        });
+        const lead = aTie.filter(d => songsOf(d) === songsOf(aTie[0])), first = n => n.split(" ")[0];
+        const sy = 276 + Math.min(3, aTie.length) * 24 - 2;
+        c1.append("text").attr("x", px).attr("y", sy).attr("font-size", 11.5).attr("fill", C.ink2).text(`each on ${topA.fans.length} of ${N} lists`);
+        c1.append("text").attr("x", px).attr("y", sy + 15).attr("font-size", 11.5).attr("fill", C.ink2)
+          .text(`${lead.length > 1 ? lead.map(d => first(d.title)).join(" & ") + " lead" : first(lead[0].title) + " leads"} on songs (${songsOf(aTie[0])}${lead.length > 1 ? " each" : ""})`);
+      }
       // "TIE" stamp: only visible as a beat during the entrance (settled opacity 0)
-      if (aTie.length > 1) {
+      if (aTie.length === 2) { // a 3-way tie is already spelled out in the heading and the list's bracket
         const st = c1.append("g").attr("class", "stamp").attr("opacity", 0).attr("pointer-events", "none").attr("transform", `translate(${px + 208},334) rotate(-9)`);
         st.append("rect").attr("x", -40).attr("y", -21).attr("width", 80).attr("height", 42).attr("rx", 8).attr("fill", C.bg).attr("stroke", C.pink).attr("stroke-width", 3);
         st.append("text").attr("text-anchor", "middle").attr("dy", ".36em").attr("font-size", 26).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", C.pink).text("TIE");
@@ -2961,14 +2990,14 @@ defineChart({
 defineChart({
   num: 7, key: "timemachine", name: "Time Machine Beeswarm", vtitle: "Time Machine", vsize: 62,
   sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glowing band = the 5-year era you over-index on → your Listening Age</small>",
-  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 16)). The time axis is piecewise: each segment is labelled with the years it covers, and recent years get the most room.",
+  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 16)). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
     // lanes: youngest first; ties broken by how far the window stands out (laExcess)
     const lanes = FRIENDS.slice().sort((a, b) => a.listeningAge - b.listeningAge || b.laExcess - a.laExcess);
-    // piecewise time axis: recent years get the room (most songs are 2022–2026)
-    const BRK = [1954, 1980, 2000, 2015, 2022, 2025, 2027];
-    const PX = [236, 292, 378, 494, 648, 818, 1094];
-    const xs = d3.scaleLinear().domain(BRK).range(PX).clamp(true);
+    // continuous log-of-age time axis (same as the Taste Map): recent years get the room, no breaks
+    const NOW = d3.max(FRIENDS, f => d3.max(f.songs, s => s.year)) + .05, K = 1, Y0 = 1954;
+    const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([236, 1094]).clamp(true);
+    const xs = y => xa(Math.max(K, NOW - y + K));
     const laneH = 38.5, y0 = 142, half = 16.5;
     const yEnd = y0 + (N - 1) * laneH + half + 4;
     const rnd = mulberry32(7);
@@ -2983,20 +3012,14 @@ defineChart({
 
     // ---- axis: segment boundaries (solid), inner ticks (faint), "N yrs" span labels ----
     const top = y0 - half - 4;
-    BRK.slice(0, -1).forEach((v, k) => {
-      gAxis.append("line").attr("x1", PX[k]).attr("x2", PX[k]).attr("y1", top).attr("y2", yEnd).attr("stroke", "#3A3A46").attr("stroke-width", 1);
-      const span = BRK[k + 1] - v;
-      gAxis.append("text").attr("x", (PX[k] + PX[k + 1]) / 2).attr("y", yEnd + 30).attr("text-anchor", "middle").attr("font-size", 9.5).attr("fill", C.ink3)
-        .text(k === BRK.length - 2 ? "2025–26" : `${span} yrs`);
-    });
-    const inner = [1960, 1970, 1990, 2005, 2010, 2018, 2020, 2023, 2024, 2026];
-    inner.forEach(v => gAxis.append("line").attr("x1", xs(v)).attr("x2", xs(v)).attr("y1", top).attr("y2", yEnd).attr("stroke", C.line).attr("stroke-dasharray", "2 4"));
-    [1954, 1980, 2000, 2015, 2022, 2025].concat([1990, 2010, 2020, 2024, 2026]).forEach(v => {
+    const TICKS = [1954, 1965, 1980, 2000, 2010, 2018, 2022, 2024, 2025, 2026], MAJOR = [1980, 2000, 2022, 2026];
+    TICKS.forEach(v => {
+      gAxis.append("line").attr("x1", xs(v)).attr("x2", xs(v)).attr("y1", top).attr("y2", yEnd).attr("stroke", MAJOR.includes(v) ? "#3A3A46" : C.line).attr("stroke-dasharray", MAJOR.includes(v) ? null : "2 4");
       gAxis.append("text").attr("x", xs(v)).attr("y", yEnd + 15).attr("text-anchor", "middle").attr("font-size", 11)
-        .attr("font-weight", BRK.includes(v) ? 700 : 500).attr("fill", BRK.includes(v) ? C.ink2 : C.ink3).text(v === 1954 ? "’54" : v);
+        .attr("font-weight", MAJOR.includes(v) ? 700 : 500).attr("fill", MAJOR.includes(v) ? C.ink2 : C.ink3).text(v === 1954 ? "’54" : v);
     });
-    gAxis.append("text").attr("x", 236).attr("y", yEnd + 44).attr("font-size", 10).attr("fill", C.ink3)
-      .text("Stretched time axis: every segment has its own scale (span shown under it), so the 2020s get room.");
+    gAxis.append("text").attr("x", 236).attr("y", yEnd + 34).attr("font-size", 10).attr("fill", C.ink3)
+      .text("Log time axis (same as the Taste Map): each step left reaches further back, so recent years get room.");
 
     // ---- right column header ----
     g.append("text").attr("x", 1118).attr("y", top - 6).attr("font-size", 10).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink2).text("LISTENING AGE");
@@ -3136,7 +3159,7 @@ defineChart({
       later(b0 + T.dotsEnd + 80, () => setDots(true));
       // 3. Listening Age bands scan along the lane from the old end and lock onto their era
       bandParts.forEach(b => {
-        const d = b0 + T.bands + b.li * T.bandGap, off = b.cx - PX[0];
+        const d = b0 + T.bands + b.li * T.bandGap, off = b.cx - 236;
         b.bg.style("opacity", 0).transition().delay(d).duration(260).on("start", () => vis(b.bg, true)).style("opacity", 1).on("end", () => b.bg.style("opacity", null));
         b.core.attr("x", b.cx - off).transition().delay(d).duration(T.bandDur).ease(d3.easeCubicOut).attr("x", b.cx);
         b.glow.attr("x", b.gx - off).transition().delay(d).duration(T.bandDur).ease(d3.easeCubicOut).attr("x", b.gx);
@@ -3906,7 +3929,7 @@ defineChart({
 // ---------- 8. TASTE TWINS MATRIX ----------
 defineChart({
   num: 11, key: "matrix", name: "Taste Twins Matrix", vtitle: "Taste Twins",
-  sub: "Who matches who<small>Relative score: 0% = nothing in common, otherwise 12–96% from shared songs (weighted by how high both ranked them) + shared artists</small>",
+  sub: "Who matches who<small>0% = nothing in common · otherwise 12–96%: mostly shared songs (rank-weighted) + shared artists, a little genre mix</small>",
   caption: "Friend-by-friend compatibility heatmap ordered by taste cluster; hover a cell for the song that brings the pair together, click it to list their shared songs with the ones ONLY those two share flagged first.",
   build({ svg, content }) {
     const cs = Math.min(35, Math.floor(480 / FRIENDS.length)), x0 = 172, y0 = 140, AR = 13, px = 720, PW = 520;
@@ -3920,7 +3943,7 @@ defineChart({
     cg.append("rect").attr("width", cs - 3).attr("height", cs - 3).attr("rx", 5)
       .attr("fill", d => d.p ? HEAT(d.p.pct) : "#17171C").attr("stroke", d => d.p ? "none" : FRIENDS[d.i].color).attr("stroke-width", d => d.p ? 0 : 1.5).attr("stroke-opacity", .5);
     cg.append("text").attr("x", (cs - 3) / 2).attr("y", (cs - 3) / 2).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700)
-      .attr("fill", d => d.p && d.p.pct > 62 ? "#0A0A0C" : C.ink).attr("pointer-events", "none").text(d => d.p ? d.p.pct : "");
+      .attr("fill", d => d.p && d.p.pct > 62 ? "#0A0A0C" : C.ink).attr("pointer-events", "none").text(d => d.p && d.p.pct ? d.p.pct : "");
     const layout = (t) => {
       (t ? cg.transition().duration(900).delay(d => pos.get(d.i) * 25) : cg).attr("transform", d => `translate(${x0 + pos.get(d.j) * cs},${y0 + pos.get(d.i) * cs})`);
       (t ? rowAv.transition().duration(900) : rowAv).attr("transform", f => `translate(${x0 - 20},${y0 + pos.get(f.id) * cs + cs / 2 - 1.5})`);
@@ -3932,7 +3955,7 @@ defineChart({
     layout(false);
     tipOn(cg.filter(d => d.p), d => {
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
-      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared songs · ${d.p.sharedArt.length} shared artists<br><span class="muted">The song that brings you together:</span><br>${d.p.best ? songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : `<i>No shared song${d.p.sharedArt.length ? " (artists only)" : ""}</i>`}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
+      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared songs · ${d.p.sharedArt.length} shared artists · genre mix ${Math.round(d.p.genreSim * 100)}% alike<br><span class="muted">The song that brings you together:</span><br>${d.p.best ? songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : `<i>No shared song${d.p.sharedArt.length ? " (artists only)" : ""}</i>`}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
     });
     function panelDefault() {
       gPanel.selectAll("*").remove();
@@ -4015,8 +4038,8 @@ defineChart({
 // MATCH[i][j].sharedArt, ARTIST_FANS, the Hub / Lone Wolf awards, the network and the iceberg.
 // Arc length per friend = their total overlaps with everyone else (= f.reach in artist mode).
 const CHORD_SUB = {
-  artists: "Ribbon width = lead artists two friends both have in their top 100 (a song counts for its first-credited artist) · faint ribbons = 1–2 shared",
-  songs: "Ribbon width = songs two friends both have in their top 100 · faint ribbons = 1 shared"
+  artists: "Ribbon width = lead artists two friends both have in their top 100 (a song counts for its first-credited artist) · faint ribbons = 1–2 shared · brighter = more shared",
+  songs: "Ribbon width = songs two friends both have in their top 100 · faint ribbons = 1 shared · brighter = more shared"
 };
 defineChart({
   num: 12, key: "chord", name: "Shared-Artist Chord", vtitle: "Fan Map",
@@ -4044,7 +4067,8 @@ defineChart({
       const A = FRIENDS[a], B = FRIENDS[b];
       return MATCH[a][b].shared.map(s => ({ s, ra: A.rankOf.get(s), rb: B.rankOf.get(s) })).sort((p, q) => (p.ra + p.rb) - (q.ra + q.rb));
     }
-    const baseOp = d => d.source.value < thr() ? 0.13 : 0.62;
+    // weak pairs fade right back; the rest get brighter the more they share, so the strong pairs pop from across a room
+    const baseOp = d => { if (d.source.value < thr()) return 0.05; const mx = d3.max(chords, c => c.source.value) || 1; return 0.3 + 0.6 * Math.min(1, (d.source.value - thr()) / Math.max(1, mx - thr())); };
     const ribOp = d => {
       const a = idx[d.source.index], b = idx[d.target.index];
       if (hover) return hover === d ? 0.95 : 0.05;
@@ -4270,7 +4294,7 @@ defineChart({
     const place = (cands, extraW = 0) => {
       let best = null;
       cands.forEach((b, i) => {
-        let s = d3.sum(boxes, o => ov(b, o) * (o.w > 60 ? 3 : 1)) + i * 4 + (inArea(b) ? 0 : 1e5);
+        let s = d3.sum(boxes, o => ov(b, o) * (o.w > 60 ? 6 : 4)) + i * 4 + (inArea(b) ? 0 : 1e5);
         s += d3.sum(an, a => (a.x > b.x && a.x < b.x + b.w && a.y > b.y && a.y < b.y + b.h) ? 30 + a.r * 8 : 0) * (extraW ? 1 : 0.4);
         if (!best || s < best.s) best = { b, s };
       });
@@ -4296,16 +4320,22 @@ defineChart({
         g.append("text").attr("x", b.x + w / 2).attr("y", b.y + h / 2).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 900).attr("fill", "#0A0A0C").attr("letter-spacing", ".04em").text(t);
       });
       // artist labels: only artists on 5+ lists; others on hover
-      an.filter(d => d.k >= 5).forEach(d => {
-        const nm = d.a.name, fs = 11, w = nm.length * fs * 0.64 + 4, h = fs + 3, g = d.r + 3;
-        const c = [
-          { x: d.x + g, y: d.y - h / 2 }, { x: d.x - g - w, y: d.y - h / 2 },
-          { x: d.x - w / 2, y: d.y - g - h }, { x: d.x - w / 2, y: d.y + g },
-          { x: d.x + g * .7, y: d.y - g * .7 - h }, { x: d.x - g * .7 - w, y: d.y - g * .7 - h },
-          { x: d.x + g * .7, y: d.y + g * .7 }, { x: d.x - g * .7 - w, y: d.y + g * .7 }
-        ].map(p => ({ ...p, w, h }));
+      an.filter(d => d.k >= 5).sort((p, q) => q.k - p.k || q.r - p.r).forEach(d => {
+        const nm = d.a.name, fs = 11, h = fs + 3, g = d.r + 3;
+        // real text width (estimates let neighbouring names collide)
+        const probe = gAL.append("text").attr("font-size", fs).attr("font-weight", 700).text(nm), w = probe.node().getComputedTextLength() + 6; probe.remove();
+        // rings of candidate spots: right next to the dot first, then further out (with a short leader line)
+        const c = [];
+        [0, 14, 30, 48].forEach((extra, ring) => {
+          const R = g + extra;
+          [[1, 0], [-1, 0], [0, -1], [0, 1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]].forEach(([ux, uy]) => {
+            const ax = d.x + ux * R, ay = d.y + uy * R;
+            c.push({ x: ux > .3 ? ax : ux < -.3 ? ax - w : ax - w / 2, y: uy > .3 ? ay : uy < -.3 ? ay - h : ay - h / 2, w, h, ring, ax, ay });
+          });
+        });
         const b = place(c);
-        gAL.append("text").datum(d).attr("x", b.x + 2).attr("y", b.y + h / 2).attr("dy", ".35em").attr("font-size", fs).attr("font-weight", 700)
+        if (b.ring) gAL.append("line").attr("x1", d.x).attr("y1", d.y).attr("x2", b.ax).attr("y2", b.ay).attr("stroke", "#E6E6EE").attr("stroke-opacity", .45).attr("stroke-width", 1).attr("pointer-events", "none");
+        gAL.append("text").datum(d).attr("x", b.x + 3).attr("y", b.y + h / 2).attr("dy", ".35em").attr("font-size", fs).attr("font-weight", 700)
           .attr("fill", "#E6E6EE").attr("stroke", C.bg).attr("stroke-width", 3).attr("paint-order", "stroke").attr("pointer-events", "none")
           .text(nm);
       });
@@ -4710,7 +4740,7 @@ defineChart({
     // title
     const T = svg.append("g").attr("transform", `translate(${CXP},68)`);
     T.append("text").attr("text-anchor", "middle").attr("font-size", 50).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", "#FFF6E0").attr("class", "halo").style("stroke", "#2E1150").text("SPOTISPY FEST");
-    T.append("text").attr("y", 26).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 5).attr("fill", "#FFC15E").text(`2026 · THE GROUP CHAT VALLEY · ${L.length} ACTS`);
+    T.append("text").attr("y", 26).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 5).attr("fill", "#FFC15E").text(`2026 · GROUP CHAT VALLEY · ${L.length} ACTS`);
     // lineup: days stacked like a portrait festival poster; lines are packed on measured widths and balanced
     const FSB = [52, 25, 17.5, 14.5, 30], FS = FSB.slice(), FW = [900, 900, 800, 800, 900], GAPF = 1.15, colW = PW - 40, MINF = 10;
     const LG = svg.append("g");

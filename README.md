@@ -68,7 +68,7 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 |---|---|
 | `index.html` | The whole show: data, charts and animations in one file |
 | `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
-| `preview.jpg` | The link-preview image (Fest poster) shown when the link is shared |
+| `preview-2.jpg` | The link-preview image (Fest poster) shown when the link is shared |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
 
 ## Revision history
@@ -167,6 +167,9 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:55** · Roast: Reveal all button (or press A) flips every card at once
 - **13:20** · Most Shared: roomier Open the Playlist button; Instagram video 4: 3-way tie stamp sized to its text
 - **13:22** · Slide 13 renamed Network Graph (deck and Instagram video 13)
+- **13:30** · Chart pass: Most Shared calls the 3-way tie a 3-way tie; Network Graph labels no longer overlap; Time Machine uses the Taste Map's log time axis; Taste Twins leaves 0% cells blank; Fan Map ribbons brighten with how much a pair shares; Artist Race opens on a "Who takes #1?" teaser
+- **13:30** · Taste match now blends in genre-mix similarity (15%) on top of shared songs and artists (85%)
+- **13:30** · Fest poster: "Group Chat Valley" (no "The"); link preview image updated to match
 
 ### Instagram page (`instagram.html`)
 
