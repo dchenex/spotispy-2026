@@ -3051,7 +3051,7 @@ defineChart({
     const NOW = d3.max(FRIENDS, f => d3.max(f.songs, s => s.year)) + .05, K = 1, Y0 = 1954;
     const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([236, 1094]).clamp(true);
     const xs = y => xa(Math.max(K, NOW - y + K));
-    const laneH = 38.5, y0 = 142, half = 16.5;
+    const laneH = 37, y0 = 136, half = 16; // tightened so the last lane clears the presentation buttons
     const yEnd = y0 + (N - 1) * laneH + half + 4;
     const rnd = mulberry32(7);
     const defs = svg.append("defs");

@@ -283,7 +283,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **14:45** · Network dive slowed to 4 seconds
 - **14:50** · Network → Guess Who: long slow subtle push, then a sudden rush and Guess Who slams in with a jolt
 - **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
-- **14:55** · Time Machine: the Listening Ages play straight on, no extra press
+- **14:55** · Time Machine: the Listening Ages play straight on, no extra press; lanes tightened so the last age clears the on-screen buttons
 
 ### Instagram page (`instagram.html`)
 
