@@ -553,9 +553,9 @@ const PRES = { on: false, i: 0, busy: false };
     d3.select(from.slide).style("background", "transparent"); d3.select(from.slide).select(".sample").style("opacity", 0);
     to.content.interrupt().style("opacity", 1).style("transform", null);
     const LMS = from.api.leaveMs || 900; // most hand-offs take 0.9 s; a slide can ask for longer (the Network Graph dive)
-    titleIn(to, LMS > 900 ? LMS * .7 : 250);
+    titleIn(to, LMS > 900 ? LMS * .9 : 250);
     from.api.leave(LMS, to);
-    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + 50);
+    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + (LMS > 900 ? 300 : 50));
   }
   function morphTo(from, to, kinds) {
     PRES.busy = true;
@@ -2212,6 +2212,11 @@ defineChart({
     }
     const offT = (i, s) => `translate(${home.get(i).x},${OFF_Y}) scale(${s})`;
     const homeSel = () => svg.selectAll("g.fan.home");
+    // arriving from the Artist Race, the friends first line up along the bottom of the screen and wait there while the
+    // board fills in, then each one walks up to their spot
+    let hold = false;
+    const HOLD_Y = 668, holdX = i => 640 + (FRIENDS.findIndex(f => f.id === i) - (FRIENDS.length - 1) / 2) * 36;
+    const holdT = i => { const h = home.get(i); return h.off !== undefined ? `translate(${holdX(i)},${HOLD_Y}) scale(1)` : `translate(${holdX(i) - 0},${HOLD_Y - rowY(h.k)}) scale(1)`; };
     const setHome = s => homeSel().attr("transform", function (i) { return d3.select(this).classed("off") ? offT(i, s) : fanT(this.__j, s); });
     // pre-build frame: empty row slots, nothing else; home avatars hidden (they fly in, or pop in)
     function hide() {
@@ -2236,7 +2241,9 @@ defineChart({
       let t0 = fast ? 0 : (PRES.on && !flown ? 320 : 0);
       if (+ctrl.style("opacity") < 1) ctrl.interrupt().transition().delay(t0 + (flown ? 200 : 0)).duration(350).style("opacity", 1);
       // beat 1: the 14 home avatars
-      if (flown) { setHome(1); t0 += 160; }
+      const waiting = flown && hold; hold = false;
+      if (waiting) homeSel().attr("transform", function (i) { return holdT(i); });
+      else if (flown) { setHome(1); t0 += 160; }
       else {
         const ord = new Map([...home].sort((a, b) => (a[1].y + a[1].x * .2) - (b[1].y + b[1].x * .2)).map(([i], n) => [i, n]));
         homeSel().transition().delay(i => t0 + ord.get(i) * (fast ? 10 : 24)).duration(360 * K).ease(pop)
@@ -2251,6 +2258,7 @@ defineChart({
         r.select(".lbl").transition().delay(t).duration(340 * K).ease(out).attr("opacity", 1).attr("transform", "translate(0,0)");
         r.selectAll("g.fan").each(function (i) {
           const el = this, j = el.__j, s = d3.select(el), tt = t + 60 * K + j * W;
+          if (s.classed("home") && waiting) return; // still waiting at the bottom
           if (s.classed("home")) s.transition().delay(tt).duration(130).ease(out).attr("transform", fanT(j, 1.28)).transition().duration(220).ease(d3.easeCubicInOut).attr("transform", fanT(j, 1));
           else s.transition().delay(tt).duration(320 * K).ease(pop).attrTween("transform", () => u => fanT(j, u));
         });
@@ -2272,7 +2280,11 @@ defineChart({
       // beat 4: the off-board cluster gets its label
       const tOff = tTop + (fast ? 200 : 420);
       gN.selectAll(".offlbl,.offname").transition().delay(tOff).duration(350).attr("opacity", 1);
-      gN.selectAll("g.fan.off").transition("bump").delay((i, n) => tOff + n * 50).duration(130).ease(out).attr("transform", i => offT(i, 1.25)).transition().duration(220).attr("transform", i => offT(i, 1));
+      if (waiting) { // the board is full: everyone leaves the line-up for their spot, left to right
+        const tH = tTop + 260, ord = FRIENDS.map(f => f.id);
+        homeSel().transition().delay(i => tH + ord.indexOf(i) * 45).duration(560).ease(d3.easeBackOut.overshoot(1.3))
+          .attr("transform", function (i) { return d3.select(this).classed("off") ? offT(i, 1) : fanT(this.__j, 1); });
+      } else gN.selectAll("g.fan.off").transition("bump").delay((i, n) => tOff + n * 50).duration(130).ease(out).attr("transform", i => offT(i, 1.25)).transition().duration(220).attr("transform", i => offT(i, 1));
       // beat 5: callouts, one at a time
       const CG = fast ? 150 : 380, tC = tTop + (fast ? 150 : 380), land = (sel, t) => sel.transition().delay(t).duration(400 * K).ease(out).attr("opacity", 1).attr("transform", "translate(0,0)");
       land(gP.select(".co0"), tC);
@@ -2300,7 +2312,7 @@ defineChart({
       update: upd,
       enter() { cancelWait(); mode = "artists"; syncCtrl(); play(); },
       // frame for an incoming transition: Artists view, empty row slots, avatars hidden (the flying avatars land on marks("friend"))
-      prepare() { stop(); cancelWait(); mode = "artists"; syncCtrl(); setSub(); draw(); panel(null); hide(); ctrl.interrupt().style("opacity", 0); },
+      prepare() { hold = !!PRES.on; stop(); cancelWait(); mode = "artists"; syncCtrl(); setSub(); draw(); panel(null); hide(); ctrl.interrupt().style("opacity", 0); },
       afterMorph() {
         cancelWait();
         // hand-off from the Artist Race: its avatars are still in flight on #morph; build once they land (holding "next" till then)
@@ -2319,6 +2331,7 @@ defineChart({
       marks(kind) {
         if (kind === "song" && mode === "songs") return cur.flatMap((d, k) => d.fans.map((i, j) => ({ key: i + "-" + d.s.id, x: avX(j), y: rowY(k), r: 13, color: FRIENDS[i].color })));
         if (kind === "artist") { const seen = new Set(); return cur.filter(d => !seen.has(d.artist.id) && seen.add(d.artist.id)).map(d => { const k = cur.indexOf(d), w = avX(d.fans.length - 1) - avX(0) + 26; return { key: d.artist.id, x: avX(0) - 13 + w / 2, y: rowY(k), w, h: 26, rx: 13, color: FRIENDS[d.fans[0]].color }; }); }
+        if (kind === "friend" && hold) return FRIENDS.map(f => ({ key: f.id, x: holdX(f.id), y: HOLD_Y, r: 13, color: f.color })); // the line-up spots
         if (kind === "friend") return FRIENDS.map(f => { const h = home.get(f.id); return { key: f.id, x: h.x, y: h.y, r: h.r, color: f.color }; }); // all 14: highest row they're in, else the "not on the board" cluster
         return [];
       }
@@ -4549,31 +4562,40 @@ defineChart({
         ffl.attr("opacity", p => s === null || p.a === s || p.b === s ? 1 : 0.12);
         fg.attr("opacity", d => s === null || d.f.id === s || an.some(a => a.fans.some(x => x.f === s) && a.fans.some(x => x.f === d.f.id)) ? 1 : 0.3);
       },
-      // hand-off into Guess Who (#14): a slow dive into the middle of the chart. The camera pushes in while every artist dot and
-      // friend streams outward past us (nearer things faster, so it reads as depth); the mystery card then grows out of the centre
-      leaveMs: 4000, // Daniel: twice as slow
+      // hand-off into Guess Who (#14): a long, slow, subtle push into the middle of the graph (things drift apart a little),
+      // then the camera suddenly rockets forward, everything streams past, and Guess Who slams in
+      leaveMs: 4000,
       leave(ms = 4000, to) {
-        const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9); // centre of the graph
-        [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").duration(ms * .25).attr("opacity", 0));
+        const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9), SLOW = ms * .8, FAST = ms * .16;
+        [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").delay(ms * .1).duration(SLOW * .6).attr("opacity", 0));
         content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)
-          .transition("dive").duration(ms * .9).ease(d3.easeCubicIn).style("transform", "scale(2.6)");
-        content.transition("divefade").delay(ms * .66).duration(ms * .26).style("opacity", 0); // the last of the field hands over to the card
+          .transition("dive").duration(SLOW).ease(d3.easeSinInOut).style("transform", "scale(1.16)")
+          .transition().duration(FAST).ease(d3.easeExpIn).style("transform", "scale(3.4)");
+        content.transition("divefade").delay(SLOW + FAST * .55).duration(FAST * .45).style("opacity", 0);
+        const out = (d, k) => [h.x + (d.x - h.x) * k, h.y + (d.y - h.y) * k];
         ag.interrupt("dive").each(function (d) {
-          const k = 2.2 + rnd() * 5, dl = rnd() * ms * .2;
-          d3.select(this).attr("opacity", 1).transition("dive").delay(dl).duration(ms * .85 - dl).ease(d3.easeQuadIn)
-            .attr("cx", h.x + (d.x - h.x) * k).attr("cy", h.y + (d.y - h.y) * k).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
+          const k = 2.4 + rnd() * 5, kk = 1 + (k - 1) * .06, [x1, y1] = out(d, kk), [x2, y2] = out(d, k);
+          d3.select(this).attr("opacity", 1)
+            .transition("dive").duration(SLOW).ease(d3.easeSinInOut).attr("cx", x1).attr("cy", y1).attr("r", d.r * 1.15)
+            .transition().delay(rnd() * FAST * .2).duration(FAST * .8).ease(d3.easeQuadIn).attr("cx", x2).attr("cy", y2).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
         });
         fg.interrupt("dive").each(function (d) {
-          const k = 2.6 + rnd() * 3;
-          d3.select(this).attr("opacity", 1).transition("dive").delay(ms * .1).duration(ms * .75).ease(d3.easeQuadIn)
-            .attr("transform", `translate(${h.x + (d.x - h.x) * k},${h.y + (d.y - h.y) * k}) scale(${1 + k * .5})`).attr("opacity", 0);
+          const k = 2.6 + rnd() * 3, kk = 1 + (k - 1) * .05, [x1, y1] = out(d, kk), [x2, y2] = out(d, k);
+          d3.select(this).attr("opacity", 1)
+            .transition("dive").duration(SLOW).ease(d3.easeSinInOut).attr("transform", `translate(${x1},${y1}) scale(1.08)`)
+            .transition().duration(FAST * .85).ease(d3.easeQuadIn).attr("transform", `translate(${x2},${y2}) scale(${1 + k * .5})`).attr("opacity", 0);
         });
-        if (to) to.content.interrupt().style("transform-origin", org).style("transform", "scale(.15)").style("opacity", 0)
-          .transition().delay(ms * .72).duration(ms * .4).ease(d3.easeBackOut.overshoot(1.1)).style("transform", "scale(1)").style("opacity", 1)
+        // the slam: Guess Who drops in from in front of the camera, lands with a jolt
+        if (to) to.content.interrupt().style("transform-origin", "50% 50%").style("transform", "scale(1.9)").style("opacity", 0)
+          .transition().delay(SLOW + FAST * .55).duration(FAST * .75).ease(d3.easeCubicIn).style("transform", "scale(1)").style("opacity", 1)
+          .transition().duration(70).style("transform", "translate(6px,4px) scale(1.01)")
+          .transition().duration(80).style("transform", "translate(-5px,-3px) scale(1)")
+          .transition().duration(90).style("transform", "translate(0px,0px) scale(1)")
           .on("end", () => to.content.style("transform", null).style("transform-origin", null));
       },
       reset() { content.interrupt("divefade"); content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", null)); ag.interrupt("dive").attr("r", d => d.r).attr("opacity", null); fg.interrupt("dive").attr("opacity", null); nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
       enter() {
+        this.reset && this.reset(); // a dive cut short (Esc mid-transition) must not leave the graph scattered
         ag.attr("r", 0).transition().delay((d, i) => 300 + i * 3).duration(500).attr("r", d => mode === "friends" ? 0 : d.r);
         ln.attr("stroke-opacity", 0).transition().delay(500).duration(800).attr("stroke-opacity", d => cur === null ? baseOp(d) : d.f === cur ? .8 : .04);
         fg.select("circle").attr("r", 0).transition().delay((d, i) => i * 50).duration(600).ease(d3.easeBackOut).attr("r", d => d.r);
