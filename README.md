@@ -1,3 +1,3 @@
 # SpotiSpy 2026
 
-Our year in music: 14 friends, 1,400 songs. A self-contained interactive show (open `index.html`, or hit Presentation mode).
+Our year in music: 15 friends, 1,500 songs. A self-contained interactive show (open `index.html`, or hit Presentation mode).
