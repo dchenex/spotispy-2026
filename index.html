@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpotiSpy 2026</title>
+<meta name="description" content="15 friends, 1,500 songs and one made-up festival. The group's 2026 Spotify Top Songs, as a show.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SpotiSpy 2026">
+<meta property="og:title" content="SpotiSpy 2026 · Our year in music">
+<meta property="og:description" content="15 friends, 1,500 songs and one made-up festival. The group's 2026 Spotify Top Songs, as a show.">
+<meta property="og:url" content="https://dchenex.github.io/spotispy-2026/">
+<meta property="og:image" content="https://dchenex.github.io/spotispy-2026/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SpotiSpy Fest 2026 poster: Olivia Dean and Bruno Mars headlining, Noah Kahan as special guest">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SpotiSpy 2026 · Our year in music">
+<meta name="twitter:description" content="15 friends, 1,500 songs and one made-up festival. The group's 2026 Spotify Top Songs, as a show.">
+<meta name="twitter:image" content="https://dchenex.github.io/spotispy-2026/preview.png">
+<meta name="theme-color" content="#0A0A0C">
 <style>
 @font-face {
   font-family: "Montserrat";
@@ -110,6 +125,35 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 @keyframes tkProp { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .eqb.live, .ip, .intro-glow.on { animation: none !important; } }
 
+/* ---- phones & tablets ---- */
+#hud .hud-prev.over, #hud .hud-next.over { opacity: .55; }
+.touch #hud { position: static !important; }
+.touch #hud .btn { position: absolute; padding: 0; width: 40px; height: 40px; border-radius: 50%; font-size: 15px; letter-spacing: 0; background: rgba(22,22,27,.75); z-index: 60; }
+.touch #hud .hud-prev, .touch #hud .hud-next { top: 50%; transform: translateY(-50%); }
+.touch #hud .hud-next { background: rgba(29,185,84,.85); color: #0A0A0C; }
+.touch #hud .hud-esc { top: 10px; width: 32px; height: 32px; font-size: 13px; color: var(--ink2); }
+.touch .btn:hover, .touch .fb-btn:hover { border-color: #33333D; transform: none; }
+.touch .fb-btn.on { transform: scale(1.15); }
+#trophycase { max-width: 96vw; }
+#trophycase svg { display: block; max-width: 100%; height: auto; }
+@media (max-width: 900px) {
+  .page-head { flex-wrap: wrap; gap: 10px 20px; padding: 18px 14px 12px; }
+  .brand { font-size: 30px; }
+  .head-copy h1 { font-size: 16px; }
+  .head-copy p { font-size: 12px; }
+  .friendbar { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; gap: 6px; padding: 8px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .friendbar::-webkit-scrollbar { display: none; }
+  .fb-btn { flex: none; width: 30px; height: 30px; font-size: 12px; }
+  .fb-label { flex: none; font-size: 10px; margin-right: 4px; }
+  .friendbar .btn { flex: none; }
+  main { padding: 16px 12px 60px; }
+  .card { margin-bottom: 32px; }
+  .badge { width: 44px; height: 44px; font-size: 24px; border-radius: 12px; }
+  .card-head h2 { font-size: 18px; }
+}
+/* short screens (a phone on its side): the friend bar scrolls away instead of covering the slides */
+@media (max-height: 500px) { .friendbar { position: static; } }
+
 </style>
 </head>
 <body>
@@ -117,7 +161,7 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
   <div class="brand">SPOTISPY <span>2026</span></div>
   <div class="head-copy">
     <h1>THE SHOW</h1>
-    <p>Our 2026 in music, from everyone's Top Songs playlists. Hover anything for details, click a friend to highlight them everywhere, or hit ▶ Presentation mode.</p>
+    <p id="headcopy">Our 2026 in music, from everyone's Top Songs playlists. Hover anything for details, click a friend to highlight them everywhere, or hit ▶ Presentation mode.</p>
   </div>
 </header>
 <div class="friendbar" id="friendbar"><span class="fb-label">HIGHLIGHT A FRIEND</span></div>
@@ -248,10 +292,15 @@ const pct = x => Math.round(x * 100) + "%";
 const songLine = s => `<b>${s.title}</b> <span class="muted">— ${s.artist.name}</span>`;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+// ---- touch devices (phones/tablets): tap instead of hover ----
+const IS_TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
+if (IS_TOUCH) document.documentElement.classList.add("touch");
+const hov = s => IS_TOUCH ? String(s).replace(/\bHover\b/g, "Tap").replace(/\bhover\b/g, "tap").replace(/\bClick\b/g, "Tap").replace(/\bclick\b/g, "tap") : s;
+
 // ---- tooltip ----
 const tipEl = document.getElementById("tip");
 const tip = {
-  show(ev, html) { tipEl.innerHTML = html; tipEl.style.opacity = 1; tip.move(ev); },
+  show(ev, html) { tipEl.innerHTML = hov(html); tipEl.style.opacity = 1; tip.move(ev); },
   move(ev) {
     const r = tipEl.getBoundingClientRect();
     let x = ev.clientX + 16, y = ev.clientY + 16;
@@ -261,6 +310,8 @@ const tip = {
   },
   hide() { tipEl.style.opacity = 0; }
 };
+// on touch screens a tap shows a tooltip; the next tap anywhere closes it (tapping the same thing again toggles it off)
+if (IS_TOUCH) { document.addEventListener("touchstart", () => tip.hide(), { capture: true, passive: true }); window.addEventListener("scroll", () => tip.hide(), { passive: true }); }
 function tipOn(sel, htmlFn) {
   sel.on("mouseenter.tip", (ev, d) => tip.show(ev, htmlFn(d, ev))).on("mousemove.tip", ev => tip.move(ev)).on("mouseleave.tip", () => tip.hide());
   return sel;
@@ -324,7 +375,7 @@ function buildGallery() {
     const wrap = card.append("div").attr("class", "slide-wrap");
     const slide = wrap.append("div").attr("class", "slide").attr("data-num", def.num);
     const vt = slide.append("div").attr("class", "vtitle").text(def.vtitle);
-    slide.append("div").attr("class", "subhead").html(def.sub);
+    slide.append("div").attr("class", "subhead").html(hov(def.sub));
     const content = slide.append("div").attr("class", "content").style("position", "absolute").style("inset", 0);
     const svg = content.append("svg").attr("class", "main").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`);
     slide.append("div").attr("class", "sample").style("display", "none");
@@ -372,12 +423,16 @@ const PRES = { on: false, i: 0, busy: false };
     .style("position", "fixed").style("inset", 0).style("background", "#000").style("z-index", 50);
   const stage = ov.append("div").attr("id", "stage").style("position", "absolute").style("width", W + "px").style("height", H + "px").style("transform-origin", "0 0").style("overflow", "hidden").style("background", C.bg);
   const morph = stage.append("svg").attr("id", "morph").attr("width", W).attr("height", H).style("position", "absolute").style("left", 0).style("top", 0).style("pointer-events", "none").style("z-index", 30);
-  const hud = ov.append("div").style("position", "absolute").style("right", "18px").style("bottom", "14px").style("display", "flex").style("gap", "8px").style("align-items", "center").style("z-index", 60);
-  const prog = ov.append("span").style("position", "absolute").style("left", "50%").style("bottom", "46px").style("transform", "translateX(-50%)").style("white-space", "nowrap").style("z-index", 60).style("font", "700 11px Montserrat, Arial").style("color", C.ink2).style("letter-spacing", "2px").style("pointer-events", "none");
-  hud.append("button").attr("class", "btn").text("◀").on("click", ev => { ev.currentTarget.blur(); go(PRES.i - 1); });
-  hud.append("button").attr("class", "btn on").text("▶ NEXT").on("click", ev => { ev.currentTarget.blur(); go(PRES.i + 1); });
-  hud.append("button").attr("class", "btn").text("ESC").on("click", exit);
+  const hud = ov.append("div").attr("id", "hud").style("position", "absolute").style("right", "18px").style("bottom", "14px").style("display", "flex").style("gap", "8px").style("align-items", "center").style("z-index", 60);
+  const prog = ov.append("span").attr("id", "presprog").style("position", "absolute").style("left", "50%").style("bottom", "46px").style("transform", "translateX(-50%)").style("white-space", "nowrap").style("z-index", 60).style("font", "700 11px Montserrat, Arial").style("color", C.ink2).style("letter-spacing", "2px").style("pointer-events", "none");
+  hud.append("button").attr("class", "btn hud-prev").text("◀").on("click", ev => { ev.currentTarget.blur(); go(PRES.i - 1); });
+  hud.append("button").attr("class", "btn on hud-next").text("▶ NEXT").on("click", ev => { ev.currentTarget.blur(); go(PRES.i + 1); });
+  hud.append("button").attr("class", "btn hud-esc").text("ESC").on("click", exit);
   const hint = ov.append("div").attr("id", "preshint").style("position", "absolute").style("left", "18px").style("top", "14px").style("transition", "opacity 1s").style("z-index", 60).style("font", "600 11px Montserrat, Arial").style("color", C.ink3).style("letter-spacing", "1px").text("→ / SPACE = NEXT · ← = BACK · ESC = EXIT");
+  if (IS_TOUCH) { // phones/tablets: no keyboard hint; small ◀ ▶ arrows sit in the margins beside the slide, a small ✕ closes
+    hint.style("display", "none");
+    hud.select(".hud-next").text("▶"); hud.select(".hud-esc").text("✕");
+  }
   // page counter: one numbered pill per slide; click to jump, hover for the slide name
   const pager = ov.append("div").attr("id", "pager").style("position", "absolute").style("left", "50%").style("bottom", "12px").style("transform", "translateX(-50%)")
     .style("display", "flex").style("gap", "6px").style("align-items", "center").style("z-index", 60);
@@ -414,6 +469,12 @@ const PRES = { on: false, i: 0, busy: false };
   PRES.fit = () => {
     const s = Math.min(innerWidth / W, innerHeight / H);
     stage.style("transform", `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`);
+    if (IS_TOUCH) { // centre each arrow in its side margin; with no margin (taller screens) they hug the edges, translucent
+      const m = (innerWidth - W * s) / 2, cx = Math.max(22, m / 2);
+      ov.select(".hud-prev").style("left", (cx - 20) + "px").classed("over", m < 44);
+      ov.select(".hud-next").style("right", (cx - 20) + "px").classed("over", m < 44);
+      ov.select(".hud-esc").style("right", (cx - 16) + "px");
+    }
   };
   const byKey = k => CHARTS.find(c => c.key === k);
   let current = null;
@@ -548,6 +609,17 @@ const PRES = { on: false, i: 0, busy: false };
     else if (ev.key === "Escape") exit();
     else if ((ev.key === "a" || ev.key === "A") && current && current.api.revealAll) current.api.revealAll();
   });
+  // touch: swipe left = next, swipe right = back (not when the finger starts on something draggable, e.g. the network or a slider)
+  if (IS_TOUCH) {
+    let t0 = null;
+    const draggable = el => { for (let n = el; n && n !== ov.node(); n = n.parentNode) { if (n.tagName === "INPUT" || (n.__on || []).some(o => o.type === "touchstart" || o.type === "mousedown")) return true; } return false; };
+    ov.node().addEventListener("touchstart", ev => { t0 = ev.touches.length === 1 && !draggable(ev.target) ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+    ov.node().addEventListener("touchend", ev => {
+      if (!t0 || !PRES.on) return;
+      const e = ev.changedTouches[0], dx = e.clientX - t0.x, dy = e.clientY - t0.y; const ok = Date.now() - t0.t < 700 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy); t0 = null;
+      if (ok) go(PRES.i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && PRES.on) PRES.fit(); });
   // clicking the slide never advances (too easy to mis-click near avatars); use arrow keys / space / clicker / the ▶ NEXT button
   // launcher in the page header
@@ -1947,7 +2019,7 @@ defineChart({
   build({ svg, content, slide }) {
     let mode = "artists", rowsSel, cur = [], curRow = null, home = new Map(), off = [], ctrl, waitT = null;
     const SUBS = { artists: ["The artists that connect the group", "who has them"], songs: ["The songs that connect the group", "who has it"] };
-    const setSub = () => slide.select(".subhead").html(`${SUBS[mode][0]}<small>Top 10 by how many friends have them in their top 100 · avatars = ${SUBS[mode][1]} · click a row for everyone's rank</small>`);
+    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have them in their top 100 · avatars = ${SUBS[mode][1]} · click a row for everyone's rank</small>`));
     const cancelWait = () => { if (waitT) { waitT.stop(); waitT = null; } };
     const g = svg.append("g"), gN = svg.append("g"), gP = svg.append("g");
     const songsTop = [...SONG_FANS].sort((a, b) => b[1].length - a[1].length || d3.mean(a[1], i => FRIENDS[i].rankOf.get(a[0])) - d3.mean(b[1], i => FRIENDS[i].rankOf.get(b[0]))).slice(0, 10)
@@ -2017,7 +2089,7 @@ defineChart({
         .on("click", ev => ev.stopPropagation());
       pl.append("rect").attr("x", px + 96).attr("y", 396).attr("width", 176).attr("height", 34).attr("rx", 17).attr("fill", C.violet);
       pl.append("text").attr("x", px + 184).attr("y", 413).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12.5).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
-      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text("Click a row to see where each friend ranks it.");
+      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text(hov("Click a row to see where each friend ranks it."));
     }
     function draw() {
       g.selectAll("*").interrupt(); gN.selectAll("*").interrupt();
@@ -3761,7 +3833,7 @@ defineChart({
       tipOn(pg.selectAll("circle"), d => `<b style="color:${d.f.color}">${d.f.name}</b> · ${M().axes[d.i]}<br>${M().tip(d.f, d.i)}`);
       // legend: names for up to 3, avatars beyond that; genre overlap when exactly two are on
       leg.selectAll("*").remove();
-      if (!data.length) leg.append("text").attr("x", 250).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 15).attr("font-weight", 700).attr("fill", C.ink3).text("Click a fingerprint to add it");
+      if (!data.length) leg.append("text").attr("x", 250).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 15).attr("font-weight", 700).attr("fill", C.ink3).text(hov("Click a fingerprint to add it"));
       else if (data.length <= 3) data.forEach((f, k) => { avatar(leg.append("g").attr("transform", `translate(${k * 170 + 14},0)`), f, 14, { noClick: true }); leg.append("text").attr("x", k * 170 + 36).attr("dy", ".35em").attr("font-size", 16).attr("font-weight", 800).attr("fill", C.ink).text(f.name.toUpperCase()); });
       else { data.forEach((f, k) => avatar(leg.append("g").attr("transform", `translate(${k * 32 + 14},0)`), f, 13, { noClick: true })); leg.append("text").attr("x", data.length * 32 + 8).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 700).attr("fill", C.ink2).text(`${data.length} on`); }
       if (data.length === 2) leg.append("text").attr("x", 360).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 700).attr("fill", C.violet).text(`${pct(gOverlap(data[0], data[1]))} genre overlap`);
@@ -4425,7 +4497,7 @@ defineChart({
         const cgk = clues.append("g").attr("class", "clickable").attr("transform", `translate(${px},${y})`).on("click", () => { if (k === shown) { shown++; render(false); flipIn(k); } });
         cgk.append("rect").attr("width", 470).attr("height", 54).attr("rx", 10).attr("fill", open ? "#13241A" : "transparent").attr("stroke", open ? C.violet : "#3A3A46").attr("stroke-dasharray", open ? null : "5 5");
         cgk.append("text").attr("x", 16).attr("y", 22).attr("font-size", 10).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", open ? C.violet : C.ink3).text(`CLUE ${k + 1} · ${c[0].toUpperCase()}`);
-        cgk.append("text").attr("class", "cv").attr("x", 16).attr("y", 42).attr("font-size", 15).attr("font-weight", 800).attr("fill", open ? C.ink : C.ink3).text(open ? trunc(c[1], 58) : (k === shown ? "click to reveal" : "locked"));
+        cgk.append("text").attr("class", "cv").attr("x", 16).attr("y", 42).attr("font-size", 15).attr("font-weight", 800).attr("fill", open ? C.ink : C.ink3).text(open ? trunc(c[1], 58) : (k === shown ? hov("click to reveal") : "locked"));
       });
       // guess row
       row.append("text").attr("x", 692).attr("y", AVY - 44).attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 800).attr("letter-spacing", 3).attr("fill", C.ink2).text(revealed ? "REVEALED" : "WHO'S YOUR GUESS?");
@@ -4737,7 +4809,7 @@ defineChart({
     const px = 745, rowH = Math.min(92, Math.floor(610 / Math.ceil(FRIENDS.length / 2))), colWp = 252;
     const head = svg.append("g").attr("transform", `translate(${px},40)`);
     const headT = head.append("text").attr("class", "panel-title").text("The crowd");
-    const headS = head.append("text").attr("y", 22).attr("font-size", 13).attr("font-weight", 700).attr("fill", C.ink2).text("Hover an act to see who's going for it");
+    const headS = head.append("text").attr("y", 22).attr("font-size", 13).attr("font-weight", 700).attr("fill", C.ink2).text(hov("Hover an act to see who's going for it"));
     const actCount = FRIENDS.map(f => L.filter(d => ARTIST_FANS.get(d.a).some(x => x.f === f.id)).length);
     const rowsP = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("class", "clickable").attr("transform", (f, i) => `translate(${px + (i % 2) * colWp},${110 + Math.floor(i / 2) * rowH})`);
     rowsP.append("rect").attr("class", "rbg").attr("x", -6).attr("y", -34).attr("width", colWp - 12).attr("height", rowH - 8).attr("rx", 12).attr("fill", "#121217").attr("stroke", "#24242C");
@@ -4759,7 +4831,7 @@ defineChart({
       o.ag.select("text").attr("fill", "#FFF2B0");
     }
     function unhover(o) {
-      headT.text("The crowd"); headS.text("Hover an act to see who's going for it");
+      headT.text("The crowd"); headS.text(hov("Hover an act to see who's going for it"));
       rowsP.transition("h").duration(150).attr("opacity", f => SEL === null || f.id === SEL ? 1 : .35);
       rowsP.select("rect.rbg").attr("stroke", "#24242C").attr("stroke-width", 1);
       rowsP.select("text.song").text("");
@@ -5231,6 +5303,7 @@ defineChart({
 })();
 
 
+{ const hc = document.getElementById("headcopy"); if (hc) hc.innerHTML = hov(hc.innerHTML); }
 buildGallery();
 
 </script>
