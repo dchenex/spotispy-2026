@@ -306,3 +306,4 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, 16:00:** video 13 (Network Graph): The Hub and Lone Wolf tags are tied to Hanni and Brett with a pink ring and a stem.
 - **5 Dec, 16:05:** video 16 (Thank You): the small "SpotiSpy 2026" line above the title removed, since the line under it already says it.
 - **5 Dec, 16:10:** video 4 (Most Shared): the finger taps the top artist to list their songs on our lists, then switches to Songs for the group anthem. Video 6 (Roast): the second card flipped is Lianne's.
+- **5 Dec, 16:20:** video 9 (Taste Map) ends on all 1,351 songs at once, shared ones in green. Video 10 (Fingerprint) opens on the whole group's average mix before the pairs.
