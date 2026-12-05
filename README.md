@@ -175,6 +175,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:42** · Keyboard hint only on the opening slide, bottom-left; Most Shared highlights the row you clicked
 - **13:50** · Iceberg: video-style entrance (berg bobs up, tiers fill top to bottom, then the abyss bars); click a tier for its spotlight card
 - **13:50** · Most Shared: Group Wrapped playlist moved to the bottom-right corner
+- **13:55** · Playlist QR code moved from Thank You to Most Shared (next to the Group Wrapped playlist)
+- **13:55** · Fingerprint opens on the whole group's genre shape instead of an empty radar
 
 ### Instagram page (`instagram.html`)
 
