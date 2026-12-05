@@ -68,7 +68,7 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 |---|---|
 | `index.html` | The whole show: data, charts and animations in one file |
 | `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
-| `preview-2.jpg` | The link-preview image (Fest poster) shown when the link is shared |
+| `preview-3.jpg` | The link-preview image (Fest poster) shown when the link is shared |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
 
 ## Revision history
