@@ -4963,8 +4963,11 @@ defineChart({
       } catch (e) { console.warn("[fest] poster export failed", e); btn.textContent = "COULDN'T SAVE"; setTimeout(() => { btn.textContent = t0; }, 1800); btn.disabled = false; return; }
       btn.disabled = false; btn.textContent = t0;
     }
-    content.append("div").attr("class", "ctrl").style("left", "995px").style("top", "622px")
-      .append("button").attr("class", "btn on").text("⬇ SAVE POSTER").on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); savePoster(ev.currentTarget); });
+    // centred in the crowd grid's free cell (beside the last friend), or under the grid if the rows come out even
+    const lastRow = Math.floor((FRIENDS.length - 1) / 2), freeCell = FRIENDS.length % 2 === 1;
+    const dlX = freeCell ? px + colWp + (colWp - 12) / 2 - 6 : px + colWp - 6, dlY = 110 + (freeCell ? lastRow : lastRow + 1) * rowH;
+    content.append("div").style("position", "absolute").style("left", dlX + "px").style("top", dlY + "px").style("transform", "translate(-50%,-50%)")
+      .append("button").attr("class", "btn on").text("⬇ DOWNLOAD POSTER").on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); savePoster(ev.currentTarget); });
     return {
       update: upd,
       enter: () => { armed = false; reveal(); },
