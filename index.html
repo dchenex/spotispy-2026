@@ -3570,10 +3570,10 @@ function radarLines(nm) {
 }
 defineChart({
   num: 10, key: "radar", name: "Style Fingerprint Radar", vtitle: "Fingerprint", vsize: 62,
-  sub: "What does everyone's top 100 sound like?<small>Genres = share of songs per genre (2-genre songs count ½ each) · Style = 6 genre-free axes · pick A/B or click a fingerprint</small>",
-  caption: `Radar with a Genres view (share of each friend's top 100 in ${GENRES.length} genre groups, radius on a square-root scale, dashed = group average) and a Style view (obscurity, nostalgia, singles, explicit, length, loyalty). Overlay any two friends or browse all ${FRIENDS.length} small multiples. Defaults to the two most different genre mixes.`,
+  sub: "What does everyone's top 100 sound like?<small>Genres = share of songs per genre (2-genre songs count ½ each) · Style = 6 genre-free axes · click fingerprints to toggle them on and off</small>",
+  caption: `Radar with a Genres view (share of each friend's top 100 in ${GENRES.length} genre groups, radius on a square-root scale, dashed = group average) and a Style view (obscurity, nostalgia, singles, explicit, length, loyalty). Toggle any friends onto the big radar, or browse all ${FRIENDS.length} small multiples. Defaults to the two most different genre mixes.`,
   build({ svg, content }) {
-    let A = R_FAR.a, B = R_FAR.b, mode = "genres";
+    const SEL = new Set([R_FAR.a, R_FAR.b]); let mode = "genres"; const sel = () => [...SEL];
     const cx = 455, cy = 418, R = 188;
     const M = () => RMODES[mode], n = () => M().axes.length;
     const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n();
@@ -3606,20 +3606,26 @@ defineChart({
     }
     const leg = svg.append("g").attr("transform", `translate(${cx - 250},688)`);
     function drawMain(t = 700, fromZero = false) {
-      const data = [B, A].map(id => FRIENDS[id]);
-      const pg = polys.selectAll("g.p").data(data, f => f.id).join(en => { const gg = en.append("g").attr("class", "p"); gg.append("path").attr("d", line(zero())); return gg; });
+      const data = sel().map(id => FRIENDS[id]), many = data.length > 2;
+      const pg = polys.selectAll("g.p").data(data, f => f.id).join(
+        en => { const gg = en.append("g").attr("class", "p"); gg.append("path").attr("d", line(zero())); return gg; },
+        up => up,
+        ex => { ex.select("path").transition().duration(400).ease(d3.easeCubicIn).attr("d", line(zero())); ex.selectAll("circle").transition().duration(400).attr("cx", 0).attr("cy", 0); ex.transition().duration(420).remove(); });
       if (fromZero) { pg.select("path").attr("d", line(zero())); pg.selectAll("circle").remove(); }
-      pg.select("path").attr("fill", f => f.color).attr("fill-opacity", .22).attr("stroke", f => f.color).attr("stroke-width", 3).attr("stroke-linejoin", "round")
+      pg.select("path").attr("fill", f => f.color).attr("fill-opacity", many ? .1 : .22).attr("stroke", f => f.color).attr("stroke-width", many ? 2.5 : 3).attr("stroke-linejoin", "round")
         .transition().duration(t).ease(d3.easeCubicOut).attr("d", f => line(M().vals(f).map((v, i) => pt(i, v))));
-      pg.selectAll("circle").data(f => M().vals(f).map((v, i) => ({ f, v, i }))).join(en => en.append("circle").attr("cx", 0).attr("cy", 0)).attr("r", 5).attr("fill", d => d.f.color).attr("stroke", C.bg).attr("stroke-width", 2)
+      pg.selectAll("circle").data(f => M().vals(f).map((v, i) => ({ f, v, i }))).join(en => en.append("circle").attr("cx", 0).attr("cy", 0)).attr("r", many ? 4 : 5).attr("fill", d => d.f.color).attr("stroke", C.bg).attr("stroke-width", 2)
         .transition().duration(t).attr("cx", d => pt(d.i, d.v)[0]).attr("cy", d => pt(d.i, d.v)[1]);
       tipOn(pg.selectAll("circle"), d => `<b style="color:${d.f.color}">${d.f.name}</b> · ${M().axes[d.i]}<br>${M().tip(d.f, d.i)}`);
-      polys.selectAll("g.p").sort((x, y) => (x.id === A) - (y.id === A));
+      // legend: names for up to 3, avatars beyond that; genre overlap when exactly two are on
       leg.selectAll("*").remove();
-      [A, B].forEach((id, k) => { const f = FRIENDS[id]; avatar(leg.append("g").attr("transform", `translate(${k * 200 + 14},0)`), f, 14); leg.append("text").attr("x", k * 200 + 36).attr("dy", ".35em").attr("font-size", 16).attr("font-weight", 800).attr("fill", C.ink).text((k ? "B · " : "A · ") + f.name.toUpperCase()); });
-      leg.append("text").attr("x", 420).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 700).attr("fill", C.violet).text(`${pct(gOverlap(FRIENDS[A], FRIENDS[B]))} genre overlap`);
-      thumbs.select("circle.ring").attr("stroke", f => f.id === A ? C.ink : f.id === B ? C.ink2 : "none");
-      pickA.selectAll(".avatar circle.av-head").attr("stroke", f => f.id === A ? "#fff" : C.bg); pickB.selectAll(".avatar circle.av-head").attr("stroke", f => f.id === B ? "#fff" : C.bg);
+      if (!data.length) leg.append("text").attr("x", 250).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 15).attr("font-weight", 700).attr("fill", C.ink3).text("Click a fingerprint to add it");
+      else if (data.length <= 3) data.forEach((f, k) => { avatar(leg.append("g").attr("transform", `translate(${k * 170 + 14},0)`), f, 14, { noClick: true }); leg.append("text").attr("x", k * 170 + 36).attr("dy", ".35em").attr("font-size", 16).attr("font-weight", 800).attr("fill", C.ink).text(f.name.toUpperCase()); });
+      else { data.forEach((f, k) => avatar(leg.append("g").attr("transform", `translate(${k * 32 + 14},0)`), f, 13, { noClick: true })); leg.append("text").attr("x", data.length * 32 + 8).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 700).attr("fill", C.ink2).text(`${data.length} on`); }
+      if (data.length === 2) leg.append("text").attr("x", 360).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 700).attr("fill", C.violet).text(`${pct(gOverlap(data[0], data[1]))} genre overlap`);
+      thumbs.select("circle.ring").attr("stroke", f => SEL.has(f.id) ? f.color : "none").attr("stroke-width", f => SEL.has(f.id) ? 3 : 1.5);
+      thumbs.select(".tpoly").attr("fill-opacity", f => SEL.has(f.id) ? .55 : .25);
+      clr.attr("opacity", SEL.size ? 1 : .35);
     }
     // small multiples: 5 columns so all FRIENDS fit (14 -> 5/5/4)
     const cols = 5, sx0 = 800, sy0 = 140, cw = 94, chh = 112, r2 = 30;
@@ -3636,16 +3642,14 @@ defineChart({
       thumbs.select(".tpoly").attr("d", line(zero())).transition().delay((f, i) => i * 40).duration(t).attr("d", f => line(M().vals(f).map((v, i) => pt(i, v, r2))));
       tsub.text(f => mode === "genres" ? `${GSHORT[GENRES[f.topGenre]] || GENRES[f.topGenre]} ${pct(f.genreShare[f.topGenre])}` : "");
     }
-    thumbs.on("click", (ev, f) => { if (f.id !== A) { B = A; A = f.id; drawMain(); } });
-    tipOn(thumbs, f => `<b style="color:${f.color}">${f.name}</b><br>${M().axes.map((a, i) => `<span class="muted">${a}:</span> ${M().tip(f, i)}`).join("<br>")}<br><span class="k">click to compare</span>`);
-    const mkPick = (y, label, set) => {
-      const pg = svg.append("g").attr("transform", `translate(${sx0},${y})`);
-      pg.append("text").attr("dy", ".35em").attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).text(label);
-      FRIENDS.forEach((f, i) => { const a = avatar(pg.append("g").attr("transform", `translate(${26 + i * 31},0)`), f, 12, { noClick: true }); a.on("click", () => { set(f.id); drawMain(); }); });
-      return pg;
-    };
-    const pickA = mkPick(518, "A", id => { if (id === B) B = A; A = id; });
-    const pickB = mkPick(561, "B", id => { if (id === A) A = B; B = id; });
+    const toggle = id => { SEL.has(id) ? SEL.delete(id) : SEL.add(id); drawMain(); };
+    thumbs.on("click", (ev, f) => toggle(f.id));
+    tipOn(thumbs, f => `<b style="color:${f.color}">${f.name}</b><br>${M().axes.map((a, i) => `<span class="muted">${a}:</span> ${M().tip(f, i)}`).join("<br>")}<br><span class="k">click to toggle on the radar</span>`);
+    // hint + clear button where the A/B pickers used to be
+    svg.append("text").attr("x", sx0).attr("y", 530).attr("dy", ".35em").attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).text("CLICK FINGERPRINTS TO TOGGLE THEM ON THE RADAR");
+    const clr = svg.append("g").attr("class", "clickable").attr("transform", `translate(${sx0 + 410},530)`).on("click", () => { SEL.clear(); drawMain(); });
+    clr.append("rect").attr("x", -30).attr("y", -13).attr("width", 60).attr("height", 26).attr("rx", 13).attr("fill", "#15151B").attr("stroke", "#2A2A33");
+    clr.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 1).attr("fill", C.ink).text("CLEAR");
     // real-data callouts
     const fN = i => FRIENDS[i].name;
     const facts = [
@@ -3653,7 +3657,7 @@ defineChart({
       ["Genre twins", `${fN(R_NEAR.a)} & ${fN(R_NEAR.b)} · ${pct(R_NEAR.o)} overlap`],
       ["Most genre-distinct", `${R_ODD.name} · ${pct(R_ODD.gDistinct)} of the mix differs from the group's`],
     ];
-    const fg = svg.append("g").attr("transform", `translate(${sx0},604)`);
+    const fg = svg.append("g").attr("transform", `translate(${sx0},582)`);
     facts.forEach(([k, v], j) => {
       const t = fg.append("text").attr("y", j * 24).attr("font-size", 12);
       t.append("tspan").attr("font-weight", 800).attr("fill", C.violet).text(k.toUpperCase() + "  ");
@@ -3662,7 +3666,7 @@ defineChart({
     htmlCtrl(content, 140, 92, [["genres", "Genres"], ["style", "Style"]], m => { mode = m; drawGrid(); drawMain(900, true); drawThumbs(600); }, "genres");
     drawGrid(); drawMain(0); drawThumbs(0);
     return {
-      update(s) { if (s !== null && s !== A) { B = A; A = s; drawMain(); } thumbs.attr("opacity", f => s === null || f.id === s ? 1 : .35); },
+      update(s) { thumbs.attr("opacity", f => s === null || f.id === s ? 1 : .35); },
       enter() { drawGrid(); drawMain(1100, true); drawThumbs(700); thumbs.attr("opacity", 0).transition().delay((f, i) => 300 + i * 50).attr("opacity", 1); },
       marks(kind) {
         if (kind === "friend") return FRIENDS.map((f, i) => ({ key: f.id, x: tpos(i)[0], y: tpos(i)[1], r: r2, color: f.color, op: .5 }));
