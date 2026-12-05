@@ -2633,8 +2633,9 @@ defineChart({
       const awT = R.title ? D.append("text").attr("x", TX).attr("y", awY).attr("font-size", 16).attr("font-weight", 900).attr("letter-spacing", 1.5).attr("fill", C.pink).text("ROAST TITLE: " + R.title.toUpperCase()) : null;
       const stampAt = s => `translate(${SX},${SY}) rotate(-12) scale(${s})`;
       const stamp = D.append("g").attr("transform", stampAt(1));
-      stamp.append("rect").attr("x", -62).attr("y", -16).attr("width", 124).attr("height", 30).attr("rx", 4).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 3);
-      stamp.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", 16).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", C.pink).text("ROASTED");
+      const stR = stamp.append("rect").attr("y", -16).attr("height", 30).attr("rx", 4).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 3);
+      const stT = stamp.append("text").attr("x", 1.5).attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", 16).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", C.pink).text("ROASTED");
+      const SW = Math.ceil(stT.node().getComputedTextLength()) + 26; stR.attr("x", -SW / 2).attr("width", SW); // box fits the word
       if (!anim) return;
 
       // ---- the reveal (snappy: the trinket lands at ~1.8 s, everything settles by ~2.3 s) ----
@@ -2678,7 +2679,7 @@ defineChart({
         .transition().delay(T3).duration(120).ease(d3.easeQuadIn).attr("opacity", 1).attr("transform", stampAt(.9))
         .transition().duration(180).ease(d3.easeBackOut.overshoot(3)).attr("transform", stampAt(1));
       const shock = D.insert("g", () => stamp.node()).attr("transform", stampAt(1)).attr("opacity", 0).attr("pointer-events", "none");
-      shock.append("rect").attr("x", -62).attr("y", -16).attr("width", 124).attr("height", 30).attr("rx", 4).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 4);
+      shock.append("rect").attr("x", -SW / 2).attr("y", -16).attr("width", SW).attr("height", 30).attr("rx", 4).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 4);
       d3.range(10).forEach(k => { const a = k / 10 * Math.PI * 2 + .3, c = Math.cos(a), s = Math.sin(a);
         shock.append("line").attr("x1", c * 66).attr("y1", s * 30).attr("x2", c * 80).attr("y2", s * 40).attr("stroke", k % 2 ? C.ink : C.pink).attr("stroke-width", 3).attr("stroke-linecap", "round"); });
       shock.transition().delay(HIT).duration(1).attr("opacity", .9)
