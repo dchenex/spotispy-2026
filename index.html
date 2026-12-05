@@ -335,7 +335,6 @@ function buildGallery() {
     const content = slide.append("div").attr("class", "content").style("position", "absolute").style("inset", 0);
     const svg = content.append("svg").attr("class", "main").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`);
     slide.append("div").attr("class", "sample").style("display", "none");
-    card.append("p").attr("class", "caption").text(def.caption);
     def.wrap = wrap.node(); def.slide = slide.node(); def.content = content; def.svg = svg;
     scaleSlides();
     fitVTitle(vt.node(), def.vsize || 66);
@@ -1225,7 +1224,8 @@ defineChart({
       flash.attr("opacity", 0); pflash.attr("opacity", 0); oflash.attr("opacity", 0);
       rings.forEach(c => c.attr("opacity", 0).attr("r", PO.r));
       letters.forEach(l => l.attr("opacity", final ? 1 : 0).attr("transform", null));
-      yr.attr("opacity", final ? 1 : 0).attr("transform", null); sub.attr("opacity", final ? 1 : 0); hint.attr("opacity", final ? 1 : 0);
+      letters.filter(l => l !== playO).forEach(l => { const d = l.datum(); l.attr("x", d.x).attr("y", d.y).attr("font-size", FS); });
+      yr.attr("opacity", final ? 1 : 0).attr("transform", null).attr("x", cx).attr("y", 448).attr("font-size", 112).attr("letter-spacing", 18); sub.attr("opacity", final ? 1 : 0); hint.attr("opacity", final ? 1 : 0);
       pglow.classed("on", final);
       bars.forEach(b => { const d = b.datum(); b.attr("y", -d.h).attr("height", d.h).attr("fill", d.fill).classed("live", final); });
     }
@@ -1277,10 +1277,26 @@ defineChart({
     return {
       enter: play,
       // handoff to The Participants: the title shrinks into that slide's corner logo, the decor falls away
+      // handoff to The Participants: every piece of the title flies to its own spot in that slide's corner logo
+      // (S P, the play button, T I S P Y and 2026 each land exactly on the logo's glyphs), so the swap at the end is invisible
       leave(dur = 900) {
         fullReset(); // "next" can arrive mid-entrance: snap to the settled title first
-        const bb = title.node().getBBox(), tw = 236, s = tw / bb.width, tx = 1244 - tw, ty = 34;
-        title.transition().duration(dur).ease(d3.easeCubicInOut).attr("transform", `translate(${tx},${ty}) scale(${s}) translate(${-bb.x},${-bb.y})`);
+        const to = CHARTS.find(c => c.key === "participants"), lg = to ? d3.select(to.slide).select(".p-logo") : null;
+        const ease = d3.easeCubicInOut;
+        if (lg && !lg.empty()) {
+          const [tSP, tTI, tYR] = lg.selectAll("text").nodes(), circ = lg.select("circle");
+          const fs = +tSP.getAttribute("font-size"), yb = +tSP.getAttribute("y");
+          const cxOf = (node, i) => { const p = node.getStartPositionOfChar(i); return p.x + node.getExtentOfChar(i).width / 2; };
+          [[0, tSP, 0], [1, tSP, 1], [3, tTI, 0], [4, tTI, 1], [5, tTI, 2], [6, tTI, 3], [7, tTI, 4]].forEach(([li, node, ci], n) =>
+            letters[li].transition().delay(n * 18).duration(dur - 120).ease(ease).attr("x", cxOf(node, ci)).attr("y", yb).attr("font-size", fs));
+          const k = +circ.attr("r") / PO.r, ox = +circ.attr("cx"), oy = +circ.attr("cy");
+          playO.transition().delay(36).duration(dur - 120).ease(ease).attr("transform", `translate(${ox},${oy}) scale(${k}) translate(${-PO.x},${-PO.y})`);
+          const yb2 = tYR.getBBox();
+          yr.transition().delay(140).duration(dur - 140).ease(ease).attr("x", yb2.x + yb2.width / 2).attr("y", +tYR.getAttribute("y")).attr("font-size", +tYR.getAttribute("font-size")).attr("letter-spacing", 0);
+        } else {
+          const bb = title.node().getBBox(), tw = 236, s = tw / bb.width, tx = 1244 - tw, ty = 34;
+          title.transition().duration(dur).ease(ease).attr("transform", `translate(${tx},${ty}) scale(${s}) translate(${-bb.x},${-bb.y})`);
+        }
         glowG.transition().duration(250).attr("opacity", 0);
         sub.transition().duration(300).attr("opacity", 0); hint.transition().duration(300).attr("opacity", 0);
         eq.transition().duration(500).ease(d3.easeCubicIn).attr("opacity", 0).attr("transform", "translate(0,760)");
@@ -2156,6 +2172,7 @@ defineChart({
     let st = [0, 0];        // per side of the current tab: 0 = waiting, 1 = playing, 2 = resolved
     let beat = [];          // sides the running beat will resolve ([] = idle)
     let revealed = false;   // has the running beat dropped its trinket yet
+    let asking = false;     // the tab's question is on screen, waiting for the reveal
     let sg = [], spots = [];
     const played = new Set(); // award names resolved in this visit: only their winners wear a trinket on this slide
     const timers = new Set();
@@ -2238,6 +2255,28 @@ defineChart({
       if (fade) gh.attr("opacity", 0).transition().duration(350).attr("opacity", 1);
     }
 
+    // ---- the question each tab opens on ----
+    const QUESTIONS = [
+      "Who's living in the past, and who only plays what dropped this year?",
+      "Whose top 100 needs a parental advisory sticker, and whose could play at Grandma's?",
+      "Who sits through the 7-minute epics, and who's gone before the bridge?",
+      "Which two of us basically share one Spotify account?",
+    ];
+    const qG = svg.append("g").attr("class", "aw-q").attr("pointer-events", "none");
+    function drawQ() {
+      qG.interrupt().selectAll("*").remove();
+      const words = QUESTIONS[cur].split(" "), Ls = [""];
+      words.forEach(w => { if ((Ls[Ls.length - 1] + " " + w).trim().length > 46) Ls.push(w); else Ls[Ls.length - 1] = (Ls[Ls.length - 1] + " " + w).trim(); });
+      const y0 = AWARD_TABS[cur].solo ? 300 - (Ls.length - 1) * 21 : 470 - (Ls.length - 1) * 21;
+      Ls.forEach((l, k) => qG.append("text").attr("x", 640).attr("y", y0 + k * 42).attr("text-anchor", "middle").attr("font-size", 32).attr("font-weight", 900).attr("fill", C.ink).text(l));
+    }
+    function qIn(delay) {
+      drawQ();
+      qG.selectAll("text").attr("opacity", 0).attr("transform", "translate(0,18)")
+        .transition().delay((d, k) => delay + k * 140).duration(520).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)");
+    }
+    function qOut() { qG.selectAll("text").interrupt().transition().duration(320).ease(d3.easeCubicIn).attr("opacity", 0).attr("transform", "translate(0,-14)"); }
+
     // ---- titles ----
     const OFF = "translateX(260px)", ON = "translateX(0px)"; // +x is "towards my own edge" for both (the left title is rotated 180°)
     function setTitles() {
@@ -2259,6 +2298,7 @@ defineChart({
       timers.forEach(t => t.stop()); timers.clear();
       g.selectAll("*").interrupt(); rg.selectAll("*").interrupt();
       tL.interrupt().style("transform", null); tR.interrupt().style("transform", null); vs.interrupt().attr("transform", null).attr("opacity", 1);
+      qG.selectAll("*").interrupt();
       tip.hide();
     }
     // the current tab, drawn instantly from the state (resolved sides settled, waiting sides as empty spots)
@@ -2272,6 +2312,7 @@ defineChart({
     // finish the running beat instantly
     function settle() {
       cancel();
+      if (asking) { drawTab(); drawQ(); return; }
       beat.forEach(side => { st[side] = 2; played.add(lay(AWARD_TABS[cur], side).aw.name); });
       beat = []; drawTab();
     }
@@ -2353,17 +2394,24 @@ defineChart({
         later(5650, done);
       }
     }
-    // a tab's sequence: titles slam in, then the left award; `both` = the right award follows by itself (gallery / tab click)
-    function playTab(i, both, o = {}) {
+    // a tab's sequence: titles slam in and the question appears over the empty podiums; the reveal plays both awards at once.
+    // `auto` (gallery / tab click) reveals by itself; in presentation mode the reveal waits for NEXT.
+    function playTab(i, auto, o = {}) {
       cancel();
       const T = AWARD_TABS[i], d0 = o.delay || 0;
-      cur = i; st = [0, 0]; revealed = false; beat = T.solo || !both ? [0] : [0, 1];
+      cur = i; st = [0, 0]; revealed = false; beat = []; asking = true;
       drawTab(); if (o.pop) rosterPop();
       sg.forEach((_, side) => ghost(side, true));
       if (!o.keepLeft) slam(tL, d0); // on the way into the slide in presentation mode, core is already sliding the left title in
       if (!T.solo) { slam(tR, d0 + 90); vs.attr("opacity", 0).attr("transform", vsT(2.6)).transition().delay(d0 + 300).duration(260).ease(d3.easeCubicIn).attr("opacity", 1).attr("transform", vsT(1)).on("end", () => vs.attr("transform", null)); }
-      later(d0 + 520, () => playSide(0));
-      if (beat.includes(1)) later(d0 + 520 + 3400, () => playSide(1));
+      qIn(d0 + 450);
+      if (auto) later(d0 + 2900, reveal);
+    }
+    function reveal() {
+      if (!asking) return;
+      asking = false; qOut();
+      beat = AWARD_TABS[cur].solo ? [0] : [0, 1];
+      later(260, () => beat.slice().forEach(side => playSide(side)));
     }
 
     function upd(s) {
@@ -2378,23 +2426,22 @@ defineChart({
       .style("color", "#FF5C5C").style("font-weight", 800).style("font-size", "12px").text("⚠ Same #1 for two awards: " + AWARD_CLASHES.map(c => `${c.who} (${c.other} + ${c.award})`).join(", "));
     // settled look: tab 1 with both of its awards resolved
     function reset() {
-      cancel(); cur = 0; st = [2, 2]; beat = []; revealed = false;
-      played.clear(); [AWARD_TABS[0].A, AWARD_TABS[0].B].forEach(aw => played.add(aw.name));
+      cancel(); cur = 0; st = [2, 2]; beat = []; revealed = false; asking = false;
+      qG.selectAll("*").remove(); played.clear(); [AWARD_TABS[0].A, AWARD_TABS[0].B].forEach(aw => played.add(aw.name));
       drawTab();
     }
     reset();
     return {
       update: upd, reset,
-      // gallery, or presentation mode without a flight in: the roster pops in, then tab 1 plays (in presentation mode the right award waits for "next")
+      // gallery, or presentation mode without a flight in: the roster pops in, then tab 1 plays (in presentation mode the reveal waits for "next")
       enter() { played.clear(); playTab(0, !PRES.on, { pop: true, delay: 420, keepLeft: PRES.on }); },
       // before the avatars fly in: tab 1's frame, nobody on stage, roster seats empty (the flying avatars land on them)
-      prepare() { cancel(); cur = 0; st = [0, 0]; beat = []; revealed = false; played.clear(); drawTab(); rg.attr("opacity", 0); tR.style("transform", OFF); vs.attr("opacity", 0); },
+      prepare() { cancel(); cur = 0; st = [0, 0]; beat = []; revealed = false; asking = false; qG.selectAll("*").remove(); played.clear(); drawTab(); rg.attr("opacity", 0); tR.style("transform", OFF); vs.attr("opacity", 0); },
       afterMorph() { played.clear(); playTab(0, false, { keepLeft: true, delay: 150 }); },
-      // presentation "next": finish a beat that has not revealed yet; else the right award, else the next tab; false once Taste Twins is done
+      // presentation "next": the question → both awards revealed together; a NEXT mid-reveal finishes it; then the next tab; false once Taste Twins is done
       step() {
-        const T = AWARD_TABS[cur];
+        if (asking) { reveal(); return true; }
         if (beat.length) { const rev = revealed; settle(); if (!rev) return true; }
-        if (!T.solo && st[1] !== 2) { beat = [1]; revealed = false; playSide(1); return true; }
         if (cur < AWARD_TABS.length - 1) { playTab(cur + 1, false); return true; }
         return false;
       },
@@ -3583,10 +3630,10 @@ function radarLines(nm) {
 }
 defineChart({
   num: 10, key: "radar", name: "Style Fingerprint Radar", vtitle: "Fingerprint", vsize: 62,
-  sub: "What does everyone's top 100 sound like?<small>Genres = share of songs per genre (2-genre songs count ½ each) · Style = 6 genre-free axes · click fingerprints to toggle them on and off</small>",
+  sub: "What does everyone's top 100 sound like?<small>Share of songs per genre (2-genre songs count ½ each) · click fingerprints to toggle them on and off</small>",
   caption: `Radar with a Genres view (share of each friend's top 100 in ${GENRES.length} genre groups, radius on a square-root scale, dashed = group average) and a Style view (obscurity, nostalgia, singles, explicit, length, loyalty). Toggle any friends onto the big radar, or browse all ${FRIENDS.length} small multiples. Defaults to the two most different genre mixes.`,
   build({ svg, content }) {
-    const SEL = new Set([R_FAR.a, R_FAR.b]); let mode = "genres"; const sel = () => [...SEL];
+    const SEL = new Set(); /* starts empty: the presenter clicks fingerprints on */ let mode = "genres"; const sel = () => [...SEL];
     const cx = 455, cy = 418, R = 188;
     const M = () => RMODES[mode], n = () => M().axes.length;
     const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n();
@@ -3666,7 +3713,7 @@ defineChart({
     // real-data callouts
     const fN = i => FRIENDS[i].name;
     const facts = [
-      ["Most different mixes", `${fN(R_FAR.a)} & ${fN(R_FAR.b)} · only ${pct(R_FAR.o)} overlap (default)`],
+      ["Most different mixes", `${fN(R_FAR.a)} & ${fN(R_FAR.b)} · only ${pct(R_FAR.o)} overlap`],
       ["Genre twins", `${fN(R_NEAR.a)} & ${fN(R_NEAR.b)} · ${pct(R_NEAR.o)} overlap`],
       ["Most genre-distinct", `${R_ODD.name} · ${pct(R_ODD.gDistinct)} of the mix differs from the group's`],
     ];
@@ -3676,7 +3723,6 @@ defineChart({
       t.append("tspan").attr("font-weight", 800).attr("fill", C.violet).text(k.toUpperCase() + "  ");
       t.append("tspan").attr("fill", C.ink2).attr("font-weight", 600).text(v);
     });
-    htmlCtrl(content, 140, 92, [["genres", "Genres"], ["style", "Style"]], m => { mode = m; drawGrid(); drawMain(900, true); drawThumbs(600); }, "genres");
     drawGrid(); drawMain(0); drawThumbs(0);
     return {
       update(s) { thumbs.attr("opacity", f => s === null || f.id === s ? 1 : .35); },
