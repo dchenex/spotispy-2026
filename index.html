@@ -3357,7 +3357,7 @@ defineChart({
     dots.each(function (f) { avatar(d3.select(this), f, R, { ringW: 2.5 }); });
     const dotNode = new Map(); dots.each(function (f) { dotNode.set(f.id, this); });
     // name labels (with a leader if pushed away from the avatar)
-    const labs = gT.selectAll("g").data(lay).join("g");
+    const labs = gT.selectAll("g").data(lay).join("g").style("display", "none"); // names removed from the graphic (avatars + hover carry who is who)
     labs.each(function (d) {
       const s = d3.select(this), L = d.lab, cx = L.b.x0 + (L.anchor === "end" ? tw(d.f) - 2 : L.anchor === "middle" ? tw(d.f) / 2 : 0), cy = L.b.y0 + LH / 2;
       if (L.pen >= 6) { const ex = L.anchor === "end" ? cx + 2 : cx - 2; const ang = Math.atan2(cy - d.y, ex - d.x); s.append("line").attr("x1", d.x + Math.cos(ang) * (d.r + 1)).attr("y1", d.y + Math.sin(ang) * (d.r + 1)).attr("x2", ex).attr("y2", cy).attr("stroke", C.ink3).attr("stroke-width", 1); }
