@@ -2539,8 +2539,8 @@ const ROASTS = new Map(FRIENDS.map(f => {
 }));
 defineChart({
   num: 6, key: "roast", name: "The Roast", vtitle: "Roast",
-  sub: "Boom, Roasted.<small>Pick a mystery card · the jab types out · the evidence drops · no trinket yet? you get one that fits the joke</small>",
-  caption: "One mystery card per friend: click to type out a playful, music-only jab, then the evidence pops in and ROASTED stamps down. Anyone not crowned on the Awards slide gets a hat or eyewear that matches their roast (3D movie glasses for the soundtrack hunter, a party hat for the club-and-kids DJ...) plus a short roast title, dropped on with the same squash-and-sparkle as the awards. Award winners keep the trinket they already wear.",
+  sub: "Boom, Roasted.",
+  caption: "",
   build({ svg }) {
     const PER = Math.ceil(FRIENDS.length / 2), pitch = Math.min(180, 1100 / PER), cw = pitch - 12, chh = 112, gx = i => 145 + (i % PER) * pitch, gy = i => 92 + Math.floor(i / PER) * 124;
     // cards are drawn around their centre (so they can rotate / flip in place); the avatar sits at (0, AVY) on the card
