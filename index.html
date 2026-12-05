@@ -3367,9 +3367,11 @@ defineChart({
   caption: "Scatter of each friend's median release date (x; years after 2018 stretched) vs. median global Spotify plays (y, log scale); quadrants split at the group medians. Click a friend to plot each of their 100 songs on the same scales; Show all plots every song, with songs on 2+ lists ringed.",
   build({ svg, content }) {
     const xL = 200, xR = 1150, yT = 128, yB = 622;
-    // x: piecewise year scale, older LEFT. 1984-2018 squeezed into a strip on the left; 2018-2027 gets the rest.
-    const Y0 = 1984, YB = 2018, Y1 = 2027, xBreak = xL + 120;
-    const xs = d3.scaleLinear().domain([Y0, YB, Y1]).range([xL, xBreak, xR]).clamp(true);
+    // x: log of song age (years before the newest release), older LEFT. One continuous scale, no break:
+    // every step right halves the age, so recent years get room and old decades fold in smoothly.
+    const NOW = d3.max(FRIENDS, f => d3.max(f.songs, s => s.year)) + .05, K = 1, Y0 = 1950, xBreak = xL;
+    const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([xL, xR]).clamp(true);
+    const xs = y => xa(Math.max(K, NOW - y + K));
     // y: log10 of global plays, mainstream (more plays) at the TOP
     const PMAX = 9.25, PMIN = 5.5;
     const ys = d3.scaleLinear().domain([PMAX, PMIN]).range([yT, yB]).clamp(true);
@@ -3381,22 +3383,15 @@ defineChart({
     bg.on("click", () => { if (SEL !== null) toggleSel(SEL); });   // click empty plot = clear selection
     // layers for the entrance: x-axis parts, y-axis parts, median dividers (lines / labels), corner labels
     const gX = g.append("g"), gY = g.append("g"), gMedL = g.append("g"), gMedT = g.append("g"), gCor = g.append("g");
-    // squeezed strip
-    gX.append("rect").attr("x", xL).attr("y", yT).attr("width", xBreak - xL).attr("height", yB - yT).attr("fill", "#FFFFFF").attr("fill-opacity", 0.025).attr("pointer-events", "none");
-    gX.append("line").attr("x1", xBreak).attr("x2", xBreak).attr("y1", yT).attr("y2", yB).attr("stroke", C.line).attr("stroke-dasharray", "2 5");
-    const ratio = Math.round(((xR - xBreak) / (Y1 - YB)) / ((xBreak - xL) / (YB - Y0)));
-    const sq = gX.append("text").attr("x", xL + 8).attr("y", yB - 30).attr("font-size", 10).attr("fill", C.ink3).attr("letter-spacing", 1);
-    sq.append("tspan").text("1984–2018"); sq.append("tspan").attr("x", xL + 8).attr("dy", 13).text("SQUEEZED"); sq.append("tspan").attr("x", xL + 8).attr("dy", 13).text(`(${ratio}× tighter)`);
-    [-4, 4].forEach(dx => gX.append("line").attr("x1", xBreak + dx - 3).attr("x2", xBreak + dx + 3).attr("y1", yB + 5).attr("y2", yB - 5).attr("stroke", C.ink2).attr("stroke-width", 1.5));
     // y gridlines + ticks (log plays)
     [1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 1e9].forEach(v => {
       gY.append("line").attr("x1", xL).attr("x2", xR).attr("y1", ys(lp(v))).attr("y2", ys(lp(v))).attr("stroke", "#16161C");
       gY.append("text").attr("x", xL - 8).attr("y", ys(lp(v))).attr("dy", ".35em").attr("text-anchor", "end").attr("font-size", 10).attr("fill", C.ink3).text(fmtN(v));
     });
     // x gridlines + ticks (years)
-    [1990, 2000, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].forEach(v => {
-      if (v > YB) gX.append("line").attr("x1", xs(v)).attr("x2", xs(v)).attr("y1", yT).attr("y2", yB).attr("stroke", "#16161C");
-      gX.append("text").attr("x", xs(v)).attr("y", yB + 15).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", v < YB ? C.ink3 : C.ink2).text(v);
+    [1960, 1980, 2000, 2010, 2018, 2022, 2024, 2025, 2026].forEach(v => {
+      gX.append("line").attr("x1", xs(v)).attr("x2", xs(v)).attr("y1", yT).attr("y2", yB).attr("stroke", "#16161C");
+      gX.append("text").attr("x", xs(v)).attr("y", yB + 15).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", C.ink2).text(v);
     });
     // group-median dividers
     const mx = xs(xMid), my = ys(lp(yMid));
@@ -3408,7 +3403,7 @@ defineChart({
     const ax = (p, x, y, a, t, rot) => p.append("text").attr("transform", `translate(${x},${y}) rotate(${rot || 0})`).attr("text-anchor", a).attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).attr("letter-spacing", 1).text(t);
     ax(gX, xL, yB + 34, "start", "← OLDER");
     ax(gX, xR, yB + 34, "end", "FRESH →");
-    ax(gX, (xL + xR) / 2, yB + 34, "middle", "release date · years after 2018 stretched").attr("font-weight", 500).attr("letter-spacing", 0).attr("fill", C.ink3);
+    ax(gX, (xL + xR) / 2, yB + 34, "middle", "release date · log scale of song age").attr("font-weight", 500).attr("letter-spacing", 0).attr("fill", C.ink3);
     ax(gY, xL - 46, yT, "end", "MAINSTREAM ↑  global plays · log", -90);
     ax(gY, xL - 46, yB, "start", "↓ UNDERGROUND", -90);
     // entrance helpers: sweep clips (only attached while animating) and the green "pen" lines that draw the axes
@@ -3457,7 +3452,6 @@ defineChart({
       cg.append("text").attr("x", x).attr("y", best.y0 + 28).attr("text-anchor", a).attr("font-size", 10.5).attr("fill", C.ink3).text(s);
       obstacles.push(best);
     };
-    obstacles.push({ x0: xL, x1: xBreak, y0: yB - 42, y1: yB }); // squeezed note
     obstacles.push({ x0: mx, x1: mx + 150, y0: yT, y1: yT + 16 }, { x0: xR - 170, x1: xR, y0: my - 16, y1: my });
     corner(xBreak, mx, yT, my, false, false, "GREATEST HITS", "proven smashes, a few years in");
     corner(mx, xR, yT, my, true, false, "BIG & BRAND-NEW", "huge hits, freshly released");
