@@ -3611,7 +3611,7 @@ const GMAX = Math.ceil(d3.max(FRIENDS, f => d3.max(f.genreShare)) * 10) / 10;
 const GSHORT = { "Pop": "Pop", "Alternative/Indie": "Alt/Indie", "Electronic/Dance": "Electronic", "Rock/Metal": "Rock/Metal", "Hip-Hop & R&B": "Hip-Hop/R&B", "International": "International", "Country, Folk & Jazz": "Folk/Jazz" };
 // one label format for every genre axis: symbol + short name, one line, "/" with spaces
 const GTAG = { "Pop": ["🎤", "Pop"], "Alternative/Indie": ["🎧", "Alt / Indie"], "Electronic/Dance": ["🎛️", "Electronic"], "Rock/Metal": ["🎸", "Rock / Metal"],
-  "Hip-Hop & R&B": ["🔊", "Hip-Hop / R&B"], "International": ["🌏", "International"], "Country, Folk & Jazz": ["🎷", "Country / Folk / Jazz"] };
+  "Hip-Hop & R&B": ["📻", "Hip-Hop / R&B"], "International": ["🌏", "International"], "Country, Folk & Jazz": ["🎷", "Country / Folk / Jazz"] };
 const gIcon = g => (GTAG[g] || ["♪"])[0], gName = g => (GTAG[g] || [null, g])[1];
 // genre overlap of two friends = sum of per-genre minimums (100% = identical mix)
 const gOverlap = (a, b) => d3.sum(a.genreShare, (v, i) => Math.min(v, b.genreShare[i]));
