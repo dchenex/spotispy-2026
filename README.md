@@ -172,6 +172,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:30** · Fest poster: "Group Chat Valley" (no "The"); link preview image updated to match
 - **13:35** · Taste match: pairs with nothing shared now score on genre mix alone (5–12%) instead of 0%
 - **13:40** · Most Shared: click an artist to list their songs on our lists (who has each, best rank)
+- **13:42** · Keyboard hint only on the opening slide, bottom-left; Most Shared highlights the row you clicked
 
 ### Instagram page (`instagram.html`)
 

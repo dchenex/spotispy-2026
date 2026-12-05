@@ -440,7 +440,7 @@ const PRES = { on: false, i: 0, busy: false };
   hud.append("button").attr("class", "btn hud-prev").text("◀").on("click", ev => { ev.currentTarget.blur(); go(PRES.i - 1); });
   hud.append("button").attr("class", "btn on hud-next").text("▶ NEXT").on("click", ev => { ev.currentTarget.blur(); go(PRES.i + 1); });
   hud.append("button").attr("class", "btn hud-esc").text("ESC").on("click", exit);
-  const hint = ov.append("div").attr("id", "preshint").style("position", "absolute").style("left", "18px").style("top", "14px").style("transition", "opacity 1s").style("z-index", 60).style("font", "600 11px Montserrat, Arial").style("color", C.ink3).style("letter-spacing", "1px").text("→ / SPACE = NEXT · ← = BACK · ESC = EXIT");
+  const hint = ov.append("div").attr("id", "preshint").style("position", "absolute").style("left", "18px").style("bottom", "16px").style("pointer-events", "none").style("transition", "opacity 1s").style("z-index", 60).style("font", "600 11px Montserrat, Arial").style("color", C.ink3).style("letter-spacing", "1px").text("→ / SPACE = NEXT · ← = BACK · ESC = EXIT");
   if (IS_TOUCH) { // phones/tablets: no keyboard hint; small ◀ ▶ arrows sit in the margins beside the slide, a small ✕ closes
     hint.style("display", "none");
     hud.select(".hud-next").text("▶"); hud.select(".hud-esc").text("✕");
@@ -496,7 +496,8 @@ const PRES = { on: false, i: 0, busy: false };
     PRES.on = true; ov.style("display", null); document.body.style.overflow = "hidden"; PRES.fit();
     if (ov.node().requestFullscreen) ov.node().requestFullscreen().catch(() => {});
     PRES.i = Math.max(0, PRES_ORDER.indexOf(startKey)); current = null; show(PRES.i, null);
-    hint.style("opacity", 1); setTimeout(() => hint.style("opacity", 0), 6000);
+    // keyboard hint: only while the show sits on its opening slide (bottom-left, clear of the side titles)
+    hint.style("opacity", PRES.i === 0 ? 1 : 0); clearTimeout(PRES.hintT); PRES.hintT = setTimeout(() => hint.style("opacity", 0), 6000);
   }
   function exit() {
     if (!PRES.on) return;
@@ -523,7 +524,7 @@ const PRES = { on: false, i: 0, busy: false };
   }
   function show(i, from, direct) {
     const def = byKey(PRES_ORDER[i]);
-    markPager(i);
+    markPager(i); if (i !== 0) hint.style("opacity", 0);
     prog.text(`${i + 1} / ${PRES_ORDER.length} · #${def.num} ${def.name.toUpperCase()}`);
     const kinds = !direct && from && MORPHS[from.key + ">" + def.key];
     current = def;
@@ -2081,9 +2082,12 @@ defineChart({
       if (songs.length > shown.length) gP.append("text").attr("x", px).attr("y", 198 + shown.length * step).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink3).text(`+ ${songs.length - shown.length} more`);
       gP.append("text").attr("x", px).attr("y", 625).attr("class", "clickable").attr("font-size", 12).attr("font-weight", 700).attr("fill", C.violet).text("← BACK TO CALLOUTS").on("click", () => panel(null));
     }
+    // highlighted row: the one whose details are open, otherwise #1
+    const rowOn = (d, k) => curRow ? d.key === curRow.key : k === 0;
+    function paintRows() { if (rowsSel) rowsSel.select(".rowbg").interrupt().attr("fill", (d, k) => rowOn(d, k) ? "#12241A" : "transparent"); }
     function panel(row, instant) {
       gP.selectAll("*").interrupt(); gP.selectAll("*").remove();
-      curRow = row || null;
+      curRow = row || null; paintRows();
       const px = PX;
       if (row && mode === "artists") { artistSongs(row, instant); return; }
       if (row) {
@@ -2156,7 +2160,7 @@ defineChart({
       homes();
       rowsSel = g.selectAll("g.row").data(cur).join("g").attr("class", "row clickable").attr("transform", (d, k) => `translate(0,${rowY(k)})`);
       rowsSel.append("rect").attr("class", "slot").attr("x", 132).attr("y", -24).attr("width", 790).attr("height", 48).attr("rx", 10).attr("fill", "#121217").attr("opacity", 0).attr("pointer-events", "none"); // empty-slot frame, entrance only
-      rowsSel.append("rect").attr("x", 132).attr("y", -24).attr("width", 790).attr("height", 48).attr("rx", 10).attr("fill", (d, k) => k === 0 ? "#12241A" : "transparent").attr("class", "rowbg");
+      rowsSel.append("rect").attr("x", 132).attr("y", -24).attr("width", 790).attr("height", 48).attr("rx", 10).attr("fill", (d, k) => rowOn(d, k) ? "#12241A" : "transparent").attr("class", "rowbg");
       const lbl = rowsSel.append("g").attr("class", "lbl");
       lbl.append("text").attr("class", "rk").attr("x", 150).attr("dy", ".35em").attr("font-size", 22).attr("font-weight", 900).attr("fill", (d, k) => k === 0 ? C.pink : C.violet).text((d, k) => String(k + 1).padStart(2, "0"));
       lbl.append("text").attr("x", 196).attr("y", -3).attr("font-size", 15).attr("font-weight", 800).attr("fill", C.ink).text(d => trunc(d.title, 26));
