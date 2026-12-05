@@ -363,6 +363,8 @@ const MORPHS = {
   "mostshared>awards": ["friend"],
   "awards>roast": ["friend"],
   "roast>timemachine": ["friend"],
+  "timemachine>iceberg": ["friend"],
+  "iceberg>tastemap": ["friend"],
   "tastemap>radar": ["friend"],
   "radar>matrix": ["friend"],
   "matrix>chord": ["pair", "friend"],
@@ -464,7 +466,7 @@ const PRES = { on: false, i: 0, busy: false };
     if (from && kinds) return morphTo(from, def, kinds);
     if (from) { // staged exit: zoom-out + fade
       PRES.busy = true;
-      from.content.transition().duration(450).ease(d3.easeCubicIn).style("opacity", 0).style("transform", "scale(0.92)")
+      from.content.transition().duration(380).ease(d3.easeCubicIn).style("opacity", 0).style("transform", "scale(0.92)")
         .on("end", () => { unplace(from); from.content.style("opacity", 1).style("transform", null); staged(def); });
       d3.select(from.slide).select(".vtitle").transition().duration(400).style("translate", "-160px 0").style("opacity", 0);
     } else staged(def);
@@ -473,9 +475,9 @@ const PRES = { on: false, i: 0, busy: false };
     place(def); PRES.busy = true;
     titleIn(def, 0);
     def.content.interrupt().style("opacity", 0).style("transform", "scale(1.18)").style("transform-origin", "60% 50%")
-      .transition().delay(500).duration(1100).ease(d3.easeCubicOut).style("opacity", 1).style("transform", "scale(1)")
+      .transition().delay(380).duration(850).ease(d3.easeCubicOut).style("opacity", 1).style("transform", "scale(1)")
       .on("end", () => { PRES.busy = false; });
-    later(() => def.api.enter && def.api.enter(), 520);
+    later(() => def.api.enter && def.api.enter(), 400);
   }
   function handoff(from, to) {
     PRES.busy = true;
@@ -508,10 +510,10 @@ const PRES = { on: false, i: 0, busy: false };
     from.content.transition().duration(350).style("opacity", 0);
     d3.select(from.slide).select(".vtitle").transition().duration(500).ease(d3.easeCubicIn).style("translate", "-160px 0").style("opacity", 0);
     d3.select(from.slide).select(".subhead").transition().duration(400).style("opacity", 0);
-    const n = src.length, FLY = n > 400 ? 1300 : 1500, STAG = n > 400 ? 700 : 600;
+    const n = src.length, FLY = n > 400 ? 1300 : 1250, STAG = n > 400 ? 700 : 450;
     const order = d3.scaleLinear().domain(d3.extent(src, m => m.x + m.y * 0.3)).range([0, STAG]);
     later(() => { unplace(from); from.content.style("opacity", 1); d3.select(from.slide).select(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
-    titleIn(to, 700);
+    titleIn(to, 550);
     // camera: a small zoom pulse on the proxy layer
     morph.style("transform-origin", "50% 50%").style("transform", "scale(1)")
       .transition().delay(300).duration(900).ease(d3.easeCubicOut).style("transform", "scale(1.06)")
@@ -538,6 +540,8 @@ const PRES = { on: false, i: 0, busy: false };
       else sel.duration(FLY * .7).ease(d3.easeCubicIn).attr("transform", `translate(${m.x},${m.y + 160}) scale(.4)`).attr("opacity", 0);
     });
     to.content.transition().delay(maxEnd - 150).duration(500).style("opacity", 1);
+    // slides without a tailored landing play their normal entrance as they fade in, so no slide ever just appears finished
+    if (!to.api.afterMorph && to.api.enter) later(() => to.api.enter(), maxEnd - 150);
     later(() => {
       avP.transition().duration(450).attr("opacity", 0).remove();
       prox.transition().duration(450).attr("opacity", 0).remove();
@@ -3208,13 +3212,22 @@ defineChart({
       [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
         .transition().delay(250 + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
       namesIn();
+      // the abyss bars grow from the avatars
+      rowsA.each(function (d, i) {
+        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(500 + i * 40).duration(600).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
+        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(900 + i * 40).duration(300).attr("opacity", 1);
+      });
     }
-    function reset() { [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
+    function reset() { rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); });
     return {
       update: upd, enter, reset,
-      marks(kind) { return kind === "artist" ? placed.map(r => ({ key: r.e.a.id, x: r.x, y: r.y, w: r.w, h: r.fs + 4, rx: 4, color: FRIENDS[r.e.fans[0].f].color })) : []; }
+      marks(kind) {
+        // friends live in the Abyss-dwellers list (so avatars can fly in from the Time Machine and on to the Taste Map)
+        if (kind === "friend") { const st = Math.min(30, 366 / Math.max(1, FRIENDS.length - 1)); return abyss.map((d, i) => ({ key: d.f.id, x: px + 11, y: 302 + i * st, r: 11, color: d.f.color })); }
+        return kind === "artist" ? placed.map(r => ({ key: r.e.a.id, x: r.x, y: r.y, w: r.w, h: r.fs + 4, rx: 4, color: FRIENDS[r.e.fans[0].f].color })) : [];
+      }
     };
   }
 });
@@ -3771,7 +3784,8 @@ defineChart({
     }, "cluster");
     return {
       update(s) { cg.attr("opacity", d => s === null || d.i === s || d.j === s ? 1 : 0.18); },
-      enter() { cg.select("rect").attr("transform", "scale(0)").transition().delay(d => (pos.get(d.i) + pos.get(d.j)) * 35).duration(500).ease(d3.easeBackOut).attr("transform", "scale(1)"); },
+      enter() { cg.select("rect").attr("transform", "scale(0)").transition().delay(d => (pos.get(d.i) + pos.get(d.j)) * 35).duration(500).ease(d3.easeBackOut).attr("transform", "scale(1)");
+        cg.selectAll("text").attr("opacity", 0).transition().delay(d => (pos.get(d.i) + pos.get(d.j)) * 35 + 250).duration(300).attr("opacity", 1); },
       marks(kind) {
         if (kind === "pair") return cells.filter(d => d.p).map(d => ({ key: d.i + "-" + d.j, x: x0 + pos.get(d.j) * cs + (cs - 3) / 2, y: y0 + pos.get(d.i) * cs + (cs - 3) / 2, w: cs - 3, h: cs - 3, rx: 5, color: HEAT(d.p.pct) }));
         if (kind === "friend") return FRIENDS.map(f => ({ key: f.id, x: x0 - 20, y: y0 + pos.get(f.id) * cs + cs / 2 - 1.5, r: AR, color: f.color }));
@@ -3936,6 +3950,9 @@ defineChart({
     draw(false);
     return {
       update: upd,
+      // arriving by morph: the matrix cells land on the ribbon ends, then the ribbons sweep in between them
+      prepare() { ribbons.interrupt().attr("fill-opacity", 0); },
+      afterMorph() { ribbons.interrupt().attr("fill-opacity", 0).transition().delay((d, i) => i * 7).duration(650).ease(d3.easeCubicOut).attr("fill-opacity", ribOp); },
       enter() { arcs.attr("transform", "scale(0.6) rotate(-90)").attr("opacity", 0).transition().duration(900).ease(d3.easeCubicOut).attr("transform", "scale(1) rotate(0)").attr("opacity", d => SEL === null || idx[d.index] === SEL ? 1 : .35); ribbons.attr("fill-opacity", 0).transition().delay((d, i) => 500 + i * 6).duration(500).attr("fill-opacity", ribOp); },
       marks(kind) {
         if (kind === "friend") return chords.groups.map((d, k) => ({ key: idx[d.index], x: cx + Math.cos(pos[k].a) * rAv, y: cy + Math.sin(pos[k].a) * rAv, r: avR, color: FRIENDS[idx[d.index]].color }));
