@@ -4238,7 +4238,7 @@ defineChart({
       R.clues = [...picked.map(x => [LV_NAME[x.lv], x.text(R.f), x.type]),
         myT(R.f) ? ["The giveaway", gv.text(R.f), "trinket"] : ["The giveaway", `Their name starts with ${R.f.name[0]}`, "initial"]];
     });
-    let ri = 0, shown = 0, guessed = new Map(), revealed = false;
+    let ri = 0, shown = 0, guessed = new Map(), revealed = false, spOn = false;
     const left = svg.append("g"), card = svg.append("g"), clues = svg.append("g"), row = svg.append("g"), over = svg.append("g");
     const CX = 440, CY = 150, AVY = 610, avX = i => 692 + (i - (FRIENDS.length - 1) / 2) * 68;
     function cover(gc, s) {
@@ -4253,7 +4253,7 @@ defineChart({
     function render(anim) {
       const R = rounds[ri];
       [left, card, clues, row, over].forEach(x => x.selectAll("*").remove());
-      card.attr("transform", `translate(${CX},${CY})`).attr("opacity", 1);
+      card.attr("transform", `translate(${CX},${CY})`).attr("opacity", 1).attr("display", spOn ? "none" : null); // the Spotify player replaces the drawn tile + title
       left.append("text").attr("x", 150).attr("y", 150).attr("font-size", 13).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("ROUND");
       left.append("text").attr("x", 150).attr("y", 200).attr("font-size", 54).attr("font-weight", 900).attr("fill", C.violet).text(`${ri + 1}`).append("tspan").attr("font-size", 22).attr("fill", C.ink3).text(` / ${rounds.length}`);
       left.append("text").attr("x", 150).attr("y", 250).attr("font-size", 12).attr("fill", C.ink2).text("Only one of us has this.");
@@ -4327,10 +4327,38 @@ defineChart({
     box.append("button").attr("class", "btn").text("◀ Prev").on("click", () => go(-1));
     box.append("button").attr("class", "btn").text("Reveal").on("click", reveal);
     box.append("button").attr("class", "btn on").text("Next ▶").on("click", () => go(1));
-    function go(d) { ri = (ri + d + rounds.length) % rounds.length; shown = 0; guessed = new Map(); revealed = false; clues.attr("display", null).attr("opacity", 1); render(true); }
+    // ---- Spotify preview: the official embed player (real album cover + 30-second preview) sits over the tile when online.
+    // Nothing is stored in this file; offline (or if Spotify can't be reached) the drawn tile stays as the fallback.
+    const sp = content.append("div").style("position", "absolute").style("left", (CX - 35) + "px").style("top", (CY - 8) + "px").style("width", "300px").style("height", "352px")
+      .style("z-index", 3).style("display", "none").style("border-radius", "14px").style("overflow", "hidden").style("background", "#0A0A0C");
+    let ctl = null, api = 0, wantUri = null, wantPlay = false, inPres = false; // api: 0 not loaded · 1 loading · 2 ready · -1 unreachable
+    function spLoad() {
+      api = 1;
+      const prev = window.onSpotifyIframeApiReady;
+      window.onSpotifyIframeApiReady = API => {
+        if (prev) prev(API);
+        API.createController(sp.append("div").node(), { uri: wantUri, width: 300, height: 352 }, c => {
+          ctl = c; api = 2; spOn = true; sp.style("display", null); card.attr("display", "none");
+          c.addListener("ready", () => { if (wantPlay) c.play(); });
+        });
+      };
+      const el = document.createElement("script"); el.src = "https://open.spotify.com/embed/iframe-api/v1"; el.async = true; el.onerror = () => { api = -1; }; document.head.appendChild(el);
+    }
+    function spShow(play) {
+      wantUri = "spotify:track:" + rounds[ri].s.sid; wantPlay = !!play; inPres = PRES.on;
+      if (navigator.onLine === false || api === -1 || api === 1) return;
+      if (api === 0) return spLoad();
+      if (ctl) { ctl.loadUri(wantUri); if (wantPlay) d3.timeout(() => { if (wantPlay) ctl.play(); }, 700); }
+    }
+    function spStop() { wantPlay = false; if (ctl) ctl.pause(); }
+    // stop the music when the show moves off this slide (or presentation mode is closed mid-song)
+    d3.interval(() => { if (wantPlay && inPres && !(PRES.on && PRES_ORDER[PRES.i] === "guess")) spStop(); }, 500);
+    function go(d) { ri = (ri + d + rounds.length) % rounds.length; shown = 0; guessed = new Map(); revealed = false; clues.attr("display", null).attr("opacity", 1); render(true); spShow(true); }
     render(false);
     return {
-      enter: () => render(true),
+      enter: () => { render(true); spShow(PRES.on); },
+      afterMorph: () => spShow(PRES.on),
+      reset: () => spStop(),
       prepare: () => { if (revealed) { revealed = false; shown = 0; guessed = new Map(); clues.attr("display", null).attr("opacity", 1); render(false); } },
       rounds,
       marks(kind) { return kind === "friend" ? FRIENDS.map((f, i) => ({ key: f.id, x: avX(i), y: AVY, r: 22, color: f.color })) : []; }
