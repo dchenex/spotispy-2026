@@ -4562,32 +4562,29 @@ defineChart({
         ffl.attr("opacity", p => s === null || p.a === s || p.b === s ? 1 : 0.12);
         fg.attr("opacity", d => s === null || d.f.id === s || an.some(a => a.fans.some(x => x.f === s) && a.fans.some(x => x.f === d.f.id)) ? 1 : 0.3);
       },
-      // hand-off into Guess Who (#14): a long, slow, subtle push into the middle of the graph (things drift apart a little),
-      // then the camera suddenly rockets forward, everything streams past, and Guess Who slams in
+      // hand-off into Guess Who (#14): one continuous dive into the middle of the graph that starts almost still and keeps
+      // speeding up (a steep power curve), so the dots creep apart, then stream past faster and faster; Guess Who slams in at the end
       leaveMs: 4000,
       leave(ms = 4000, to) {
-        const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9), SLOW = ms * .8, FAST = ms * .16;
-        [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").delay(ms * .1).duration(SLOW * .6).attr("opacity", 0));
+        const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9), RUN = ms * .9, ramp = d3.easePolyIn.exponent(3.2);
+        [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").delay(ms * .15).duration(ms * .45).attr("opacity", 0));
         content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)
-          .transition("dive").duration(SLOW).ease(d3.easeSinInOut).style("transform", "scale(1.16)")
-          .transition().duration(FAST).ease(d3.easeExpIn).style("transform", "scale(3.4)");
-        content.transition("divefade").delay(SLOW + FAST * .55).duration(FAST * .45).style("opacity", 0);
+          .transition("dive").duration(RUN).ease(ramp).style("transform", "scale(3.6)");
+        content.transition("divefade").delay(RUN - ms * .1).duration(ms * .1).style("opacity", 0);
         const out = (d, k) => [h.x + (d.x - h.x) * k, h.y + (d.y - h.y) * k];
         ag.interrupt("dive").each(function (d) {
-          const k = 2.4 + rnd() * 5, kk = 1 + (k - 1) * .06, [x1, y1] = out(d, kk), [x2, y2] = out(d, k);
-          d3.select(this).attr("opacity", 1)
-            .transition("dive").duration(SLOW).ease(d3.easeSinInOut).attr("cx", x1).attr("cy", y1).attr("r", d.r * 1.15)
-            .transition().delay(rnd() * FAST * .2).duration(FAST * .8).ease(d3.easeQuadIn).attr("cx", x2).attr("cy", y2).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
+          const k = 2.4 + rnd() * 5, [x2, y2] = out(d, k);
+          d3.select(this).attr("opacity", 1).transition("dive").duration(RUN * (.92 + rnd() * .08)).ease(ramp)
+            .attr("cx", x2).attr("cy", y2).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
         });
         fg.interrupt("dive").each(function (d) {
-          const k = 2.6 + rnd() * 3, kk = 1 + (k - 1) * .05, [x1, y1] = out(d, kk), [x2, y2] = out(d, k);
-          d3.select(this).attr("opacity", 1)
-            .transition("dive").duration(SLOW).ease(d3.easeSinInOut).attr("transform", `translate(${x1},${y1}) scale(1.08)`)
-            .transition().duration(FAST * .85).ease(d3.easeQuadIn).attr("transform", `translate(${x2},${y2}) scale(${1 + k * .5})`).attr("opacity", 0);
+          const k = 2.6 + rnd() * 3, [x2, y2] = out(d, k);
+          d3.select(this).attr("opacity", 1).transition("dive").duration(RUN * .95).ease(ramp)
+            .attr("transform", `translate(${x2},${y2}) scale(${1 + k * .5})`).attr("opacity", 0);
         });
         // the slam: Guess Who drops in from in front of the camera, lands with a jolt
         if (to) to.content.interrupt().style("transform-origin", "50% 50%").style("transform", "scale(1.9)").style("opacity", 0)
-          .transition().delay(SLOW + FAST * .55).duration(FAST * .75).ease(d3.easeCubicIn).style("transform", "scale(1)").style("opacity", 1)
+          .transition().delay(RUN - ms * .06).duration(ms * .1).ease(d3.easeCubicIn).style("transform", "scale(1)").style("opacity", 1)
           .transition().duration(70).style("transform", "translate(6px,4px) scale(1.01)")
           .transition().duration(80).style("transform", "translate(-5px,-3px) scale(1)")
           .transition().duration(90).style("transform", "translate(0px,0px) scale(1)")

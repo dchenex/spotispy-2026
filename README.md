@@ -281,7 +281,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **14:30** · Network Graph → Guess Who: slower 2-second dive into the Hub with artist dots and friends streaming past the camera
 - **14:40** · Iceberg stays one solid piece whenever it moves (no gap at the waterline); Network dive heads into the middle of the graph, everyone streams past
 - **14:45** · Network dive slowed to 4 seconds
-- **14:50** · Network → Guess Who: long slow subtle push, then a sudden rush and Guess Who slams in with a jolt
+- **14:50** · Network → Guess Who: one continuous dive that starts almost still and keeps speeding up, then Guess Who slams in with a jolt
 - **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
 - **14:55** · Time Machine: the Listening Ages play straight on, no extra press; lanes tightened so the last age clears the on-screen buttons
 
