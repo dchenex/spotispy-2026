@@ -3274,9 +3274,9 @@ defineChart({
       // before a transition lands: axis and lanes empty, avatars hidden (the flying avatars land on them)
       prepare() { cancel(); held = false; setState(false, false); },
       // avatars are home: show the real ones, then build out from them (ages wait for one more "next")
-      afterMorph() { cancel(); setState(false, true); buildUp(120, true); },
+      afterMorph() { cancel(); setState(false, true); buildUp(120, false); }, // Daniel: no extra press, the ages play straight on
       // gallery / direct jump: avatars pop first, then the same build (ages held only in presentation mode)
-      enter() { cancel(); setState(false, false); popAvatars(); buildUp(T.pop, PRES.on); },
+      enter() { cancel(); setState(false, false); popAvatars(); buildUp(T.pop, false); },
       // presentation "next": first press reveals the ages (then the callouts); after that the show moves on
       step() {
         if (!held) return false;
