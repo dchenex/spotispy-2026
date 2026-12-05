@@ -1464,7 +1464,7 @@ defineChart({
 // Bar color + avatar = the artist's biggest fan so far (most songs; ties: best rank, list order).
 defineChart({
   num: 3, key: "race", name: "Artist Race", vtitle: "Artist Race",
-  sub: "The countdown: #100 → #1<small>Every friend's list revealed rank by rank · every song counts once for each credited artist · call-out every 20 songs · avatars = everyone who has a song by them, bigger = more songs · bar color = biggest fan</small>",
+  sub: "The countdown: #100 → #1",
   caption: "Bar-chart race as a countdown: ranks are revealed from #100 to #1 across every friend's list at once. Every song on every list counts once for each credited artist (features included), so the bars count songs. The race calls out the leader every 20 songs. Ties go to the best rank reached, then A–Z. Next to each bar sit the avatars of every friend who has a song by that artist, sized by how many (biggest first); the bar takes the biggest fan's color. Play, pause, replay or drag the rank slider; hover a bar for its songs.",
   build({ svg, content, slide }) {
     const CPS = [81, 61, 41, 21, 1]; // call-out checkpoints: every 20 ranks
@@ -2158,7 +2158,7 @@ const awardNote = aw => aw.clash ? `⚠ ${firstNames(aw.winner)} is also #1 for 
 
 defineChart({
   num: 5, key: "awards", name: "Superlatives Awards", vtitle: "Time Traveler",
-  sub: "The Wrapped Party awards<small>Podium = top 3 · every #1 wins the trinket and wears it for the rest of the show · one trinket per person</small>",
+  sub: "The Wrapped Party awards",
   caption: "Three head-to-head award pairs plus the solo Taste Twins award: the titles slam in, the podium steps up out of the roster, the #1 gets the trinket with a sparkle, then the stat counts up and the receipts list in.",
   build({ svg, content, slide }) {
     // ---- titles: the text sits in an inner span so it can slam in from its edge without fighting core's own title slide ----
@@ -3052,7 +3052,9 @@ defineChart({
   num: 8, key: "iceberg", name: "The Group Iceberg", vtitle: "Iceberg",
   sub: "How deep does the group go?<small>Lead artists by monthly listeners · name color = biggest fan · multi-color underline = shared by several friends</small>",
   caption: "One group iceberg: lead artists tiered by monthly listeners from 50M+ at the tip to under 100K in the abyss. Each tier names every friend's top artist there plus the group's highest-ranked others; the rest are counted as +N more.",
-  build({ svg, content }) {
+  build({ svg, content, slide }) {
+    // the sky fills the whole slide: keep the heading and its subheader on top of it, like every other slide
+    slide.select(".subhead").style("z-index", 3).style("pointer-events", "none");
     const tiers = [[5e7, Infinity, "50M+", "THE TIP"], [1e7, 5e7, "10M – 50M", "RADIO"], [1e6, 1e7, "1M – 10M", "IN THE KNOW"], [1e5, 1e6, "100K – 1M", "DEEP"], [0, 1e5, "Under 100K", "THE ABYSS"]];
     // Geometry: a pointed tip pokes above the waterline (sky above), the body widens and darkens underwater.
     const APEX = 90, SEA = 244, S = 1.85;            // apex y, sea level y, tip slope (half-width per px)
@@ -4228,7 +4230,7 @@ defineChart({
 const fullName = f => FULL_NAMES[f.name] || f.name;
 defineChart({
   num: 14, key: "guess", name: "Guess Who? Quiz", vtitle: "Guess Who",
-  sub: "Whose song is this?<small>Only one friend has this song AND any of its artists · two clues about the person, then the giveaway · tap an avatar to lock in the room's guess</small>",
+  sub: "Whose song is this?",
   caption: `${FRIENDS.length}-round party quiz (one per friend): a song only one friend has (no one shares the song or artist) plus three clues: the two stats where that person stands out most, then the giveaway (the trinket they wear) revealed one click at a time, avatars to guess with ✓/✗ feedback, then a reveal; next/previous rounds.`,
   build({ svg, content }) {
     // ---- one round per person: their highest-ranked song (top 30) that nobody else has, by an artist nobody else has (any credit) ----
