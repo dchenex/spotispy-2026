@@ -68,7 +68,7 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 |---|---|
 | `index.html` | The whole show: data, charts and animations in one file |
 | `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
-| `preview.png` | The link-preview image (Fest poster) shown when the link is shared |
+| `preview.jpg` | The link-preview image (Fest poster) shown when the link is shared |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
 
 ## Revision history
@@ -162,6 +162,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:23** · Fest: Download Poster button, centred
 - **12:25** · Privacy: first names only, no last names anywhere
 - **12:35** · Phones: page fits the screen, arrows beside the slide, swipe to change slides, tap for details; link preview with the Fest poster
+- **12:43** · Link preview: smaller JPEG image (works in WhatsApp too)
 
 ### Instagram page (`instagram.html`)
 
