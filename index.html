@@ -1920,6 +1920,11 @@ defineChart({
       panelTitle(c2, px, 385, "Group Wrapped playlist");
       c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 425).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
       c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 448).attr("font-size", 12).attr("fill", C.ink2).text("songs appear in 2+ friends' top 100s");
+      // button: opens the group's shared-songs playlist on Spotify in a new tab (needs internet)
+      const pl = c2.append("a").attr("href", "https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt").attr("target", "_blank").attr("rel", "noopener").attr("class", "plbtn").style("cursor", "pointer")
+        .on("click", ev => ev.stopPropagation());
+      pl.append("rect").attr("x", px + 96).attr("y", 396).attr("width", 176).attr("height", 34).attr("rx", 17).attr("fill", C.violet);
+      pl.append("text").attr("x", px + 184).attr("y", 413).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12.5).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
       gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text("Click a row to see where each friend ranks it.");
     }
     function draw() {
