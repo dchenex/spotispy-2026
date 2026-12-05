@@ -1003,6 +1003,27 @@ const TRINKET_DEFS = {
 };
 
 // one trinket per person: a hat OR eyewear. (Slot logic + "+N" pill kept dormant for safety.)
+// Daniel's picks from the trinket brainstorm
+TRINKET_DEFS.popcorn = { slot: "head", label: "Popcorn bucket", roast: "movies", top: -1.9, anchor: -.8, colors: ["#E8443A", "#FFF6E0", "#FFD45C"],
+  draw(k) {
+    const pop = [[-.62,-1.52,.2],[-.3,-1.64,.23],[.05,-1.7,.24],[.4,-1.62,.22],[.66,-1.5,.19],[-.45,-1.38,.18],[.2,-1.46,.2],[-.1,-1.5,.2],[.52,-1.38,.17]];
+    pop.forEach(([x,y,r],i)=>{ k.circ(x,y,r,i%3===1?"#FFE9A8":"#FFF6E0"); if(k.fine) k.circ(x-r*.25,y-r*.25,r*.25,"#FFD45C",{stroke:false,op:.7}); });
+    const b = "M-.66,-.8 L-.86,-1.46 Q0,-1.56 .86,-1.46 L.66,-.8 Q0,-.68 -.66,-.8Z";
+    const st = [-.6,-.2,.2,.6].map(x=>`M${x-.1},-.6 L${x*1.32-.13},-1.7 L${x*1.32+.13},-1.7 L${x+.1},-.6Z`);
+    k.part(b, "#FFF6E0", st.map(d=>[d,"#E8443A"]), [["M-.72,-1.36 L-.6,-.92", .05, .7]]);
+    k.part("M-.9,-1.5 Q0,-1.62 .9,-1.5 L.88,-1.4 Q0,-1.5 -.88,-1.4Z", "#E8443A");
+    if (k.idle) [[ .98,-1.0,.07],[-1.02,-.9,.06],[1.1,-.55,.06]].forEach(([x,y,r])=>k.circ(x,y,r,"#FFF6E0",{op:.9}));
+  } };
+TRINKET_DEFS.shako = { slot: "head", label: "Marching-band shako", award: "Marathoner", top: -2.4, anchor: -.8, colors: ["#1F2A6B", TK.gold, TK.white, "#E8443A"],
+  draw(k) {
+    // plume
+    k.part("M.0,-1.6 C-.3,-1.9 -.18,-2.3 .08,-2.42 C.06,-2.2 .3,-1.95 .0,-1.6Z", TK.white, [["M.0,-1.6 C-.1,-1.8 -.06,-2.0 .06,-2.1 C.08,-1.95 .14,-1.8 .0,-1.6Z", "#E8443A"]]);
+    k.part("M-.6,-.8 L-.54,-1.62 Q0,-1.7 .54,-1.62 L.6,-.8 Q0,-.7 -.6,-.8Z", "#1F2A6B", [["M.3,-1.66 L.54,-1.62 L.6,-.8 L.36,-.76Z", "#151D4F"]], [["M-.42,-1.5 L-.46,-.95", .05, .6]]);
+    k.part("M-.55,-1.62 Q0,-1.72 .55,-1.62 L.55,-1.5 Q0,-1.6 -.55,-1.5Z", TK.gold);
+    k.part("M-.6,-.92 Q0,-.84 .6,-.92 L.6,-.82 Q0,-.74 -.6,-.82Z", TK.gold);
+    k.path(tkPoly(tkStarPts(0, -1.22, .22, .09)), TK.gold);
+    k.part("M-.66,-.8 Q0,-.68 .66,-.8 Q.5,-.56 0,-.56 Q-.5,-.56 -.66,-.8Z", "#111114");
+  } };
 const SLOT_ORDER = ["eyes", "head"];
 const FACE_SLOTS = ["eyes"];
 let TRINKETS = new Map(); // fid -> [{t, award, kind: "award"|"roast"}] (exactly one per friend once the Roast is set up)
@@ -2140,7 +2161,7 @@ const AWARD_TABS = [
     A: { name: "Parental Advisory", trinket: "sunglasses", rank: one(f => f.expShare, 1, f => wShare(f, s => s.explicit)), fmt: pct, unit: "of their top 100 carry the Explicit tag", rec: recBy(s => 0, 1, () => "explicit", s => s.explicit) },
     B: { name: "Squeaky Clean", trinket: "showercap", rank: one(f => 1 - f.expShare, 1, f => wShare(f, s => !s.explicit)), fmt: pct, unit: "of their top 100 are clean", rec: recBy(s => 0, 1, () => "clean", s => !s.explicit) } },
   { short: "Long / Short",
-    A: { name: "Marathoner", trinket: "visor", rank: one(f => f.meanLen), fmt: fmtLen, unit: "average song length", rec: recBy(s => s.length, 1, s => fmtLen(s.length)) },
+    A: { name: "Marathoner", trinket: "shako", rank: one(f => f.meanLen), fmt: fmtLen, unit: "average song length", rec: recBy(s => s.length, 1, s => fmtLen(s.length)) },
     B: { name: "Short Attention Span", trinket: "propeller", rank: one(f => f.meanLen, -1), fmt: fmtLen, unit: "average song length", rec: recBy(s => s.length, -1, s => fmtLen(s.length)) } },
   { short: "Taste Twins", solo: true, A: TWINS },
 ];
@@ -2587,7 +2608,7 @@ const ROAST_SRC = {"approved": {
 // ROAST TRINKETS: the friends not crowned on the Awards slide get a hat or eyewear that matches THEIR roast joke,
 // plus a short roast title (Daniel's picks). Crowned friends keep their award trinket.
 const ROAST_HAT = {
-  Israel: ["glasses3d", "Soundtrack Hunter"], Josh: ["partyhat", "Club & Kids' Party DJ"], Styles: ["bandit", "Music League Bandit"],
+  Israel: ["popcorn", "Soundtrack Hunter"], Josh: ["partyhat", "Club & Kids' Party DJ"], Styles: ["bandit", "Music League Bandit"],
   Jacqulyn: ["cateye", "Theme Song Star"], Lianne: ["shutter", "Rave Machine"], Rechenna: ["bobble", "Fan Club President"], Jacky: ["headsetmic", "Own Biggest Fan"] };
 // the trinket legend (shared_post.js) titles roast-set trinkets via ROAST_TITLES[roast key]; assigned ones get their roast title
 const ROAST_TITLES = Object.fromEntries(Object.entries(TRINKET_DEFS).filter(([, d]) => d.roast).map(([t, d]) => [d.roast, d.label]));
