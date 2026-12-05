@@ -79,40 +79,134 @@ Every change to the show, oldest first (Pacific time). The full diffs are in the
 
 Times come from the project's file timestamps (Pacific time), so they're approximate to within a few minutes.
 
-**Wed 3 Dec 2026: data and planning**
-- **~20:40** · Project kickoff. Daniel's *Top Songs 2026* playlist pulled, with album, release type and date, global plays, explicit tag, label and each artist's monthly listeners.
-- **~21:40** · Tran, Israel, Josh, Hanni and Styles imported, with the same fields for every song.
-- **~21:45** · Inspiration notes written: about 400 lines of chart ideas focused on comparing friends rather than one stats page per person. Reference decks reviewed: SpotiSpy 2024 and GTML Seasons 1 and 2.
-- **~22:00** · First chart mockup gallery started.
-- **~22:20** · Extra song data researched: SongBPM covered tempo, key and mood for Daniel's 100 songs. Later dropped, so the show uses no audio-analysis data.
-- **~22:30** · Jacqulyn and Kevin imported (8 friends, 800 songs).
-- **~22:40** · First festival lineup algorithm: tiers by monthly listeners, shared artists first, then round-robin so everyone is represented.
-- **~23:00** · Chris and Katherine playlists pulled.
+**Wed 3 Dec 2026: data, inspiration and the plan**
 
-**Thu 4 Dec 2026: the show gets built**
-- **~07:15** · Chris, Katherine and Lianne song details finished.
-- **~19:15** · Brett, Kelsey and Rechenna imported (14 friends, 1,400 songs).
-- **~20:00** · Mockup gallery rebuilt with four chart sets and the first trinkets (award hats and glasses).
-- **~20:15** · Apple Music genres matched for every song. Each one is an exact match on title, artist and length; no genre is guessed. They're grouped into radar genres.
-- **~20:30** · Real build starts: one interactive slide per topic on the real data, assembled into a single offline HTML file. This is the 16-slide structure: Intro, Crew, Artist Race, Most Shared, Awards, Roast, Time Machine, Iceberg, Taste Map, Fingerprint, Taste Twins, Fan Map, Who's the Hub, Guess Who, Fest and Thank You.
-- **~20:50** · Thank You slide first rendered.
-- **~21:15** · Roast lines drafted and approved (gentle and music-only).
-- **~21:30** · Animation pass: every slide gets a dramatic entrance, and avatars become the thread through the show.
-- **~21:45** · Transitions pass: avatars fly from slide to slide wearing their trinkets, and the page counter auto-hides.
-- **~22:00** · Genre groups refined.
-- **~22:05** · Guess Who rounds built: songs only one friend has, with clues, then the reveal.
-- **~22:40** · Iceberg redrawn to look like a real iceberg, from a reference photo.
-- **Through the evening** · Daniel's feedback applied:
-  - Avatars show first and last initials.
-  - Artist Race scores 1 point per song, with a call-out every 20 songs and contributor avatars sized by songs.
-  - The separate trinket sheet was removed.
-  - Intro → Crew title hand-off and the Race → Most Shared morph were redone.
-  - Roast: friends without trinkets on the second row, revealed in order; subheading "Boom, Roasted." and the ROASTED stamp.
-  - Fest poster: an epic reveal with automatic headliners.
-  - Thank You: a bigger finale.
-  - Iceberg and Taste Map swapped.
-  - Intro credit added.
-  - Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
+*Data*
+- **20:41** · Daniel's *Top Songs 2026* playlist pulled: 100 ranked songs.
+- **20:54** · Song details collected for those 100: album, release type and date, length, all-time global plays, explicit tag, record label, and each artist's monthly listeners.
+- **20:55** · First build script joins the playlist and the details into one table.
+- **21:32** · Search starts for more per-song data (tempo, key, mood) beyond what Spotify shows.
+- **21:42** · Tran, Israel, Josh, Hanni and Styles' playlists imported.
+- **21:47 – 22:00** · Their song details filled in, one friend at a time (Tran, Josh, Hanni, Israel, Styles). Every song gets every field.
+
+*Inspiration*
+- **~21:45** · Inspiration research written up (about 400 lines). The scope is set to **comparing friends with each other**, not one stats page per person.
+  - About 23 real examples catalogued in six groups:
+    - similarity and compatibility (Spotify Blend, a friend-group Wrapped analysis, ranking-similarity maths, mirrored overlap matrices, Last.fm's Tasteometer);
+    - networks and hubs (a Music League "Fan Map" chord diagram, artist networks, a co-liking network);
+    - set overlap (UpSet plots);
+    - style without genre (Obscurify, Icebergify, Wrapped 2025's Listening Age, an attachment vs. popularity heatmap, research on mainstreaminess and diversity, streaming-trend charts);
+    - era and rank layouts (a vinyl-record dot plot of the Top 2000, bump charts);
+    - group formats (Wrapped Party awards, group superlatives, Instafest posters).
+  - Each example graded **Easy**, **Needs tweaks** or **Not feasible**, depending on whether our fields cover it.
+  - Anything needing genre or audio features was flagged, with a proxy or "skip".
+  - Design notes collected from past Wrapped campaigns:
+    - bold type on flat colour;
+    - one stat per screen;
+    - a signature colour and monogram per person, reused on every chart;
+    - log scales for plays;
+    - a clustered order for the matrix.
+- **~21:47** · Reference decks reviewed: SpotiSpy 2024 and GTML Seasons 1 and 2. Their look is adopted:
+  - black background;
+  - bold Montserrat;
+  - a vertical section title on the left edge;
+  - Spotify green with hot pink as the second colour.
+- **~21:50** · Top 8 ideas ranked:
+  1. Taste Twins compatibility matrix
+  2. "Who's the Hub?" friend–artist network
+  3. UpSet overlap chart with "only you two" call-outs
+  4. Taste Map (mainstream ↔ underground, fresh ↔ vintage)
+  5. Style Fingerprint radar
+  6. Time Machine release-year beeswarm with Listening Age
+  7. Group Iceberg by monthly listeners
+  8. Wrapped Party awards night
+
+  Runners-up: a chord diagram of shared artists and a bump chart of shared songs' ranks.
+- **21:53** · Mockups folder started.
+
+*More data*
+- **22:22** · Extra-data coverage report:
+  - SongBPM covers tempo, key, mode, energy, danceability and mood for all 100 of Daniel's songs.
+  - Chosic audio features are tried as well.
+  - Both are later dropped because they can't cover everyone, so the show uses no audio-analysis data.
+- **22:26 – 22:33** · Jacqulyn and Kevin imported with full details (8 friends, 800 songs).
+- **22:40** · First festival-lineup algorithm:
+  - tiers set by monthly listeners;
+  - shared artists booked first;
+  - the rest filled round-robin so everyone gets a fair share of the bill.
+- **22:46** · Script to fetch audio features for the friends (later shelved with the rest of the audio data).
+- **22:47** · Mockup data module: every chart draws from the same computed data.
+
+*Choosing the charts*
+- **~22:45** · Show plan written. It's one interactive, offline HTML file presented from Daniel's PC, with dramatic transitions where data moves from one chart into the next.
+  - **Slide list (17):**
+    - title, the group, Artist Race, most-shared songs;
+    - Time Machine with Listening Age, Taste Map, Style Fingerprint, Group Iceberg;
+    - Hub network, chord diagram, Taste Twins matrix;
+    - a Sound slide only if audio data covers everyone;
+    - SpotiSpy Fest poster, Guess Who quiz, Roast, Superlatives, Thank You.
+  - **Cut:** the bump chart and the UpSet plots, as too hard to read across this many people.
+  - **Kept as stand-ins:** the chord diagram, adapted from the Music League Fan Map with shared artists in place of votes, and the festival poster, adapted from Instafest with group-computed headliners.
+- **23:00** · Chris and Katherine's playlists pulled.
+
+**Thu 4 Dec 2026: mockups, chart selection and the build**
+
+*Last friends' data*
+- **07:15 – 07:20** · Chris, Katherine and Lianne's song details finished.
+- **19:12** · Brett, Kelsey and Rechenna's playlists imported.
+- **19:14 – 19:19** · Their song details filled in. That makes 14 friends and 1,400 songs.
+
+*Mockup gallery*
+- **19:47** · Mockup gallery rebuilt as a proper build (template, styles, build script), so every chart is a card in one page.
+- **20:08** · First trinkets drawn: award hats and glasses that friends wear on their avatars.
+- **20:10 – 20:21** · Four chart sets mocked up on the real data:
+  - **Set 0:** intro and the participants.
+  - **Set 1, the relationship core:** Taste Twins matrix, Who's the Hub network, Taste Map, Style Fingerprint radar, Time Machine beeswarm.
+  - **Set 2:**
+    - Group Iceberg;
+    - 14 award cards, in pairs of opposites: Most Basic / Deepest Diver, Time Traveler / Day-One Listener, Singles Stan / Album Purist, Parental Advisory / Squeaky Clean, Marathoner / Short Attention Span, The Hub / Lone Wolf, Taste Twins and Kingmaker;
+    - the shared-artist chord diagram;
+    - the Artist Race.
+  - **Set 3:** most-shared songs, SpotiSpy Fest poster, Guess Who quiz, the Roast and the Thank You finale.
+- **20:15 – 20:16** · Apple Music genres matched for every song by exact title, artist and length. The few unmatched songs were resolved by hand rather than guessed.
+
+*What made the cut*
+- **~20:25** · Chart selection from the gallery:
+  - The award cards fold into one **Awards** slide of head-to-head pairs plus a solo Taste Twins award.
+  - Hub / Lone Wolf move onto the network slide.
+  - The Style Fingerprint switches to **genres**, now that every song has one.
+  - The Sound slide is dropped, since there's no audio data for everyone.
+  - The **Roast** gets its own slide.
+  - The final running order puts slides that share data next to each other, so avatars and marks can fly between them: Intro, Crew, Artist Race, Most Shared, Awards, Roast, Time Machine, Iceberg, Taste Map, Fingerprint, Taste Twins, Fan Map, Who's the Hub, Guess Who, Fest, Thank You.
+
+*The build*
+- **20:32** · Build rules written for each slide:
+  - real data first;
+  - layouts that work for 14 people;
+  - headline numbers checked against the data in Python;
+  - each slide screenshotted before it's called done.
+- **20:46** · Show build script: every slide, the data, the d3 library and the font bundled into **one offline HTML file**.
+- **20:49** · Thank You slide first rendered.
+- **21:16** · Roast lines drafted (gentle and music-only) and sent for Daniel's approval.
+- **21:29** · Animation pass planned and applied: every slide gets an entrance, and the avatars become the thread through the show.
+- **21:46** · Transitions pass: avatars fly from slide to slide wearing their trinkets, and the page counter auto-hides.
+- **22:01** · Genre groups refined (v1) for the radar.
+- **22:05** · Guess Who rounds built and checked: songs only one friend has, with clues, then the reveal.
+- **~22:40** · Iceberg redrawn from a reference photo so it looks like a real low-poly iceberg.
+
+*Daniel's feedback, through the evening*
+- Avatars show first and last initials.
+- Artist Race scores 1 point per song, calls out the leader every 20 songs, and sizes contributor avatars by songs.
+- The separate trinket sheet was removed.
+- The Intro → Crew title hand-off and the Race → Most Shared morph were redone.
+- **Roast:**
+  - friends without trinkets sit on the second row, revealed in order;
+  - subheading "Boom, Roasted." and the ROASTED stamp.
+- Fest poster: an epic reveal with headliners picked automatically.
+- Thank You: a bigger finale.
+- Iceberg and Taste Map swapped places in the running order.
+- Intro credit added.
+- Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
 - **23:23** · This repo created with the show as `index.html`. From here on, every change is a commit.
 
 ### Fri 4 Dec 2026
