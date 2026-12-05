@@ -39,7 +39,7 @@ Slides with extra presses:
 1. **Intro:** SpotiSpy 2026
 2. **The Crew:** who's in it, and the totals
 3. **Artist Race:** a #100 → #1 countdown of the group's most-played artists
-4. **Most Shared:** the songs and artists that connect the group, plus a link to our shared playlist
+4. **Most Shared:** the songs and artists that connect the group, plus a QR code to our shared playlist (scan it, or click it)
 5. **Awards:** Old/New, Explicit/Clean, Long/Short and Taste Twins. Every #1 wins a trinket they wear for the rest of the show
 6. **Roast:** everyone else gets roasted, with receipts, and earns their trinket
 7. **Time Machine:** release dates of every song and each person's Listening Age
@@ -50,8 +50,8 @@ Slides with extra presses:
 12. **Fan Map:** who shares artists with who
 13. **Network Graph:** the network of friends and shared artists
 14. **Guess Who:** whose song is this?
-15. **SpotiSpy Fest:** a two-day festival lineup built from our top artists, with a Save poster button
-16. **Thank You:** the finale, with a QR code to our group playlist
+15. **SpotiSpy Fest:** a two-day festival lineup built from our top artists, with a Download Poster button
+16. **Thank You:** the finale, with everyone wearing their trinkets
 
 ## Where the data comes from
 
