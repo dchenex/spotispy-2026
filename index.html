@@ -4712,6 +4712,7 @@ defineChart({
     }
     function headline(d) {
       stopTimersOnly(); phase = d ? 5 : 3;
+      hl.forEach(h => h.attr("filter", null)); // the previous headliner's slam glow must not linger (its clean-up timer was just cancelled)
       const lg = hl[d], { y, fs } = lg.datum(), cy = y - fs * .36, IMP = 640;
       // drumroll: the poster dims, the empty slot rumbles, then bursts
       dimR.interrupt().transition().duration(320).attr("opacity", .45).transition().delay(IMP - 320).duration(450).attr("opacity", 0);
@@ -4729,6 +4730,7 @@ defineChart({
         sparks(CXP, cy, lg.node().getBBox().width); confetti(); cheer();
       });
       later(IMP + 1250, () => lg.attr("filter", null));
+      if (d === 1) later(IMP + 1250, () => hl.forEach(h => h.attr("filter", null)));
       later(IMP + 700, () => arrive(d ? 6 : 4));
     }
     function stopTimersOnly() { gen++; TT.forEach(t => t.stop()); TT.length = 0; }
