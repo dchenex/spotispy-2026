@@ -4455,7 +4455,7 @@ defineChart({
     // ---- reveal machinery: everything on the poster lives in PG (so it can shake / fall away as one) ----
     const PG = svg.insert("g", ":first-child").attr("class", "fest-poster");
     [P, T, LG].forEach(x => PG.node().appendChild(x.node()));
-    svg.append("style").text("@keyframes festPh{0%,100%{opacity:.3}50%{opacity:1}} .fest-ph text{animation:festPh 1.1s ease-in-out infinite}");
+    svg.append("style").text(".fest-ph{display:none}");
     const beamG = defs.append("linearGradient").attr("id", "festbeam").attr("x1", 0).attr("x2", 0).attr("y1", 1).attr("y2", 0);
     [[0, "#FFF6E0", .75], [.55, "#FFE6A8", .22], [1, "#FFE6A8", 0]].forEach(([o, c, a]) => beamG.append("stop").attr("offset", o).attr("stop-color", c).attr("stop-opacity", a));
     const BM = PG.insert("g", () => T.node()).attr("clip-path", "url(#festclip)").attr("pointer-events", "none");
