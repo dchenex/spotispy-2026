@@ -3650,7 +3650,7 @@ defineChart({
     const avgPath = g.append("path").attr("fill", "none").attr("stroke", C.ink2).attr("stroke-width", 1.5).attr("stroke-dasharray", "4 4").attr("opacity", .8);
     const polys = g.append("g");
     const zero = () => d3.range(n()).map(i => [0, 0]);
-    const scaleNote = svg.append("text").attr("x", cx).attr("y", 175).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", C.ink3);
+    const scaleNote = svg.append("text").attr("x", 140).attr("y", 118).attr("text-anchor", "start").attr("font-size", 11).attr("fill", C.ink3);
     function drawGrid() {
       grid.selectAll("*").remove();
       const ra = -Math.PI / 2 + Math.PI / n(); // ring labels sit between the first two axes
@@ -3660,7 +3660,17 @@ defineChart({
       });
       M().axes.forEach((nm, i) => {
         grid.append("line").attr("x2", pt(i, 1)[0]).attr("y2", pt(i, 1)[1]).attr("stroke", C.line);
-        const [x, y] = pt(i, 1.1), lines = mode === "genres" ? [`${gIcon(nm)}  ${gName(nm).toUpperCase()}`] : radarLines(nm.toUpperCase());
+        if (mode === "genres") { // big symbol with the genre name in small caps under it, the pair centred just past the axis tip
+          const [x, y] = pt(i, 1.13), lg = grid.append("g");
+          const nmT = lg.append("text").attr("text-anchor", "middle").attr("y", 19).attr("font-size", 10.5).attr("font-weight", 800).attr("letter-spacing", .6).attr("fill", C.ink2).text(gName(nm).toUpperCase());
+          lg.append("text").attr("text-anchor", "middle").attr("y", -6).attr("font-size", 30).text(gIcon(nm));
+          const w = Math.max(34, nmT.node().getComputedTextLength());
+          const ox = Math.abs(x) < 5 ? 0 : Math.sign(x) * (w / 2 - 6), oy = y < -R * .9 ? -18 : y > R * .6 ? 14 : 0;
+          lg.attr("transform", `translate(${x + ox},${y + oy})`);
+          lg.attr("opacity", 0).transition().delay(i * 40).duration(300).attr("opacity", 1);
+          return;
+        }
+        const [x, y] = pt(i, 1.1), lines = radarLines(nm.toUpperCase());
         const anchor = Math.abs(x) < 5 ? "middle" : x > 0 ? "start" : "end";
         const y0 = Math.abs(x) < 5 ? (y < 0 ? -(lines.length - 1) * 15 : 0) : -(lines.length - 1) * 7.5;
         const t = grid.append("text").attr("x", x).attr("y", y + y0).attr("dy", ".35em").attr("text-anchor", anchor).attr("font-size", 13).attr("font-weight", 800).attr("fill", C.ink);
