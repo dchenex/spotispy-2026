@@ -165,6 +165,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:43** · Link preview: smaller JPEG image (works in WhatsApp too)
 - **12:48** · Link preview: drop the fixed page address so Messenger/Facebook preview each shared link fresh
 - **12:55** · Roast: Reveal all button (or press A) flips every card at once
+- **13:20** · Most Shared: roomier Open the Playlist button; Instagram video 4: 3-way tie stamp sized to its text
 
 ### Instagram page (`instagram.html`)
 

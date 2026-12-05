@@ -2088,8 +2088,11 @@ defineChart({
       // button: opens the group's shared-songs playlist on Spotify in a new tab (needs internet)
       const pl = c2.append("a").attr("href", "https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt").attr("target", "_blank").attr("rel", "noopener").attr("class", "plbtn").style("cursor", "pointer")
         .on("click", ev => ev.stopPropagation());
-      pl.append("rect").attr("x", px + 96).attr("y", 396).attr("width", 176).attr("height", 34).attr("rx", 17).attr("fill", C.violet);
-      pl.append("text").attr("x", px + 184).attr("y", 413).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12.5).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
+      // pill sized to its label: 20 px padding each side, sits just right of the big number
+      const plR = pl.append("rect").attr("x", px + 92).attr("y", 393).attr("height", 38).attr("rx", 19).attr("fill", C.violet);
+      const plT = pl.append("text").attr("y", 412).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
+      const fitPl = () => { const w = plT.node().getComputedTextLength() + 40; plR.attr("width", w); plT.attr("x", px + 92 + w / 2 + .5); };
+      fitPl(); document.fonts && document.fonts.ready.then(fitPl);
       gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text(hov("Click a row to see where each friend ranks it."));
     }
     function draw() {
