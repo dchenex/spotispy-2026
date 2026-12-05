@@ -2034,12 +2034,12 @@ defineChart({
 // ---------- 2. MOST-SHARED SONGS ----------
 defineChart({
   num: 4, key: "mostshared", name: "Most Shared", vtitle: "Most Shared",
-  sub: "The artists that connect the group<small>Top 10 by how many friends have them in their top 100 · avatars = who has them · click a row for everyone's rank</small>",
+  sub: "The artists that connect the group<small>Top 10 by how many friends have them in their top 100 · avatars = who has them · click an artist for their songs</small>",
   caption: "The group's 10 most-shared songs (or artists) with avatars of who has each, plus callouts for the group anthem and the most-shared artist; click a row to see each friend's rank.",
   build({ svg, content, slide }) {
     let mode = "artists", rowsSel, cur = [], curRow = null, home = new Map(), off = [], ctrl, waitT = null;
     const SUBS = { artists: ["The artists that connect the group", "who has them"], songs: ["The songs that connect the group", "who has it"] };
-    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have them in their top 100 · avatars = ${SUBS[mode][1]} · click a row for everyone's rank</small>`));
+    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have them in their top 100 · avatars = ${SUBS[mode][1]} · ${mode === "artists" ? "click an artist for their songs" : "click a row for everyone's rank"}</small>`));
     const cancelWait = () => { if (waitT) { waitT.stop(); waitT = null; } };
     const g = svg.append("g"), gN = svg.append("g"), gP = svg.append("g");
     const songsTop = [...SONG_FANS].sort((a, b) => b[1].length - a[1].length || d3.mean(a[1], i => FRIENDS[i].rankOf.get(a[0])) - d3.mean(b[1], i => FRIENDS[i].rankOf.get(b[0]))).slice(0, 10)
@@ -2058,12 +2058,36 @@ defineChart({
       off.forEach((i, n) => home.set(i, { off: n, x: offX(n), y: OFF_Y, r: OFF_R }));
     }
     const isHome = (i, k, j) => { const h = home.get(i); return h.k === k && h.j === j; };
+    // artists: every song by this artist on anyone's list, most-shared first, with who has it and their best rank
+    function artistSongs(row, instant) {
+      const px = PX, PW = 290, a = row.artist;
+      const songs = [...new Set(row.fans.flatMap(i => FRIENDS[i].songs.filter(s => s.artist === a)))]
+        .map(s => ({ s, fans: row.fans.filter(i => FRIENDS[i].rankOf.has(s)).sort((x, y) => FRIENDS[x].rankOf.get(s) - FRIENDS[y].rankOf.get(s)) }))
+        .map(d => ({ ...d, best: d3.min(d.fans, i => FRIENDS[i].rankOf.get(d.s)) }))
+        .sort((p, q) => q.fans.length - p.fans.length || p.best - q.best);
+      panelTitle(gP, px, 140, `${songs.length} song${songs.length === 1 ? "" : "s"} on our lists`);
+      gP.append("text").attr("x", px).attr("y", 166).attr("font-size", 17).attr("font-weight", 800).attr("fill", C.ink).text(trunc(row.title, 26));
+      const MAX = 10, shown = songs.slice(0, songs.length > MAX ? MAX - 1 : MAX), step = 33, AR = 7.5, AS = 15;
+      shown.forEach((d, k) => {
+        const y = 198 + k * step, g = gP.append("g").attr("opacity", instant ? 1 : 0);
+        const avW = d.fans.length * AS + 4;
+        g.append("text").attr("x", px).attr("y", y - 4).attr("font-size", 12.5).attr("font-weight", 800).attr("fill", d.fans.length > 1 ? C.ink : C.ink2)
+          .text(trunc(d.s.title, Math.floor((PW - avW - 8) / 7.6)));
+        g.append("text").attr("x", px).attr("y", y + 11).attr("font-size", 10).attr("fill", C.ink3)
+          .text(`best #${d.best}${d.fans.length > 1 ? ` · on ${d.fans.length} lists` : ` · ${FRIENDS[d.fans[0]].name}`}`);
+        d.fans.forEach((i, j) => avatar(g.append("g").attr("transform", `translate(${px + PW - AR - (d.fans.length - 1 - j) * AS},${y})`), FRIENDS[i], AR, { trinkets: false }));
+        if (!instant) g.transition().delay(k * 45).duration(300).attr("opacity", 1);
+      });
+      if (songs.length > shown.length) gP.append("text").attr("x", px).attr("y", 198 + shown.length * step).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink3).text(`+ ${songs.length - shown.length} more`);
+      gP.append("text").attr("x", px).attr("y", 625).attr("class", "clickable").attr("font-size", 12).attr("font-weight", 700).attr("fill", C.violet).text("← BACK TO CALLOUTS").on("click", () => panel(null));
+    }
     function panel(row, instant) {
       gP.selectAll("*").interrupt(); gP.selectAll("*").remove();
       curRow = row || null;
       const px = PX;
+      if (row && mode === "artists") { artistSongs(row, instant); return; }
       if (row) {
-        panelTitle(gP, px, 140, mode === "songs" ? "Where everyone ranks it" : "Each fan's best-ranked song");
+        panelTitle(gP, px, 140, "Where everyone ranks it");
         gP.append("text").attr("x", px).attr("y", 166).attr("font-size", 17).attr("font-weight", 800).attr("fill", C.ink).text(trunc(row.title, 26));
         const bx = d3.scaleLinear().domain([100, 1]).range([8, 170]);
         const step = Math.min(34, 420 / Math.max(1, row.fans.length));
@@ -2123,7 +2147,7 @@ defineChart({
       const plT = pl.append("text").attr("y", 412).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text("▶ OPEN THE PLAYLIST");
       const fitPl = () => { const w = plT.node().getComputedTextLength() + 40; plR.attr("width", w); plT.attr("x", px + 92 + w / 2 + .5); };
       fitPl(); document.fonts && document.fonts.ready.then(fitPl);
-      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text(hov("Click a row to see where each friend ranks it."));
+      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 500).attr("font-size", 12).attr("fill", C.ink3).text(hov(mode === "artists" ? "Click an artist to list their songs on our lists." : "Click a row to see where each friend ranks it."));
     }
     function draw() {
       g.selectAll("*").interrupt(); gN.selectAll("*").interrupt();
@@ -2161,7 +2185,7 @@ defineChart({
           gN.append("text").attr("class", "offname").attr("x", offX(n)).attr("y", OFF_Y + 25).attr("text-anchor", "middle").attr("font-size", 9).attr("font-weight", 700).attr("fill", C.ink2).text(FRIENDS[i].name.toUpperCase());
         });
       }
-      tipOn(rowsSel, d => `<b>${esc(d.title)}</b> <span class="muted">${esc(d.sub)}</span><br>${d.fans.map(i => `<span style="color:${FRIENDS[i].color}">●</span> ${FRIENDS[i].name} #${d.rankOf(i)}`).join(" · ")}<br><span class="k">click for the rank breakdown</span>`);
+      tipOn(rowsSel, d => `<b>${esc(d.title)}</b> <span class="muted">${esc(d.sub)}</span><br>${d.fans.map(i => `<span style="color:${FRIENDS[i].color}">●</span> ${FRIENDS[i].name} #${d.rankOf(i)}`).join(" · ")}<br><span class="k">${mode === "artists" ? "click to list their songs" : "click for the rank breakdown"}</span>`);
       rowsSel.on("click", (ev, d) => panel(d));
       upd(SEL);
     }
