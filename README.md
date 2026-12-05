@@ -31,7 +31,7 @@ Slides with extra presses:
 
 - **Artist Race:** start the countdown, then finish it instantly.
 - **Awards:** each category opens on a question; the next press reveals both winners.
-- **Roast:** one press per friend.
+- **Roast:** one press per friend, or click **Reveal all** (or press `A`) to flip every card at once.
 - **Time Machine:** reveals everyone's Listening Age.
 - **Fest:** finishes the poster reveal.
 
@@ -164,6 +164,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:35** · Phones: page fits the screen, arrows beside the slide, swipe to change slides, tap for details; link preview with the Fest poster
 - **12:43** · Link preview: smaller JPEG image (works in WhatsApp too)
 - **12:48** · Link preview: drop the fixed page address so Messenger/Facebook preview each shared link fresh
+- **12:55** · Roast: Reveal all button (or press A) flips every card at once
 
 ### Instagram page (`instagram.html`)
 

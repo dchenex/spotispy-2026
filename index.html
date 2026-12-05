@@ -2766,6 +2766,13 @@ defineChart({
     const redrawCard = (f, opts) => { const cg = cardAv.get(f.id); cg.interrupt().attr("opacity", 1).selectAll("*").remove(); return avatar(cg, f, AVR, { noClick: true, ...opts }); };
     const onPick = (ev, f) => { if (busy && open === f.id) show(f, false); else show(f); };
     cards.on("click", onPick); avs.on("click", onPick);
+    // "Reveal all" sits in the free slot after the last card: one click flips every remaining card (keyboard: A)
+    const allBtn = bodyL.append("g").attr("class", "clickable").attr("transform", `translate(${gx(FRIENDS.length) + cw / 2},${gy(FRIENDS.length) + chh / 2})`)
+      .on("click", ev => { ev.stopPropagation(); revealAll(); });
+    allBtn.append("rect").attr("x", -cw / 2).attr("y", -chh / 2).attr("width", cw).attr("height", chh).attr("rx", 14).attr("fill", "#15151B").attr("stroke", C.pink).attr("stroke-width", 1.5).attr("stroke-dasharray", "6 5");
+    allBtn.append("text").attr("y", -10).attr("text-anchor", "middle").attr("font-size", 26).attr("fill", C.pink).text("⏭");
+    allBtn.append("text").attr("y", 26).attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 800).attr("letter-spacing", 1).attr("fill", C.ink).text("REVEAL ALL");
+    if (!IS_TOUCH) allBtn.append("text").attr("y", 42).attr("text-anchor", "middle").attr("font-size", 9).attr("font-weight", 700).attr("fill", C.ink3).text("or press A");
     const D = svg.append("g");
     function idle() {
       D.selectAll("*").interrupt().remove();
@@ -2774,6 +2781,7 @@ defineChart({
     function wrap(t, n) { const words = t.split(" "), lines = [""]; words.forEach(w => { if ((lines[lines.length - 1] + " " + w).trim().length > n) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + " " + w).trim(); }); return lines; }
     // card faces: waiting = pink "?", open = pink frame + "!", done = green frame + green tick, dimmed (so the host sees who is left)
     function markCards(skip = null) {
+      allBtn.attr("display", revealed.size >= FRIENDS.length ? "none" : null);
       cards.filter(d => d.id !== skip).each(function (d) {
         const st = d.id === open ? 2 : revealed.has(d.id) ? 1 : 0, g = d3.select(this);
         g.select("rect.cb").attr("stroke", st === 2 ? C.pink : st === 1 ? C.violet : "#2A2A33").attr("stroke-width", st === 2 ? 3 : st === 1 ? 2 : 1.5).attr("stroke-opacity", st === 1 ? .8 : 1).attr("fill", st === 1 ? "#0F0F13" : "#15151B");
@@ -2911,6 +2919,7 @@ defineChart({
         later(T4 + 950, () => { busy = false; });
       } else later(T4, () => { cardAv.get(f.id).interrupt().attr("opacity", 1); busy = false; });
     }
+    function revealAll() { finish(); FRIENDS.forEach(f => { revealed.add(f.id); if (isRoast(f) && !ROAST_SHOWN.has(f.id)) { ROAST_SHOWN.add(f.id); redrawCard(f); } }); show(FRIENDS[FRIENDS.length - 1], false); }
     function resetRoast() { finish(); revealed.clear(); open = null; ROAST_SHOWN.clear(); FRIENDS.forEach(f => redrawCard(f)); markCards(); idle(); }
     // the cards are dealt from a deck in the middle of the table; with ride = true each card carries its avatar,
     // otherwise the avatars are already in their spots (they flew in from the Awards slide) and the cards slide in under them
@@ -2925,6 +2934,7 @@ defineChart({
         .attrTween("opacity", () => t => Math.min(1, t * 8)).attr("transform", (f, i) => home(i));
       fly(cards); if (ride) fly(avs);
       D.attr("opacity", 0).transition().delay(D0 + n * STEP + DUR - 200).duration(250).attr("opacity", 1);
+      allBtn.interrupt().attr("opacity", 0).transition().delay(D0 + n * STEP + DUR - 200).duration(250).attr("opacity", 1);
     }
     idle();
     return {
@@ -2932,9 +2942,9 @@ defineChart({
       // presentation: each "next" reveals one card (full sequence); pressed mid-reveal it completes that reveal at once;
       // the slide only advances once all cards are revealed
       step() { if (busy && open != null) { show(FRIENDS[open], false); return true; } const nx = REVEAL_ORDER.find(f => !revealed.has(f.id)); if (!nx) return false; show(nx); return true; },
-      revealAll() { finish(); FRIENDS.forEach(f => { revealed.add(f.id); if (isRoast(f) && !ROAST_SHOWN.has(f.id)) { ROAST_SHOWN.add(f.id); redrawCard(f); } }); show(FRIENDS[FRIENDS.length - 1], false); },
+      revealAll,
       // before the avatars land from the Awards slide: an empty table (no cards, avatar spots free)
-      prepare() { resetRoast(); cards.attr("opacity", 0); avs.attr("opacity", 0); D.attr("opacity", 0); },
+      prepare() { resetRoast(); cards.attr("opacity", 0); avs.attr("opacity", 0); D.attr("opacity", 0); allBtn.attr("opacity", 0); },
       // the flying avatars have landed: show the real ones and deal the cards in under them
       afterMorph() { resetRoast(); deal(false); },
       enter() { resetRoast(); deal(true); },
