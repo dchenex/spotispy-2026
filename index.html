@@ -4554,9 +4554,9 @@ defineChart({
     const rowsP = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("class", "clickable").attr("transform", (f, i) => `translate(${px + (i % 2) * colWp},${110 + Math.floor(i / 2) * rowH})`);
     rowsP.append("rect").attr("class", "rbg").attr("x", -6).attr("y", -34).attr("width", colWp - 12).attr("height", rowH - 8).attr("rx", 12).attr("fill", "#121217").attr("stroke", "#24242C");
     const avW = []; rowsP.each(function (f) { const w = d3.select(this).append("g").attr("transform", "translate(26,4)"); avW[f.id] = w; avatar(w, f, 22); });
-    rowsP.append("text").attr("x", 60).attr("y", -4).attr("font-size", 15).attr("font-weight", 900).attr("fill", C.ink).text(f => f.name.toUpperCase());
-    rowsP.append("text").attr("class", "cnt").attr("x", 60).attr("y", 14).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink2).text(f => `${actCount[f.id]} act${actCount[f.id] === 1 ? "" : "s"} on the bill`);
-    rowsP.append("text").attr("class", "song").attr("x", 60).attr("y", 34).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text("");
+    rowsP.append("text").attr("x", 60).attr("y", -11).attr("font-size", 15).attr("font-weight", 900).attr("fill", C.ink).text(f => f.name.toUpperCase());
+    rowsP.append("text").attr("class", "cnt").attr("x", 60).attr("y", 6).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink2).text(f => `${actCount[f.id]} act${actCount[f.id] === 1 ? "" : "s"} on the bill`);
+    rowsP.append("text").attr("class", "song").attr("x", 60).attr("y", 23).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text("");
     rowsP.on("click", (ev, f) => toggleSel(f.id));
     function hoverAct(o) {
       const fans = new Map(o.fans.map(x => [x.f, x]));
@@ -4564,7 +4564,10 @@ defineChart({
       headS.text(`${["Headliner", "2nd line", "3rd line", "Small print"][o.d.tier]} · ${fmtN(o.d.a.listeners)} monthly listeners · ${o.d.a.genre} · ${o.fans.length} fan${o.fans.length > 1 ? "s" : ""}`);
       rowsP.transition("h").duration(150).attr("opacity", f => fans.has(f.id) ? 1 : .22);
       rowsP.select("rect.rbg").attr("stroke", f => fans.has(f.id) ? f.color : "#24242C").attr("stroke-width", f => fans.has(f.id) ? 2 : 1);
-      rowsP.select("text.song").text(f => { if (!fans.has(f.id)) return ""; const s = f.songs.find(x => x.artist === o.d.a); return `“${trunc(s.title, 20)}” #${f.rankOf.get(s)}`; });
+      rowsP.select("text.song").text(f => { if (!fans.has(f.id)) return ""; const s = f.songs.find(x => x.artist === o.d.a); return `“${s.title}” #${f.rankOf.get(s)}`; })
+        .each(function (f) { // shorten the title until the line fits inside the friend's box
+          if (!fans.has(f.id)) return; const el = this, s = f.songs.find(x => x.artist === o.d.a), r = ` #${f.rankOf.get(s)}`, max = colWp - 12 - 60 - 10; let n = s.title.length;
+          while (el.getComputedTextLength() > max && n > 4) { n--; el.textContent = `“${s.title.slice(0, n).trimEnd()}…”${r}`; } });
       o.ag.select("text").attr("fill", "#FFF2B0");
     }
     function unhover(o) {
