@@ -420,7 +420,7 @@ const MORPHS = {
   "roast>timemachine": ["friend"],
   "timemachine>iceberg": ["friend"],
   "iceberg>tastemap": ["friend"],
-  "tastemap>radar": ["friend"],
+  // "tastemap>radar": no flight, the avatars fade out with the Taste Map and fade in with the Fingerprint (Daniel)
   "radar>matrix": ["friend"],
   "matrix>chord": ["pair", "friend"],
   "chord>network": ["friend"],
@@ -516,12 +516,14 @@ const PRES = { on: false, i: 0, busy: false };
     if (i < 0 || i >= PRES_ORDER.length) return;
     const from = current; PRES.i = i; show(i, from);
   }
+  // titles never move: the side title and the subheading only fade in (the outgoing slide's titles are gone by then, so text never overlaps)
   function titleIn(def, delay = 0) {
-    d3.select(def.slide).select(".vtitle").interrupt().style("opacity", 0).style("translate", "-160px 0")
-      .transition().delay(delay).duration(900).ease(d3.easeBackOut.overshoot(1.4)).style("opacity", 1).style("translate", "0px 0");
-    d3.select(def.slide).select(".subhead").interrupt().style("opacity", 0).style("translate", "0 -30px")
-      .transition().delay(delay + 250).duration(600).ease(d3.easeCubicOut).style("opacity", 1).style("translate", "0 0");
+    d3.select(def.slide).select(".vtitle").interrupt().style("translate", null).style("opacity", 0)
+      .transition().delay(delay).duration(500).ease(d3.easeCubicOut).style("opacity", 1);
+    d3.select(def.slide).select(".subhead").interrupt().style("translate", null).style("opacity", 0)
+      .transition().delay(delay + 120).duration(450).ease(d3.easeCubicOut).style("opacity", 1);
   }
+  const titlesOut = (def, ms = 300) => d3.select(def.slide).selectAll(".vtitle,.subhead").interrupt().transition().duration(ms).style("opacity", 0);
   function show(i, from, direct) {
     const def = byKey(PRES_ORDER[i]);
     markPager(i); if (i !== 0) hint.style("opacity", 0);
@@ -535,7 +537,7 @@ const PRES = { on: false, i: 0, busy: false };
       PRES.busy = true;
       from.content.transition().duration(380).ease(d3.easeCubicIn).style("opacity", 0).style("transform", "scale(0.92)")
         .on("end", () => { unplace(from); from.content.style("opacity", 1).style("transform", null); staged(def); });
-      d3.select(from.slide).select(".vtitle").transition().duration(400).style("translate", "-160px 0").style("opacity", 0);
+      titlesOut(from, 300);
     } else staged(def);
   }
   function staged(def) {
@@ -553,7 +555,7 @@ const PRES = { on: false, i: 0, busy: false };
     d3.select(from.slide).style("background", "transparent"); d3.select(from.slide).select(".sample").style("opacity", 0);
     to.content.interrupt().style("opacity", 1).style("transform", null);
     const LMS = from.api.leaveMs || 900; // most hand-offs take 0.9 s; a slide can ask for longer (the Network Graph dive)
-    titleIn(to, LMS > 900 ? LMS * .9 : 250);
+    titlesOut(from, 300); titleIn(to, LMS > 900 ? LMS * .9 : 380);
     from.api.leave(LMS, to);
     later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + (LMS > 900 ? 300 : 50));
   }
@@ -576,8 +578,7 @@ const PRES = { on: false, i: 0, busy: false };
       .attr("fill", m => m.color).attr("opacity", m => m.op ?? 0.95);
     // fade the old chart away under the proxies; the old title slides out
     from.content.transition().duration(350).style("opacity", 0);
-    d3.select(from.slide).select(".vtitle").transition().duration(500).ease(d3.easeCubicIn).style("translate", "-160px 0").style("opacity", 0);
-    d3.select(from.slide).select(".subhead").transition().duration(400).style("opacity", 0);
+    titlesOut(from, 320);
     const n = src.length, FLY = n > 400 ? 1300 : 1250, STAG = n > 400 ? 700 : 450;
     const order = d3.scaleLinear().domain(d3.extent(src, m => m.x + m.y * 0.3)).range([0, STAG]);
     later(() => { unplace(from); from.api.afterLeave && from.api.afterLeave(); from.content.style("opacity", 1); d3.select(from.slide).select(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
@@ -2020,7 +2021,7 @@ defineChart({
         // 4. the race itself: real bars + roster avatars hide under their copies, the rest of the slide and its titles fade out
         g.attr("opacity", 0); pops.select(".avatar").attr("opacity", 0);
         content.interrupt("leave").transition("leave").duration(320).style("opacity", 0);
-        slide.select(".vtitle").interrupt("leave").transition("leave").duration(380).ease(d3.easeCubicIn).style("translate", "-160px 0").style("opacity", 0);
+        slide.select(".vtitle").interrupt("leave").transition("leave").duration(300).style("opacity", 0);
         slide.select(".subhead").interrupt("leave").transition("leave").duration(300).style("opacity", 0);
       },
       update() { g.selectAll("g.bar").attr("opacity", barOp); ros.interrupt("dim").attr("opacity", rosOp); },
@@ -3042,7 +3043,7 @@ defineChart({
 // ---------- 7. TIME MACHINE ----------
 defineChart({
   num: 7, key: "timemachine", name: "Time Machine Beeswarm", vtitle: "Time Machine", vsize: 62,
-  sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glowing band = the 5-year era you over-index on → your Listening Age</small>",
+  sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glow = your 5-year era → Listening Age</small>",
   caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 16)). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
     // lanes: youngest first; ties broken by how far the window stands out (laExcess)
@@ -5284,7 +5285,7 @@ defineChart({
       // hand-off into the Thank You finale: lights out on the poster, the crowd gets ready to run
       leave(ms = 900) {
         stopAll(); phase = 6;
-        d3.select(slide.node ? slide.node() : slide).select(".vtitle").interrupt().transition().duration(450).ease(d3.easeCubicIn).style("translate", "-160px 0").style("opacity", 0);
+        d3.select(slide.node ? slide.node() : slide).select(".vtitle").interrupt().transition().duration(300).style("opacity", 0);
         flash.attr("opacity", .9).transition().duration(350).attr("opacity", 0);
         PG.attr("opacity", 1).transition().delay(120).duration(ms * .6).ease(d3.easeCubicIn).attr("opacity", 0).attr("transform", about(CXP, Y0 + PH / 2, .9));
         rowBits().transition().duration(320).attr("opacity", 0);

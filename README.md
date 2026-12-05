@@ -74,6 +74,8 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 
 Every change to the show, oldest first (Pacific time). The full diffs are in the repo's commit history.
 
+💡 marks the moments a **new idea** entered the show: a new chart, slide, feature, rule or kind of transition (everything else is a fix or polish).
+
 ### Before this repo
 
 Times come from the project's file timestamps (Pacific time), so they're approximate to within a few minutes.
@@ -89,7 +91,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:47 – 22:00** · Their song details filled in, one friend at a time (Tran, Josh, Hanni, Israel, Styles). Every song gets every field.
 
 *Inspiration*
-- **~21:45** · Inspiration research written up (about 400 lines). The scope is set to **comparing friends with each other**, not one stats page per person.
+- 💡 **~21:45** · Inspiration research written up (about 400 lines). The scope is set to **comparing friends with each other**, not one stats page per person.
   - About 23 real examples catalogued in six groups:
     - similarity and compatibility (Spotify Blend, a friend-group Wrapped analysis, ranking-similarity maths, mirrored overlap matrices, Last.fm's Tasteometer);
     - networks and hubs (a Music League "Fan Map" chord diagram, artist networks, a co-liking network);
@@ -110,7 +112,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
   - bold Montserrat;
   - a vertical section title on the left edge;
   - Spotify green with hot pink as the second colour.
-- **~21:50** · Top 8 ideas ranked:
+- 💡 **~21:50** · Top 8 ideas ranked:
   1. Taste Twins compatibility matrix
   2. "Who's the Hub?" friend–artist network
   3. UpSet overlap chart with "only you two" call-outs
@@ -129,7 +131,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
   - Chosic audio features are tried as well.
   - Both are later dropped because they can't cover everyone, so the show uses no audio-analysis data.
 - **22:26 – 22:33** · Jacqulyn and Kevin imported with full details (8 friends, 800 songs).
-- **22:40** · First festival-lineup algorithm:
+- 💡 **22:40** · First festival-lineup algorithm:
   - tiers set by monthly listeners;
   - shared artists booked first;
   - the rest filled round-robin so everyone gets a fair share of the bill.
@@ -137,7 +139,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **22:47** · Mockup data module: every chart draws from the same computed data.
 
 *Choosing the charts*
-- **~22:45** · Show plan written. It's one interactive, offline HTML file presented from Daniel's PC, with dramatic transitions where data moves from one chart into the next.
+- 💡 **~22:45** · Show plan written. It's one interactive, offline HTML file presented from Daniel's PC, with dramatic transitions where data moves from one chart into the next.
   - **Slide list (17):**
     - title, the group, Artist Race, most-shared songs;
     - Time Machine with Listening Age, Taste Map, Style Fingerprint, Group Iceberg;
@@ -157,8 +159,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 
 *Mockup gallery*
 - **19:47** · Mockup gallery rebuilt as a proper build (template, styles, build script), so every chart is a card in one page.
-- **20:08** · First trinkets drawn: award hats and glasses that friends wear on their avatars.
-- **20:10 – 20:21** · Four chart sets mocked up on the real data:
+- 💡 **20:08** · First trinkets drawn: award hats and glasses that friends wear on their avatars.
+- 💡 **20:10 – 20:21** · Four chart sets mocked up on the real data:
   - **Set 0:** intro and the participants.
   - **Set 1, the relationship core:** Taste Twins matrix, Who's the Hub network, Taste Map, Style Fingerprint radar, Time Machine beeswarm.
   - **Set 2:**
@@ -170,7 +172,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:15 – 20:16** · Apple Music genres matched for every song by exact title, artist and length. The few unmatched songs were resolved by hand rather than guessed.
 
 *What made the cut*
-- **~20:25** · Chart selection from the gallery:
+- 💡 **~20:25** · Chart selection from the gallery:
   - The award cards fold into one **Awards** slide of head-to-head pairs plus a solo Taste Twins award.
   - Hub / Lone Wolf move onto the network slide.
   - The Style Fingerprint switches to **genres**, now that every song has one.
@@ -187,10 +189,10 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:46** · Show build script: every slide, the data, the d3 library and the font bundled into **one offline HTML file**.
 - **20:49** · Thank You slide first rendered.
 - **21:16** · Roast lines drafted (gentle and music-only) and sent for Daniel's approval.
-- **21:29** · Animation pass planned and applied: every slide gets an entrance, and the avatars become the thread through the show.
-- **21:46** · Transitions pass: avatars fly from slide to slide wearing their trinkets, and the page counter auto-hides.
+- 💡 **21:29** · Animation pass planned and applied: every slide gets an entrance, and the avatars become the thread through the show.
+- 💡 **21:46** · Transitions pass: avatars fly from slide to slide wearing their trinkets, and the page counter auto-hides.
 - **22:01** · Genre groups refined (v1) for the radar.
-- **22:05** · Guess Who rounds built and checked: songs only one friend has, with clues, then the reveal.
+- 💡 **22:05** · Guess Who rounds built and checked: songs only one friend has, with clues, then the reveal.
 - **~22:40** · Iceberg redrawn from a reference photo so it looks like a real low-poly iceberg.
 
 *Daniel's feedback, through the evening*
@@ -205,14 +207,14 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - Thank You: a bigger finale.
 - Iceberg and Taste Map swapped places in the running order.
 - Intro credit added.
-- Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
+- 💡 Music League analysis: Styles stole the most picks, so he got a new roast and the bandit mask.
 - **23:23** · This repo created with the show as `index.html`. From here on, every change is a commit.
 
 ### Fri 4 Dec 2026
 
 - **23:23** · SpotiSpy 2026 show
-- **23:28** · Finale encore loop
-- **23:42** · Share slide with Instagram images
+- 💡 **23:28** · Finale encore loop
+- 💡 **23:42** · Share slide with Instagram images
 - **23:43** · Share slide: no subheading or caption
 - **23:49** · Two Share slides, six Instagram images
 - **23:54** · Intro: songs from our Top 100 playlists
@@ -223,21 +225,21 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:02** · Fest: swap headliner days, replace Vulfmon
 - **00:28** · Add Jacky (15 friends), Jacqulyn = JQ
 - **00:42** · Cleanup pass: overlaps, placeholders, stale text
-- **00:48** · Guess Who: Spotify embed player (cover + preview)
+- 💡 **00:48** · Guess Who: Spotify embed player (cover + preview)
 - **00:50** · Roast: remove description
-- **00:59** · Most Shared: playlist button
-- **01:11** · Remove Share slides (replaced by the Instagram videos)
+- 💡 **00:59** · Most Shared: playlist button
+- 💡 **01:11** · Remove Share slides (replaced by the Instagram videos)
 - **01:16** · Thank You: no side title, centered
 - **01:18** · Fest: headliner glow no longer lingers
 - **01:22** · Fest: crowd song lines fit their boxes
 - **01:44** · Fit the ROASTED stamp to its word
 - **01:47** · Taste Map: remove friend names from the chart
 - **01:49** · Fingerprint: click fingerprints to toggle them on the radar (A/B pickers removed)
-- **09:19** · Fest poster: balanced days, bigger lineup, special guest Noah Kahan
+- 💡 **09:19** · Fest poster: balanced days, bigger lineup, special guest Noah Kahan
 - **09:38** · Transition pass: avatars fly through the Iceberg, every slide plays an entrance after a flight, tighter timings
-- **09:51** · Clean intro-to-crew logo flight, Awards open on a question and reveal both sides, Fingerprint genres-only and starts empty, no captions
+- 💡 **09:51** · Clean intro-to-crew logo flight, Awards open on a question and reveal both sides, Fingerprint genres-only and starts empty, no captions
 - **09:53** · Iceberg heading above the sky; no descriptions on slides 3, 5, 14
-- **09:57** · Fingerprint: one label format with a symbol per genre
+- 💡 **09:57** · Fingerprint: one label format with a symbol per genre
 - **09:59** · Fingerprint: big genre symbols with small labels under them
 - **10:00** · Fingerprint: boombox-style radio for Hip-Hop / R&B
 - **10:05** · Fest: swap Al Wilson, The Platters, Lardi B and ERIIXN, keeping each friend's slots
@@ -245,49 +247,51 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **10:14** · Roast: Lianne is still dancing at Rave and Busters
 - **10:15** · Roast: Lianne's title is Rave Machine
 - **10:29** · Trinkets: headphones for Daniel, Deal With It shades for Kevin, no art poking out on Katherine, Brett, Rechenna, Jacky
-- **10:36** · Trinkets: popcorn bucket for Israel, marching-band shako for Chris
-- **10:51** · Trinkets: popcorn bucket, shako, hi-fi headphones/shower cap/headset, fan-club tiara, better-fitting hats
-- **11:51** · Taste Map: continuous log-of-age axis, no break
-- **12:00** · Thank You: group-playlist QR code; Fest: Save poster button (1080x1350 PNG)
+- 💡 **10:36** · Trinkets: popcorn bucket for Israel, marching-band shako for Chris
+- 💡 **10:51** · Trinkets: popcorn bucket, shako, hi-fi headphones/shower cap/headset, fan-club tiara, better-fitting hats
+- 💡 **11:51** · Taste Map: continuous log-of-age axis, no break
+- 💡 **12:00** · Thank You: group-playlist QR code; Fest: Save poster button (1080x1350 PNG)
 - **12:02** · Thank You: dot-style playlist QR code
 - **12:11** · README: what the show is, how to present it, the slides and where the data comes from
 - **12:15** · Add the Instagram video page
 - **12:23** · Fest: Download Poster button, centred
 - **12:25** · Privacy: first names only, no last names anywhere
-- **12:35** · Phones: page fits the screen, arrows beside the slide, swipe to change slides, tap for details; link preview with the Fest poster
+- 💡 **12:35** · Phones: page fits the screen, arrows beside the slide, swipe to change slides, tap for details; link preview with the Fest poster
 - **12:43** · Link preview: smaller JPEG image (works in WhatsApp too)
 - **12:48** · Link preview: drop the fixed page address so Messenger/Facebook preview each shared link fresh
-- **12:55** · Roast: Reveal all button (or press A) flips every card at once
+- 💡 **12:55** · Roast: Reveal all button (or press A) flips every card at once
 - **13:20** · Most Shared: roomier Open the Playlist button; Instagram video 4: 3-way tie stamp sized to its text
 - **13:22** · Slide 13 renamed Network Graph (deck and Instagram video 13)
-- **13:30** · Chart pass: Most Shared calls the 3-way tie a 3-way tie; Network Graph labels no longer overlap; Time Machine uses the Taste Map's log time axis; Taste Twins leaves 0% cells blank; Fan Map ribbons brighten with how much a pair shares; Artist Race opens on a "Who takes #1?" teaser
-- **13:30** · Taste match now blends in genre-mix similarity (15%) on top of shared songs and artists (85%)
+- 💡 **13:30** · Chart pass: Most Shared calls the 3-way tie a 3-way tie; Network Graph labels no longer overlap; Time Machine uses the Taste Map's log time axis; Taste Twins leaves 0% cells blank; Fan Map ribbons brighten with how much a pair shares; Artist Race opens on a "Who takes #1?" teaser
+- 💡 **13:30** · Taste match now blends in genre-mix similarity (15%) on top of shared songs and artists (85%)
 - **13:30** · Fest poster: "Group Chat Valley" (no "The"); link preview image updated to match
 - **13:35** · Taste match: pairs with nothing shared now score on genre mix alone (5–12%) instead of 0%
-- **13:40** · Most Shared: click an artist to list their songs on our lists (who has each, best rank)
+- 💡 **13:40** · Most Shared: click an artist to list their songs on our lists (who has each, best rank)
 - **13:42** · Keyboard hint only on the opening slide, bottom-left; Most Shared highlights the row you clicked
-- **13:50** · Iceberg: video-style entrance (berg bobs up, tiers fill top to bottom, then the abyss bars); click a tier for its spotlight card
+- 💡 **13:50** · Iceberg: video-style entrance (berg bobs up, tiers fill top to bottom, then the abyss bars); click a tier for its spotlight card
 - **13:50** · Most Shared: Group Wrapped playlist moved to the bottom-right corner
 - **13:55** · Playlist QR code moved from Thank You to Most Shared (next to the Group Wrapped playlist)
-- **13:55** · Fingerprint opens on the whole group's genre shape instead of an empty radar
-- **14:00** · Most Shared: Open the Playlist button removed; the QR code itself opens the playlist (click or tap), tidier spacing
-- **14:05** · Group Wrapped playlist rule: 2+ lists, but Noah Kahan songs need 3+ (124 → 113 songs; 11 Noah Kahan songs removed from the Spotify playlist)
+- 💡 **13:55** · Fingerprint opens on the whole group's genre shape instead of an empty radar
+- 💡 **14:00** · Most Shared: Open the Playlist button removed; the QR code itself opens the playlist (click or tap), tidier spacing
+- 💡 **14:05** · Group Wrapped playlist rule: 2+ lists, but Noah Kahan songs need 3+ (124 → 113 songs; 11 Noah Kahan songs removed from the Spotify playlist)
 - **14:10** · Most Shared: entrance retimed (rows land faster, side panel builds in order: anthem, 3-way tie, playlist count, then its small print)
 - **14:20** · Pacing pass: Crew, Most Shared, Time Machine, Iceberg and the Fest bill all build ~20–30% faster
-- **14:20** · Signature transitions: Time Machine → Iceberg (song dots sink, the berg rises), Taste Twins → Fan Map (strongest pairs light up, then fly into ribbons), Network Graph → Guess Who (camera dives into the Hub, the mystery card grows out of it)
+- 💡 **14:20** · Signature transitions: Time Machine → Iceberg (song dots sink, the berg rises), Taste Twins → Fan Map (strongest pairs light up, then fly into ribbons), Network Graph → Guess Who (camera dives into the Hub, the mystery card grows out of it)
 - **14:20** · Fest: Tran's slots go to acts touring now: Woodkid (for The Drifters) and Alice Deejay (for Peggy March)
 - **14:20** · Taste Map, Show all: one-list songs more visible, shared songs less loud
-- **14:30** · Iceberg arrival: the whole berg rises as one piece, breaches out of the water, crashes back with a splash and settles
+- 💡 **14:30** · Iceberg arrival: the whole berg rises as one piece, breaches out of the water, crashes back with a splash and settles
 - **14:30** · Network Graph → Guess Who: slower 2-second dive into the Hub with artist dots and friends streaming past the camera
 - **14:40** · Iceberg stays one solid piece whenever it moves (no gap at the waterline); Network dive heads into the middle of the graph, everyone streams past
 - **14:45** · Network dive slowed to 4 seconds
-- **14:50** · Network → Guess Who: one continuous dive that starts almost still and keeps speeding up, then Guess Who slams in with a jolt
-- **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
+- 💡 **14:50** · Network → Guess Who: one continuous dive that starts almost still and keeps speeding up, then Guess Who slams in with a jolt
+- 💡 **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
 - **14:55** · Time Machine: the Listening Ages play straight on, no extra press; lanes tightened so the last age clears the on-screen buttons
+- **15:00** · Titles never move during transitions: side titles and subheadings only fade, and the old slide's titles are gone before the new ones appear (checked on every transition: no overlapping text)
+- **15:00** · Taste Map → Fingerprint: avatars fade out and in instead of flying; Time Machine subtitle shortened so it clears the toggle buttons
 
 ### Instagram page (`instagram.html`)
 
-- **5 Dec, ~01:00:** first version: one 12-second 4:5 video per slide (1–16), readable on a phone and showing each slide's interactivity.
+- 💡 **5 Dec, ~01:00:** first version: one 12-second 4:5 video per slide (1–16), readable on a phone and showing each slide's interactivity.
 - **5 Dec, ~01:30:** Download all saves one zip, and single-video downloads are more reliable.
 - **5 Dec, ~01:40:** videos autoplay, with a ▶ button fallback.
 - **5 Dec, through the day:** videos re-recorded after each deck change (tags, Taste Map, Fingerprint, Fest lineup and special guest, roast lines, trinkets).
