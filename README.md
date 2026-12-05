@@ -303,3 +303,4 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, 15:45:** video 8 (Iceberg) gets the deck's arrival (the berg breaches, splashes and settles) and outlined, brighter artist names.
 - **5 Dec, 15:50:** video 9 (Taste Map): "Greatest Hits" pinned to the top-left corner.
 - **5 Dec, 15:55:** video 11 (Taste Twins): the matrix stays on screen for the whole video, with three pairs tapped (no cut to a top-5 list).
+- **5 Dec, 16:00:** video 13 (Network Graph): The Hub and Lone Wolf tags are tied to Hanni and Brett with a pink ring and a stem.
