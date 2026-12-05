@@ -3528,18 +3528,21 @@ defineChart({
       if (rise) rowsA.attr("opacity", 0).transition("rise").delay(OFF + 200).duration(400).attr("opacity", 1);
       spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.select(".tname").attr("fill", C.ink));
       ripG.selectAll("*").interrupt().remove();
+      // while the berg moves, neither half is clipped at the waterline, so tip and body always read as one solid piece
+      const unclip = () => { tipOuter.attr("clip-path", null); bodyOuter.attr("clip-path", null); };
+      const reclip = ms => d3.timeout(() => { tipOuter.attr("clip-path", `url(#${uid}above)`); bodyOuter.attr("clip-path", `url(#${uid}under)`); }, ms);
       const ripples = t => [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
         .transition().delay(t + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
       if (rise) {
         // breach: the whole berg (tip and body as one piece) shoots up out of the water, crashes back down with a splash, and bobs to rest
         const CRASH = 1350;
-        tipOuter.attr("clip-path", null);
+        unclip();
         [tipOuter, bodyOuter].forEach(o => o.interrupt("show").attr("opacity", 0).transition("show").duration(450).attr("opacity", 1));
         [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,330)")
           .transition().duration(1000).ease(d3.easeCubicOut).attr("transform", "translate(0,-64)")
           .transition().duration(350).ease(d3.easeQuadIn).attr("transform", "translate(0,16)")
           .transition().duration(650).ease(d3.easeBackOut.overshoot(1.8)).attr("transform", "translate(0,0)"));
-        d3.timeout(() => tipOuter.attr("clip-path", `url(#${uid}above)`), CRASH);
+        reclip(2020);
         // the splash: spray flies up along the waterline, then falls back; ripples run out from the berg
         const rnd = mulberry32(5);
         d3.range(34).forEach(k => {
@@ -3554,7 +3557,9 @@ defineChart({
         ripples(CRASH);
       } else {
         // the berg bobs up and settles at the waterline; two ripples spread from it
+        unclip();
         [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,40)").transition().duration(1200).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
+        reclip(1220);
         ripples(250);
       }
       namesIn(true, OFF);
@@ -3566,7 +3571,7 @@ defineChart({
         d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(OFF + 1850 + i * 35).duration(300).attr("opacity", 1);
       });
     }
-    function reset() { tipOuter.attr("clip-path", `url(#${uid}above)`); [tipOuter, bodyOuter].forEach(o => o.interrupt("show").attr("opacity", null)); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); rowsA.interrupt("rise").attr("opacity", null); if (nameSel) upd(SEL); spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
+    function reset() { tipOuter.attr("clip-path", `url(#${uid}above)`); bodyOuter.attr("clip-path", `url(#${uid}under)`); [tipOuter, bodyOuter].forEach(o => o.interrupt("show").attr("opacity", null)); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); rowsA.interrupt("rise").attr("opacity", null); if (nameSel) upd(SEL); spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); });
     return {
@@ -4544,26 +4549,25 @@ defineChart({
         ffl.attr("opacity", p => s === null || p.a === s || p.b === s ? 1 : 0.12);
         fg.attr("opacity", d => s === null || d.f.id === s || an.some(a => a.fans.some(x => x.f === s) && a.fans.some(x => x.f === d.f.id)) ? 1 : 0.3);
       },
-      // hand-off into Guess Who (#14): a slow dive into the Hub. The camera pushes in while every artist dot and friend streams
-      // outward past us (nearer things faster, so it reads as depth); the mystery card then grows out of the Hub
+      // hand-off into Guess Who (#14): a slow dive into the middle of the chart. The camera pushes in while every artist dot and
+      // friend streams outward past us (nearer things faster, so it reads as depth); the mystery card then grows out of the centre
       leaveMs: 2000,
       leave(ms = 2000, to) {
-        const h = fn[HUB.id], org = `${h.x}px ${h.y}px`, rnd = mulberry32(9);
+        const h = { x: cx, y: cy }, org = `${h.x}px ${h.y}px`, rnd = mulberry32(9); // centre of the graph
         [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").duration(ms * .25).attr("opacity", 0));
         content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)
           .transition("dive").duration(ms * .9).ease(d3.easeCubicIn).style("transform", "scale(2.6)");
-        content.transition("divefade").delay(ms * .66).duration(ms * .26).style("opacity", 0); // the Hub hands over to the card
+        content.transition("divefade").delay(ms * .66).duration(ms * .26).style("opacity", 0); // the last of the field hands over to the card
         ag.interrupt("dive").each(function (d) {
           const k = 2.2 + rnd() * 5, dl = rnd() * ms * .2;
           d3.select(this).attr("opacity", 1).transition("dive").delay(dl).duration(ms * .85 - dl).ease(d3.easeQuadIn)
             .attr("cx", h.x + (d.x - h.x) * k).attr("cy", h.y + (d.y - h.y) * k).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
         });
-        fg.filter(d => d !== h).interrupt("dive").each(function (d) {
+        fg.interrupt("dive").each(function (d) {
           const k = 2.6 + rnd() * 3;
           d3.select(this).attr("opacity", 1).transition("dive").delay(ms * .1).duration(ms * .75).ease(d3.easeQuadIn)
             .attr("transform", `translate(${h.x + (d.x - h.x) * k},${h.y + (d.y - h.y) * k}) scale(${1 + k * .5})`).attr("opacity", 0);
         });
-        fg.filter(d => d === h).raise().interrupt("dive").transition("dive").delay(ms * .3).duration(ms * .6).ease(d3.easeCubicIn).attr("transform", `translate(${h.x},${h.y}) scale(3)`);
         if (to) to.content.interrupt().style("transform-origin", org).style("transform", "scale(.15)").style("opacity", 0)
           .transition().delay(ms * .72).duration(ms * .4).ease(d3.easeBackOut.overshoot(1.1)).style("transform", "scale(1)").style("opacity", 1)
           .on("end", () => to.content.style("transform", null).style("transform-origin", null));
