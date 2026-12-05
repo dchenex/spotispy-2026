@@ -552,9 +552,10 @@ const PRES = { on: false, i: 0, busy: false };
     stage.node().appendChild(from.slide); stage.node().appendChild(morph.node());
     d3.select(from.slide).style("background", "transparent"); d3.select(from.slide).select(".sample").style("opacity", 0);
     to.content.interrupt().style("opacity", 1).style("transform", null);
-    titleIn(to, 250);
-    from.api.leave(900, to);
-    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, 950);
+    const LMS = from.api.leaveMs || 900; // most hand-offs take 0.9 s; a slide can ask for longer (the Network Graph dive)
+    titleIn(to, LMS > 900 ? LMS * .7 : 250);
+    from.api.leave(LMS, to);
+    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + 50);
   }
   function morphTo(from, to, kinds) {
     PRES.busy = true;
@@ -3492,7 +3493,7 @@ defineChart({
 
     htmlCtrl(content, 950, 92, [["all", "All artists"], ["shared", "Shared only"]], k => { onlyShared = k === "shared"; draw(); namesIn(); }, "all");
     function upd(s) { if (nameSel) nameSel.attr("opacity", r => s === null || r.e.fans.some(fc => fc.f === s) ? 1 : 0.12); rowsA.attr("opacity", d => s === null || d.f.id === s ? 1 : .3); }
-    function namesIn(slow) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? 500 + (r.y - APEX) * 1.6 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
+    function namesIn(slow, off = 0) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? off + 500 + (r.y - APEX) * 1.6 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
     // ---- tier spotlight (click a tier label): dashed frame, other tiers dim, a fact card ----
     let spot = null;
     const hl = svg.append("rect").attr("x", 132).attr("width", 948).attr("rx", 12).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 2.5).attr("stroke-dasharray", "9 6").attr("opacity", 0).attr("pointer-events", "none");
@@ -3523,29 +3524,55 @@ defineChart({
     }
     function enter(rise) {
       rowsA.interrupt("rise").attr("opacity", null);
-      if (rise) rowsA.attr("opacity", 0).transition("rise").delay(900).duration(400).attr("opacity", 1);
+      const OFF = rise ? 1550 : 0; // after a breach, the names wait until the berg has settled
+      if (rise) rowsA.attr("opacity", 0).transition("rise").delay(OFF + 200).duration(400).attr("opacity", 1);
       spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.select(".tname").attr("fill", C.ink));
-      // the berg bobs up and settles at the waterline; two ripples spread from it
-      [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", `translate(0,${rise ? 300 : 40})`).transition().duration(rise ? 1500 : 1200).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
       ripG.selectAll("*").interrupt().remove();
-      [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
-        .transition().delay(250 + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
-      namesIn(true);
-      tierLab.forEach((lg, k) => lg.interrupt().attr("opacity", 0).attr("transform", "translate(-16,0)").transition().delay(400 + (bands[k][0] - APEX) * 1.6).duration(450).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", null));
-      moreG.interrupt().attr("opacity", 0).transition().delay(1700).duration(400).attr("opacity", 1);
+      const ripples = t => [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
+        .transition().delay(t + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
+      if (rise) {
+        // breach: the whole berg (tip and body as one piece) shoots up out of the water, crashes back down with a splash, and bobs to rest
+        const CRASH = 1350;
+        tipOuter.attr("clip-path", null);
+        [tipOuter, bodyOuter].forEach(o => o.interrupt("show").attr("opacity", 0).transition("show").duration(450).attr("opacity", 1));
+        [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,330)")
+          .transition().duration(1000).ease(d3.easeCubicOut).attr("transform", "translate(0,-64)")
+          .transition().duration(350).ease(d3.easeQuadIn).attr("transform", "translate(0,16)")
+          .transition().duration(650).ease(d3.easeBackOut.overshoot(1.8)).attr("transform", "translate(0,0)"));
+        d3.timeout(() => tipOuter.attr("clip-path", `url(#${uid}above)`), CRASH);
+        // the splash: spray flies up along the waterline, then falls back; ripples run out from the berg
+        const rnd = mulberry32(5);
+        d3.range(34).forEach(k => {
+          const x = cx + (rnd() - .5) * 700, up = 40 + rnd() * 90, dx = (x - cx) * .18, r = 1.6 + rnd() * 2.6;
+          ripG.append("circle").attr("cx", x).attr("cy", SEA).attr("r", r).attr("fill", "#E4F6FF").attr("stroke", "none").attr("opacity", 0)
+            .transition().delay(CRASH - 30 + rnd() * 90).duration(0).attr("opacity", .95)
+            .transition().duration(380 + rnd() * 160).ease(d3.easeQuadOut).attr("cy", SEA - up).attr("cx", x + dx)
+            .transition().duration(420).ease(d3.easeQuadIn).attr("cy", SEA + 6).attr("cx", x + dx * 1.6).attr("opacity", 0).remove();
+        });
+        ripG.append("rect").attr("x", cx - 380).attr("y", SEA - 3).attr("width", 760).attr("height", 6).attr("rx", 3).attr("fill", "#E4F6FF").attr("stroke", "none").attr("opacity", 0)
+          .transition().delay(CRASH).duration(80).attr("opacity", .8).transition().duration(600).attr("opacity", 0).remove();
+        ripples(CRASH);
+      } else {
+        // the berg bobs up and settles at the waterline; two ripples spread from it
+        [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,40)").transition().duration(1200).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
+        ripples(250);
+      }
+      namesIn(true, OFF);
+      tierLab.forEach((lg, k) => lg.interrupt().attr("opacity", 0).attr("transform", "translate(-16,0)").transition().delay(OFF + 400 + (bands[k][0] - APEX) * 1.6).duration(450).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", null));
+      moreG.interrupt().attr("opacity", 0).transition().delay(OFF + 1700).duration(400).attr("opacity", 1);
       // the abyss bars grow from the avatars once the berg is full
       rowsA.each(function (d, i) {
-        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(1500 + i * 35).duration(550).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
-        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(1850 + i * 35).duration(300).attr("opacity", 1);
+        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(OFF + 1500 + i * 35).duration(550).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
+        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(OFF + 1850 + i * 35).duration(300).attr("opacity", 1);
       });
     }
-    function reset() { [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); rowsA.interrupt("rise").attr("opacity", null); if (nameSel) upd(SEL); spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
+    function reset() { tipOuter.attr("clip-path", `url(#${uid}above)`); [tipOuter, bodyOuter].forEach(o => o.interrupt("show").attr("opacity", null)); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); rowsA.interrupt("rise").attr("opacity", null); if (nameSel) upd(SEL); spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); });
     return {
       update: upd, enter: () => enter(false), reset,
       // hand-off from the Time Machine: the berg waits under the water while the song dots sink, then rises
-      prepare() { [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,300)")); nameSel.interrupt().attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 0)); moreG.attr("opacity", 0); rowsA.attr("opacity", 0); },
+      prepare() { [tipOuter, bodyOuter].forEach(o => o.attr("opacity", 0)); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,330)")); nameSel.interrupt().attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 0)); moreG.attr("opacity", 0); rowsA.attr("opacity", 0); },
       afterMorph() { enter(true); },
       marks(kind) {
         // friends live in the Abyss-dwellers list (so avatars can fly in from the Time Machine and on to the Taste Map)
@@ -4517,16 +4544,31 @@ defineChart({
         ffl.attr("opacity", p => s === null || p.a === s || p.b === s ? 1 : 0.12);
         fg.attr("opacity", d => s === null || d.f.id === s || an.some(a => a.fans.some(x => x.f === s) && a.fans.some(x => x.f === d.f.id)) ? 1 : 0.3);
       },
-      // hand-off into Guess Who (#14): the camera dives into the Hub's avatar, and the mystery card grows out of it
-      leave(ms = 900, to) {
-        const h = fn[HUB.id], org = `${h.x}px ${h.y}px`;
+      // hand-off into Guess Who (#14): a slow dive into the Hub. The camera pushes in while every artist dot and friend streams
+      // outward past us (nearer things faster, so it reads as depth); the mystery card then grows out of the Hub
+      leaveMs: 2000,
+      leave(ms = 2000, to) {
+        const h = fn[HUB.id], org = `${h.x}px ${h.y}px`, rnd = mulberry32(9);
+        [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", 1).transition("dive").duration(ms * .25).attr("opacity", 0));
         content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)
-          .transition("dive").duration(ms * .8).ease(d3.easeCubicIn).style("transform", "scale(5)").style("opacity", 0);
-        if (to) to.content.interrupt().style("transform-origin", org).style("transform", "scale(.2)").style("opacity", 0)
-          .transition().delay(ms * .45).duration(ms * .75).ease(d3.easeBackOut.overshoot(1.2)).style("transform", "scale(1)").style("opacity", 1)
+          .transition("dive").duration(ms * .9).ease(d3.easeCubicIn).style("transform", "scale(2.6)");
+        content.transition("divefade").delay(ms * .66).duration(ms * .26).style("opacity", 0); // the Hub hands over to the card
+        ag.interrupt("dive").each(function (d) {
+          const k = 2.2 + rnd() * 5, dl = rnd() * ms * .2;
+          d3.select(this).attr("opacity", 1).transition("dive").delay(dl).duration(ms * .85 - dl).ease(d3.easeQuadIn)
+            .attr("cx", h.x + (d.x - h.x) * k).attr("cy", h.y + (d.y - h.y) * k).attr("r", d.r * (1.5 + k * .6)).attr("opacity", 0);
+        });
+        fg.filter(d => d !== h).interrupt("dive").each(function (d) {
+          const k = 2.6 + rnd() * 3;
+          d3.select(this).attr("opacity", 1).transition("dive").delay(ms * .1).duration(ms * .75).ease(d3.easeQuadIn)
+            .attr("transform", `translate(${h.x + (d.x - h.x) * k},${h.y + (d.y - h.y) * k}) scale(${1 + k * .5})`).attr("opacity", 0);
+        });
+        fg.filter(d => d === h).raise().interrupt("dive").transition("dive").delay(ms * .3).duration(ms * .6).ease(d3.easeCubicIn).attr("transform", `translate(${h.x},${h.y}) scale(3)`);
+        if (to) to.content.interrupt().style("transform-origin", org).style("transform", "scale(.15)").style("opacity", 0)
+          .transition().delay(ms * .72).duration(ms * .4).ease(d3.easeBackOut.overshoot(1.1)).style("transform", "scale(1)").style("opacity", 1)
           .on("end", () => to.content.style("transform", null).style("transform-origin", null));
       },
-      reset() { content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
+      reset() { content.interrupt("divefade"); content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", null)); ag.interrupt("dive").attr("r", d => d.r).attr("opacity", null); fg.interrupt("dive").attr("opacity", null); nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
       enter() {
         ag.attr("r", 0).transition().delay((d, i) => 300 + i * 3).duration(500).attr("r", d => mode === "friends" ? 0 : d.r);
         ln.attr("stroke-opacity", 0).transition().delay(500).duration(800).attr("stroke-opacity", d => cur === null ? baseOp(d) : d.f === cur ? .8 : .04);

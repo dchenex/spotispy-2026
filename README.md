@@ -184,6 +184,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **14:20** · Signature transitions: Time Machine → Iceberg (song dots sink, the berg rises), Taste Twins → Fan Map (strongest pairs light up, then fly into ribbons), Network Graph → Guess Who (camera dives into the Hub, the mystery card grows out of it)
 - **14:20** · Fest: Tran's slots go to acts touring now: Woodkid (for The Drifters) and Alice Deejay (for Peggy March)
 - **14:20** · Taste Map, Show all: one-list songs more visible, shared songs less loud
+- **14:30** · Iceberg arrival: the whole berg rises as one piece, breaches out of the water, crashes back with a splash and settles
+- **14:30** · Network Graph → Guess Who: slower 2-second dive into the Hub with artist dots and friends streaming past the camera
 
 ### Instagram page (`instagram.html`)
 
