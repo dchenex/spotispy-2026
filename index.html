@@ -420,7 +420,7 @@ const MORPHS = {
   "roast>timemachine": ["friend"],
   "timemachine>iceberg": ["friend"],
   "iceberg>tastemap": ["friend"],
-  // "tastemap>radar": no flight, the avatars fade out with the Taste Map and fade in with the Fingerprint (Daniel)
+  "tastemap>radar": ["friend"], // the avatars fly to their fingerprints, then cross-fade into them (SOFT_LAND below)
   "radar>matrix": ["friend"],
   "matrix>chord": ["pair", "friend"],
   "chord>network": ["friend"],
@@ -428,6 +428,8 @@ const MORPHS = {
   "guess>fest": ["friend"],
 };
 // custom hand-offs (no shared marks): the outgoing slide animates itself into the incoming one
+// morphs whose flying avatars land and then cross-fade slowly into the new slide (instead of a quick swap)
+const SOFT_LAND = { "tastemap>radar": true };
 const HANDOFFS = { "intro>participants": true, "fest>thanks": true, "timemachine>iceberg": true, "network>guess": true }; // signature moves: song dots sink into the sea; camera dives into the Hub // fest>thanks: the Fest crowd launches into the Thank You finale (16_thanks.js prepare/afterMorph)
 const PRES = { on: false, i: 0, busy: false };
 (function setupPres() {
@@ -608,15 +610,16 @@ const PRES = { on: false, i: 0, busy: false };
       if (t) sel.attr("transform", `translate(${t.x},${t.y}) scale(${(t.r || m.r) / m.r})`);
       else sel.duration(FLY * .7).ease(d3.easeCubicIn).attr("transform", `translate(${m.x},${m.y + 160}) scale(.4)`).attr("opacity", 0);
     });
-    to.content.transition().delay(maxEnd - 150).duration(500).style("opacity", 1);
+    const soft = SOFT_LAND[from.key + ">" + to.key];
+    to.content.transition().delay(soft ? maxEnd + 100 : maxEnd - 150).duration(soft ? 800 : 500).style("opacity", 1);
     // slides without a tailored landing play their normal entrance as they fade in, so no slide ever just appears finished
     if (!to.api.afterMorph && to.api.enter) later(() => to.api.enter(), maxEnd - 150);
     later(() => {
-      avP.transition().duration(450).attr("opacity", 0).remove();
+      avP.transition().duration(soft ? 800 : 450).attr("opacity", 0).remove();
       prox.transition().duration(450).attr("opacity", 0).remove();
       to.api.afterMorph && to.api.afterMorph();
       PRES.busy = false;
-    }, maxEnd + 250);
+    }, soft ? maxEnd + 100 : maxEnd + 250);
   }
   window.addEventListener("keydown", ev => {
     if (!PRES.on) return;

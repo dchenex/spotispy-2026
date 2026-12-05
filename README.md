@@ -287,7 +287,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - 💡 **14:50** · Artist Race → Most Shared: the friends line up along the bottom while the board fills in, then take their spots
 - **14:55** · Time Machine: the Listening Ages play straight on, no extra press; lanes tightened so the last age clears the on-screen buttons
 - **15:00** · Titles never move during transitions: side titles and subheadings only fade, and the old slide's titles are gone before the new ones appear (checked on every transition: no overlapping text)
-- **15:00** · Taste Map → Fingerprint: avatars fade out and in instead of flying; Time Machine subtitle shortened so it clears the toggle buttons
+- **15:00** · Taste Map → Fingerprint: avatars fly to their fingerprints, land, then slowly cross-fade into them; Time Machine subtitle shortened so it clears the toggle buttons
 
 ### Instagram page (`instagram.html`)
 
