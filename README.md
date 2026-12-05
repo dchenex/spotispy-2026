@@ -177,6 +177,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:50** · Most Shared: Group Wrapped playlist moved to the bottom-right corner
 - **13:55** · Playlist QR code moved from Thank You to Most Shared (next to the Group Wrapped playlist)
 - **13:55** · Fingerprint opens on the whole group's genre shape instead of an empty radar
+- **14:00** · Most Shared: Open the Playlist button removed; the QR code itself opens the playlist (click or tap), tidier spacing
 
 ### Instagram page (`instagram.html`)
 
