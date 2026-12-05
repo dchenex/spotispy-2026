@@ -289,6 +289,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **15:00** · Titles never move during transitions: side titles and subheadings only fade, and the old slide's titles are gone before the new ones appear (checked on every transition: no overlapping text)
 - **15:00** · Taste Map → Fingerprint: avatars fly to their fingerprint cards and each one dissolves into its fingerprint as the shape grows out of it (and the reverse on the way out); Time Machine subtitle shortened so it clears the toggle buttons
 - **15:10** · Avatar flights end with a real fade on landing, not a pop
+- **15:25** · Iceberg: every artist name outlined and brightened so it reads on the deep water; The Tip's highlight frame steps around the toggle buttons
 
 ### Instagram page (`instagram.html`)
 

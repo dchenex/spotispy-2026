@@ -3472,7 +3472,8 @@ defineChart({
       gN.selectAll("*").remove();
       nameSel = gN.selectAll("g").data(placed).join("g").attr("class", "clickable").attr("transform", r => `translate(${r.x},${r.y})`);
       nameSel.append("rect").attr("x", r => -r.w / 2 - 3).attr("y", -LH / 2).attr("width", r => r.w + 6).attr("height", LH).attr("fill", "transparent");
-      nameSel.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", r => r.fs).attr("font-weight", r => weightOf(r.e)).attr("fill", r => FRIENDS[r.e.fans[0].f].color).text(r => r.e.a.name)
+      nameSel.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", r => r.fs).attr("font-weight", r => weightOf(r.e)).attr("fill", r => { const c = d3.hsl(FRIENDS[r.e.fans[0].f].color); c.l = Math.max(c.l, .62); return c.formatHex(); }) // lifted so dark colours read on the deep water
+        .attr("stroke", "#04101F").attr("stroke-width", 3).attr("stroke-opacity", .85).attr("stroke-linejoin", "round").attr("paint-order", "stroke").text(r => r.e.a.name)
         .attr("stroke", r => r.e.tier === 0 ? "#08131F" : "#030A14").attr("stroke-width", r => r.e.tier === 0 ? 4 : 3).attr("stroke-opacity", r => r.e.tier === 0 ? .85 : .8).attr("stroke-linejoin", "round").attr("paint-order", "stroke");
       nameSel.filter(r => r.e.fans.length > 1).each(function (r) {
         const seg = r.w / r.e.fans.length;
@@ -3513,7 +3514,7 @@ defineChart({
     function namesIn(slow, off = 0) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? off + 500 + (r.y - APEX) * 1.6 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
     // ---- tier spotlight (click a tier label): dashed frame, other tiers dim, a fact card ----
     let spot = null;
-    const hl = svg.append("rect").attr("x", 132).attr("width", 948).attr("rx", 12).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 2.5).attr("stroke-dasharray", "9 6").attr("opacity", 0).attr("pointer-events", "none");
+    const hl = svg.append("path").attr("stroke-linejoin", "round").attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 2.5).attr("stroke-dasharray", "9 6").attr("opacity", 0).attr("pointer-events", "none");
     const cardG = svg.append("g").attr("pointer-events", "none");
     svg.on("click.spot", () => { if (spot !== null) spotlight(null); });
     function spotlight(k) {
@@ -3521,7 +3522,8 @@ defineChart({
       tierLab.forEach((lg, j) => lg.select(".tname").transition().duration(200).attr("fill", j === k ? C.pink : C.ink));
       if (k === null) { hl.transition().duration(200).attr("opacity", 0); upd(SEL); return; }
       const [b0, b1] = bands[k];
-      hl.attr("y", b0 + 3).attr("height", b1 - b0 - 6).attr("opacity", 0).transition().duration(250).attr("opacity", 1);
+      hl.attr("d", k === 0 ? `M132,${b0 + 3}H936V132H1080V${b1 - 3}H132Z` // The Tip: stepped corner, clear of the All artists / Shared only buttons
+        : `M132,${b0 + 3}H1080V${b1 - 3}H132Z`).attr("opacity", 0).transition().duration(250).attr("opacity", 1);
       nameSel.transition().duration(300).attr("opacity", r => r.e.tier === k ? 1 : .15);
       const pool = entries.filter(e => e.tier === k), shared = pool.filter(e => e.fans.length > 1).length;
       const pick = k === 0 ? d3.greatest(pool, e => e.a.listeners) : d3.least(pool, e => e.a.listeners);
