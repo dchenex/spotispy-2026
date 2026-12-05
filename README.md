@@ -300,3 +300,4 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, ~11:45:** higher-quality encode, lossless frame capture and standard colour tagging.
 - **5 Dec, 12:15:** added to this repo.
 - **5 Dec, 15:10:** video 10 (Fingerprint) shows the genre emojis with small labels, like the deck.
+- **5 Dec, 15:45:** video 8 (Iceberg) gets the deck's arrival (the berg breaches, splashes and settles) and outlined, brighter artist names.
