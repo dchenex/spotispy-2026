@@ -2148,9 +2148,10 @@ defineChart({
       // bottom-right corner: count on the left, the playlist QR on the right; the QR itself is the link (click or tap opens Spotify)
       const QS = 80, QP = 6, qx = px + 290 - QS - QP, qy = 550;
       panelTitle(c2, px, 528, "Group Wrapped playlist");
-      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 592).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
-      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 612).attr("font-size", 12).attr("fill", C.ink2).text("songs on 2+ lists · Noah Kahan 3+");
-      c2.append("text").attr("x", px).attr("y", 630).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text(hov(IS_TOUCH ? "Tap the code to open it →" : "Scan or click the code to open it →"));
+      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 586).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
+      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 605).attr("font-size", 12).attr("fill", C.ink2).text("songs on 2+ lists");
+      c2.append("text").attr("x", px).attr("y", 620).attr("font-size", 11).attr("fill", C.ink3).text("(Noah Kahan needs 3+)");
+      c2.append("text").attr("x", px).attr("y", 637).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text(IS_TOUCH ? "Tap the code to open →" : "Scan or click the code →");
       const qr = c2.append("a").attr("href", "https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt").attr("target", "_blank").attr("rel", "noopener").attr("class", "plqr")
         .style("cursor", "pointer").on("click", ev => ev.stopPropagation())
         .append("g").attr("transform", `translate(${qx},${qy})`);
