@@ -3,6 +3,7 @@
 **Our year in music, exposed.** An interactive party show built from 15 friends' Spotify *Your Top Songs 2026* playlists: 1,500 songs, pooled, charted and roasted.
 
 **Live site:** https://dchenex.github.io/spotispy-2026/
+**Instagram version:** https://dchenex.github.io/spotispy-2026/instagram.html (16 short 4:5 videos, one per slide, with Download all)
 
 Brought to you by Daniel Chen.
 
@@ -64,4 +65,5 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 | File | What it is |
 |---|---|
 | `index.html` | The whole show: data, charts and animations in one file |
+| `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
