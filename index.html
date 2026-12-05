@@ -4492,7 +4492,8 @@ function buildLineup() {
     });
   });
   // acts Daniel asked to swap out: same slot (tier + day), replaced by that act's fan's next favourite unused artist in the same listener tier
-  const SWAP_OUT = ["vulfmon"];
+  const SWAP_OUT = ["vulfmon", "al wilson", "the platters", "lardi b", "eriixn", "the penguins",
+    "frankie lymon", "bobby vee", "maurice williams", "the five satins", "the dixie cups"]; // oldies acts that can no longer play live are skipped as replacements // Daniel: replaced (deceased / no original members / not a live act / swap)
   out.forEach(o => {
     if (!SWAP_OUT.includes(o.a.name.toLowerCase())) return;
     const [lo, hi] = tiers[o.tier], onBill = new Set(out.map(x => x.a));
