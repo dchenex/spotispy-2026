@@ -179,6 +179,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:55** · Fingerprint opens on the whole group's genre shape instead of an empty radar
 - **14:00** · Most Shared: Open the Playlist button removed; the QR code itself opens the playlist (click or tap), tidier spacing
 - **14:05** · Group Wrapped playlist rule: 2+ lists, but Noah Kahan songs need 3+ (124 → 113 songs; 11 Noah Kahan songs removed from the Spotify playlist)
+- **14:10** · Most Shared: entrance retimed (rows land faster, side panel builds in order: anthem, 3-way tie, playlist count, then its small print)
 
 ### Instagram page (`instagram.html`)
 
