@@ -180,6 +180,10 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **14:00** · Most Shared: Open the Playlist button removed; the QR code itself opens the playlist (click or tap), tidier spacing
 - **14:05** · Group Wrapped playlist rule: 2+ lists, but Noah Kahan songs need 3+ (124 → 113 songs; 11 Noah Kahan songs removed from the Spotify playlist)
 - **14:10** · Most Shared: entrance retimed (rows land faster, side panel builds in order: anthem, 3-way tie, playlist count, then its small print)
+- **14:20** · Pacing pass: Crew, Most Shared, Time Machine, Iceberg and the Fest bill all build ~20–30% faster
+- **14:20** · Signature transitions: Time Machine → Iceberg (song dots sink, the berg rises), Taste Twins → Fan Map (strongest pairs light up, then fly into ribbons), Network Graph → Guess Who (camera dives into the Hub, the mystery card grows out of it)
+- **14:20** · Fest: Tran's slots go to acts touring now: Woodkid (for The Drifters) and Alice Deejay (for Peggy March)
+- **14:20** · Taste Map, Show all: one-list songs more visible, shared songs less loud
 
 ### Instagram page (`instagram.html`)
 

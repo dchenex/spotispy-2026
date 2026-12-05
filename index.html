@@ -428,7 +428,7 @@ const MORPHS = {
   "guess>fest": ["friend"],
 };
 // custom hand-offs (no shared marks): the outgoing slide animates itself into the incoming one
-const HANDOFFS = { "intro>participants": true, "fest>thanks": true }; // fest>thanks: the Fest crowd launches into the Thank You finale (16_thanks.js prepare/afterMorph)
+const HANDOFFS = { "intro>participants": true, "fest>thanks": true, "timemachine>iceberg": true, "network>guess": true }; // signature moves: song dots sink into the sea; camera dives into the Hub // fest>thanks: the Fest crowd launches into the Thank You finale (16_thanks.js prepare/afterMorph)
 const PRES = { on: false, i: 0, busy: false };
 (function setupPres() {
   const ov = d3.select("body").append("div").attr("id", "pres").style("display", "none")
@@ -529,6 +529,7 @@ const PRES = { on: false, i: 0, busy: false };
     const kinds = !direct && from && MORPHS[from.key + ">" + def.key];
     current = def;
     if (!direct && from && HANDOFFS[from.key + ">" + def.key] && from.api.leave) return handoff(from, def);
+    if (from && kinds && from.api.prelude) { PRES.busy = true; const ms = from.api.prelude(def.key) || 0; return later(() => morphTo(from, def, kinds), ms); }
     if (from && kinds) return morphTo(from, def, kinds);
     if (from) { // staged exit: zoom-out + fade
       PRES.busy = true;
@@ -552,7 +553,7 @@ const PRES = { on: false, i: 0, busy: false };
     d3.select(from.slide).style("background", "transparent"); d3.select(from.slide).select(".sample").style("opacity", 0);
     to.content.interrupt().style("opacity", 1).style("transform", null);
     titleIn(to, 250);
-    from.api.leave(900);
+    from.api.leave(900, to);
     later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, 950);
   }
   function morphTo(from, to, kinds) {
@@ -578,7 +579,7 @@ const PRES = { on: false, i: 0, busy: false };
     d3.select(from.slide).select(".subhead").transition().duration(400).style("opacity", 0);
     const n = src.length, FLY = n > 400 ? 1300 : 1250, STAG = n > 400 ? 700 : 450;
     const order = d3.scaleLinear().domain(d3.extent(src, m => m.x + m.y * 0.3)).range([0, STAG]);
-    later(() => { unplace(from); from.content.style("opacity", 1); d3.select(from.slide).select(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
+    later(() => { unplace(from); from.api.afterLeave && from.api.afterLeave(); from.content.style("opacity", 1); d3.select(from.slide).select(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
     titleIn(to, 550);
     // camera: a small zoom pulse on the proxy layer
     morph.style("transform-origin", "50% 50%").style("transform", "scale(1)")
@@ -1558,8 +1559,8 @@ defineChart({
     }
     // tiles count up one after another, each landing with a punch; then the declaration. T0 = start time (ms)
     function buildData(T0) {
-      const STEP = 200, at = new Map(SEQ.map((k, n) => [k, T0 + n * STEP + (k === "plays" ? 250 : 0)]));
-      const cd = d => d.k === "plays" ? 1000 : d.v < 100 ? 380 : 520, big = d => d.k === "plays";
+      const STEP = 140, at = new Map(SEQ.map((k, n) => [k, T0 + n * STEP + (k === "plays" ? 180 : 0)]));
+      const cd = d => d.k === "plays" ? 800 : d.v < 100 ? 340 : 460, big = d => d.k === "plays";
       const col = (d, i) => i % 2 ? C.pink : C.violet;
       tiles.each(function (d) {
         d3.select(this).attr("transform", d.tr + " " + SC(98, 61, .86)).transition().delay(at.get(d.k)).duration(360).ease(d3.easeBackOut.overshoot(2.2)).attr("opacity", 1).attr("transform", d.tr)
@@ -1576,7 +1577,7 @@ defineChart({
       rects.transition().delay(d => at.get(d.k) + cd(d)).duration(90).attr("stroke", col).attr("stroke-width", d => big(d) ? 4 : 3)
         .transition().duration(d => big(d) ? 600 : 450).attr("stroke", d => d.hot ? C.violet : "#26262F").attr("stroke-width", 1.5);
       // the declaration wipes in left to right, then the punchline slams in
-      const TD = at.get("plays") + 1000 + 200;
+      const TD = at.get("plays") + 800 + 100;
       let bb; try { bb = decl.node().getBBox(); } catch (e) { bb = null; }
       if (!bb || !bb.width) bb = { x: 692 - 500, width: 1000 };
       clip.attr("x", bb.x - 8).attr("width", 0);
@@ -2230,7 +2231,7 @@ defineChart({
     function play({ fast = false, flown = false } = {}) {
       stop(); setSub(); draw(); panel(null); hide();
       const pop = d3.easeBackOut.overshoot(2), out = d3.easeCubicOut;
-      const GAP = fast ? 70 : 140, PAUSE = fast ? 90 : 220, K = fast ? .55 : 1;
+      const GAP = fast ? 70 : 120, PAUSE = fast ? 90 : 200, K = fast ? .55 : 1;
       let t0 = fast ? 0 : (PRES.on && !flown ? 320 : 0);
       if (+ctrl.style("opacity") < 1) ctrl.interrupt().transition().delay(t0 + (flown ? 200 : 0)).duration(350).style("opacity", 1);
       // beat 1: the 14 home avatars
@@ -2285,7 +2286,7 @@ defineChart({
         st.transition("slam").delay(tS).duration(340).ease(d3.easeBackOut.overshoot(1.6)).attrTween("transform", () => u => `${b} scale(${2.6 - 1.6 * u})`).on("end interrupt", function () { d3.select(this).attr("transform", b); });
       }
       const t2 = (st.empty() ? tAv + nAv * AW + (fast ? 60 : 200) : tS + (fast ? 120 : 420)); land(gP.select(".co2"), t2);
-      const big = gP.select(".big"), sub = gP.selectAll(".bigsub").attr("opacity", 0), total = big.datum(), dur = fast ? 380 : 800;
+      const big = gP.select(".big"), sub = gP.selectAll(".bigsub").attr("opacity", 0), total = big.datum(), dur = fast ? 380 : 600;
       big.text(0).transition("count").delay(t2 + 100 * K).duration(dur).ease(d3.easeCubicOut).textTween(() => u => Math.round(total * u)).on("end interrupt", function () { d3.select(this).text(total); });
       sub.transition().delay((d, i) => t2 + 100 * K + dur - 120 + i * 90).duration(300).attr("opacity", 1);
       gP.select(".hint").transition().delay(t2 + 100 * K + dur + 150).duration(400).attr("opacity", 1);
@@ -3144,7 +3145,7 @@ defineChart({
     const slideEl = slide.node(), dotEls = dots.nodes(), laSel = g.selectAll("g.la");
     const fx = svg.append("g").attr("pointer-events", "none"); // short-lived emphasis rings
     const last = lanes.length - 1, NUM_CX = 17;
-    const T = { pop: 420, axis: 800, dots: 300, laneGap: 70, rankGap: 4.5, fly: 650, bands: 2150, bandGap: 20, bandDur: 550, ageGap: 90, ageDur: 450, bigPause: 260, bigDur: 900 };
+    const T = { pop: 320, axis: 600, dots: 260, laneGap: 50, rankGap: 3.2, fly: 520, bands: 1600, bandGap: 16, bandDur: 450, ageGap: 60, ageDur: 380, bigPause: 200, bigDur: 700 }; // pacing pass: ~25% quicker
     T.dotsEnd = T.dots + last * T.laneGap + 99 * T.rankGap + T.fly;
     T.bandsEnd = T.bands + last * T.bandGap + T.bandDur;
     let timers = [], held = false, startedAt = 0, agesAt = 0, watched = null;
@@ -3175,7 +3176,24 @@ defineChart({
       vis(laSel, on).attr("opacity", null).select("text.num").attr("transform", null).text(f => f.listeningAge);
       callouts.forEach(c => { vis(c.grp, on).attr("opacity", null); c.line.attr("y1", c.y1); c.ring.attr("r", c.r); c.text.attr("opacity", null); });
     }
-    function reset() { cancel(); held = false; setState(true); }
+    function reset() { cancel(); held = false; svg.selectAll(":scope > g").interrupt("sink").attr("opacity", null); wl.interrupt().attr("opacity", 0); setState(true); }
+    // hand-off into the Iceberg (#8): a waterline sweeps across, every song dot drops to it and sinks; the berg then rises behind them
+    const SEA_Y = 244, wl = svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", SEA_Y).attr("y2", SEA_Y).attr("stroke", "#BFE6FF").attr("stroke-width", 2).attr("opacity", 0).attr("pointer-events", "none");
+    function leave(ms = 900) {
+      cancel();
+      svg.selectAll(":scope > g").filter(function () { return this !== dots.node().parentNode; }).transition("sink").duration(ms * .35).attr("opacity", 0);
+      wl.attr("x2", 0).attr("opacity", .9).transition().duration(ms * .35).ease(d3.easeCubicOut).attr("x2", W).transition().delay(ms * .3).duration(ms * .3).attr("opacity", 0);
+      const rnd = mulberry32(3);
+      // transitions are set first and flushed, so the browser animates from where the dots are now
+      const plan = dotEls.map((el, i) => {
+        const n = nodes[i], drop = Math.max(0, SEA_Y - n.y), sink = 140 + rnd() * 320, d = rnd() * ms * .15 + (n.x / W) * ms * .1;
+        el.style.opacity = "1"; el.style.transform = "translateY(0px)";
+        el.style.transition = `transform ${ms * .7}ms cubic-bezier(.35,.05,.7,.6) ${d}ms, opacity ${ms * .4}ms ease-in ${d + ms * .25}ms`;
+        return drop + sink;
+      });
+      getComputedStyle(dotEls[0]).transform; dotEls[0].getBoundingClientRect();
+      requestAnimationFrame(() => dotEls.forEach((el, i) => { el.style.transform = `translateY(${plan[i]}px)`; el.style.opacity = "0"; }));
+    }
 
     function popAvatars() {
       avPops.forEach((p, i) => vis(p, true).attr("transform", "scale(0)").transition().delay(i * 22).duration(380).ease(d3.easeBackOut.overshoot(2))
@@ -3251,7 +3269,7 @@ defineChart({
         held = false; ages(Math.max(0, agesAt - (performance.now() - startedAt)));
         return true;
       },
-      reset,
+      reset, leave,
       marks(kind) {
         if (kind === "song") return nodes.map(n => ({ key: n.f.id + "-" + n.s.id, x: n.x, y: n.y, r: n.r, color: n.f.color }));
         if (kind === "friend") return lanes.map((f, li) => ({ key: f.id, x: 150, y: y0 + li * laneH, r: 13, color: f.color }));
@@ -3474,7 +3492,7 @@ defineChart({
 
     htmlCtrl(content, 950, 92, [["all", "All artists"], ["shared", "Shared only"]], k => { onlyShared = k === "shared"; draw(); namesIn(); }, "all");
     function upd(s) { if (nameSel) nameSel.attr("opacity", r => s === null || r.e.fans.some(fc => fc.f === s) ? 1 : 0.12); rowsA.attr("opacity", d => s === null || d.f.id === s ? 1 : .3); }
-    function namesIn(slow) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? 700 + (r.y - APEX) * 2.2 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
+    function namesIn(slow) { nameSel.attr("opacity", 0).attr("transform", r => `translate(${r.x},${r.y + (slow ? 26 : 60)})`).transition().delay(r => slow ? 500 + (r.y - APEX) * 1.6 : r.y * 1.5 + Math.random() * 150).duration(slow ? 650 : 700).ease(d3.easeCubicOut).attr("opacity", r => SEL === null || r.e.fans.some(fc => fc.f === SEL) ? 1 : .12).attr("transform", r => `translate(${r.x},${r.y})`); }
     // ---- tier spotlight (click a tier label): dashed frame, other tiers dim, a fact card ----
     let spot = null;
     const hl = svg.append("rect").attr("x", 132).attr("width", 948).attr("rx", 12).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 2.5).attr("stroke-dasharray", "9 6").attr("opacity", 0).attr("pointer-events", "none");
@@ -3503,27 +3521,32 @@ defineChart({
       lines.forEach(([t, fs, fw, col], i) => c.append("text").attr("x", 18).attr("y", 28 + i * 21).attr("font-size", fs).attr("font-weight", fw).attr("fill", col).text(t));
       c.transition().duration(300).ease(d3.easeBackOut.overshoot(1.3)).attr("opacity", 1).attr("transform", `translate(${cxC - cw / 2},${cy})`);
     }
-    function enter() {
+    function enter(rise) {
+      rowsA.interrupt("rise").attr("opacity", null);
+      if (rise) rowsA.attr("opacity", 0).transition("rise").delay(900).duration(400).attr("opacity", 1);
       spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.select(".tname").attr("fill", C.ink));
       // the berg bobs up and settles at the waterline; two ripples spread from it
-      [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,40)").transition().duration(1400).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
+      [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", `translate(0,${rise ? 300 : 40})`).transition().duration(rise ? 1500 : 1200).ease(d3.easeBackOut.overshoot(2.2)).attr("transform", "translate(0,0)"));
       ripG.selectAll("*").interrupt().remove();
       [0, 380].forEach(dl => ripG.append("ellipse").attr("cx", cx).attr("cy", SEA).attr("rx", 330).attr("ry", 3).attr("stroke-width", 2).attr("stroke-opacity", .7)
         .transition().delay(250 + dl).duration(1500).ease(d3.easeCubicOut).attr("rx", 600).attr("ry", 12).attr("stroke-opacity", 0).remove());
       namesIn(true);
-      tierLab.forEach((lg, k) => lg.interrupt().attr("opacity", 0).attr("transform", "translate(-16,0)").transition().delay(600 + (bands[k][0] - APEX) * 2.2).duration(450).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", null));
-      moreG.interrupt().attr("opacity", 0).transition().delay(2300).duration(400).attr("opacity", 1);
+      tierLab.forEach((lg, k) => lg.interrupt().attr("opacity", 0).attr("transform", "translate(-16,0)").transition().delay(400 + (bands[k][0] - APEX) * 1.6).duration(450).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", null));
+      moreG.interrupt().attr("opacity", 0).transition().delay(1700).duration(400).attr("opacity", 1);
       // the abyss bars grow from the avatars once the berg is full
       rowsA.each(function (d, i) {
-        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(2200 + i * 45).duration(600).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
-        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(2600 + i * 45).duration(300).attr("opacity", 1);
+        d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", 0).transition().delay(1500 + i * 35).duration(550).ease(d3.easeCubicOut).attr("width", Math.max(2, bx(d.n)));
+        d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 0).transition().delay(1850 + i * 35).duration(300).attr("opacity", 1);
       });
     }
-    function reset() { spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
+    function reset() { [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); rowsA.interrupt("rise").attr("opacity", null); if (nameSel) upd(SEL); spot = null; cardG.selectAll("*").remove(); hl.attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 1).attr("transform", null).select(".tname").attr("fill", C.ink)); moreG.interrupt().attr("opacity", 1); rowsA.each(function (d) { d3.select(this).selectAll(":scope > rect").filter(function () { return this.getAttribute("rx") === "3"; }).interrupt().attr("width", Math.max(2, bx(d.n))); d3.select(this).selectAll(":scope > text").interrupt().attr("opacity", 1); }); [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", null)); ripG.selectAll("*").interrupt().remove(); }
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); });
     return {
-      update: upd, enter, reset,
+      update: upd, enter: () => enter(false), reset,
+      // hand-off from the Time Machine: the berg waits under the water while the song dots sink, then rises
+      prepare() { [tipG, bodyG].forEach(gg => gg.interrupt().attr("transform", "translate(0,300)")); nameSel.interrupt().attr("opacity", 0); tierLab.forEach(lg => lg.interrupt().attr("opacity", 0)); moreG.attr("opacity", 0); rowsA.attr("opacity", 0); },
+      afterMorph() { enter(true); },
       marks(kind) {
         // friends live in the Abyss-dwellers list (so avatars can fly in from the Time Machine and on to the Taste Map)
         if (kind === "friend") { const st = Math.min(30, 366 / Math.max(1, FRIENDS.length - 1)); return abyss.map((d, i) => ({ key: d.f.id, x: px + 11, y: 302 + i * st, r: 11, color: d.f.color })); }
@@ -3678,10 +3701,10 @@ defineChart({
     const solo = allSongs.filter(s => SONG_FANS.get(s).length < 2), shared = allSongs.filter(s => SONG_FANS.get(s).length >= 2)
       .sort((a, b) => SONG_FANS.get(a).length - SONG_FANS.get(b).length);
     gAll.append("g").attr("pointer-events", "none").selectAll("circle").data(solo).join("circle")
-      .attr("cx", sx).attr("cy", sy).attr("r", 2.2).attr("fill", s => FRIENDS[SONG_FANS.get(s)[0]].color).attr("fill-opacity", .32);
+      .attr("cx", sx).attr("cy", sy).attr("r", 2.8).attr("fill", s => FRIENDS[SONG_FANS.get(s)[0]].color).attr("fill-opacity", .6); // one-list songs: clearly visible
     const sharedDots = gAll.append("g").attr("class", "tm8-shared").selectAll("circle").data(shared).join("circle").attr("class", "clickable")
-      .attr("cx", sx).attr("cy", sy).attr("r", s => 3 + 1.3 * SONG_FANS.get(s).length).attr("fill", C.violet).attr("fill-opacity", .9)
-      .attr("stroke", C.ink).attr("stroke-width", 1.4);
+      .attr("cx", sx).attr("cy", sy).attr("r", s => 2.6 + .9 * SONG_FANS.get(s).length).attr("fill", C.violet).attr("fill-opacity", .72)
+      .attr("stroke", C.ink).attr("stroke-opacity", .55).attr("stroke-width", 1); // shared songs: still stand out, but less loudly
     tipOn(sharedDots, s => songTip(s) + `<br><span class="muted">On ${SONG_FANS.get(s).length} lists:</span> ` +
       SONG_FANS.get(s).map(id => FRIENDS[id]).sort((a, b) => a.rankOf.get(s) - b.rankOf.get(s)).map(f => `<span style="color:${f.color};font-weight:700">${f.name}</span> #${f.rankOf.get(s)}`).join(", "));
 
@@ -3730,7 +3753,7 @@ defineChart({
       } else if (sub) {
         info.append("tspan").attr("fill", C.ink).attr("font-weight", 800).text(`All ${allSongs.length.toLocaleString()} songs`);
         info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (ringed: hover for who)`);
-        info.append("tspan").text(" · faint dots are on one list");
+        info.append("tspan").text(" · small dots are on one list, in that friend's color");
       }
     }
 
@@ -4095,12 +4118,25 @@ defineChart({
       if (k === "match") order = d3.range(N).sort((a, b) => d3.mean(FRIENDS, f => f.id === b ? 0 : MATCH[b][f.id]?.pct || 0) - d3.mean(FRIENDS, f => f.id === a ? 0 : MATCH[a][f.id]?.pct || 0));
       setPos(); layout(true);
     }, "cluster");
+    let preluded = false;
     return {
       update(s) { cg.attr("opacity", d => s === null || d.i === s || d.j === s ? 1 : 0.18); },
+      // before the cells fly into the Fan Map's ribbons: the strongest pairs light up, everything else falls back
+      prelude() {
+        preluded = true;
+        const strong = d => d.p && d.p.pct >= 70;
+        cg.filter(d => !strong(d)).transition("pre").duration(320).attr("opacity", .12);
+        cg.filter(strong).raise().append("rect").attr("class", "pre-glow").attr("width", cs - 3).attr("height", cs - 3).attr("rx", 5).attr("fill", "none")
+          .attr("stroke", "#fff").attr("stroke-width", 0).attr("pointer-events", "none")
+          .transition().duration(220).attr("stroke-width", 3).transition().duration(260).attr("stroke-width", 1.5);
+        return 560;
+      },
+      afterLeave() { this.reset(); },
+      reset() { preluded = false; cg.interrupt("pre").selectAll(".pre-glow").remove(); cg.attr("opacity", d => SEL === null || d.i === SEL || d.j === SEL ? 1 : 0.18); },
       enter() { cg.select("rect").attr("transform", "scale(0)").transition().delay(d => (pos.get(d.i) + pos.get(d.j)) * 35).duration(500).ease(d3.easeBackOut).attr("transform", "scale(1)");
         cg.selectAll("text").attr("opacity", 0).transition().delay(d => (pos.get(d.i) + pos.get(d.j)) * 35 + 250).duration(300).attr("opacity", 1); },
       marks(kind) {
-        if (kind === "pair") return cells.filter(d => d.p).map(d => ({ key: d.i + "-" + d.j, x: x0 + pos.get(d.j) * cs + (cs - 3) / 2, y: y0 + pos.get(d.i) * cs + (cs - 3) / 2, w: cs - 3, h: cs - 3, rx: 5, color: HEAT(d.p.pct) }));
+        if (kind === "pair") return cells.filter(d => d.p && (!preluded || d.p.pct >= 70)).map(d => ({ key: d.i + "-" + d.j, x: x0 + pos.get(d.j) * cs + (cs - 3) / 2, y: y0 + pos.get(d.i) * cs + (cs - 3) / 2, w: cs - 3, h: cs - 3, rx: 5, color: HEAT(d.p.pct) }));
         if (kind === "friend") return FRIENDS.map(f => ({ key: f.id, x: x0 - 20, y: y0 + pos.get(f.id) * cs + cs / 2 - 1.5, r: AR, color: f.color }));
         return [];
       }
@@ -4481,7 +4517,16 @@ defineChart({
         ffl.attr("opacity", p => s === null || p.a === s || p.b === s ? 1 : 0.12);
         fg.attr("opacity", d => s === null || d.f.id === s || an.some(a => a.fans.some(x => x.f === s) && a.fans.some(x => x.f === d.f.id)) ? 1 : 0.3);
       },
-      reset() { nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
+      // hand-off into Guess Who (#14): the camera dives into the Hub's avatar, and the mystery card grows out of it
+      leave(ms = 900, to) {
+        const h = fn[HUB.id], org = `${h.x}px ${h.y}px`;
+        content.interrupt("dive").style("transform-origin", org).style("transform", "scale(1)").style("opacity", 1)
+          .transition("dive").duration(ms * .8).ease(d3.easeCubicIn).style("transform", "scale(5)").style("opacity", 0);
+        if (to) to.content.interrupt().style("transform-origin", org).style("transform", "scale(.2)").style("opacity", 0)
+          .transition().delay(ms * .45).duration(ms * .75).ease(d3.easeBackOut.overshoot(1.2)).style("transform", "scale(1)").style("opacity", 1)
+          .on("end", () => to.content.style("transform", null).style("transform-origin", null));
+      },
+      reset() { content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
       enter() {
         ag.attr("r", 0).transition().delay((d, i) => 300 + i * 3).duration(500).attr("r", d => mode === "friends" ? 0 : d.r);
         ln.attr("stroke-opacity", 0).transition().delay(500).duration(800).attr("stroke-opacity", d => cur === null ? baseOp(d) : d.f === cur ? .8 : .04);
@@ -4751,14 +4796,20 @@ function buildLineup() {
   });
   // acts Daniel asked to swap out: same slot (tier + day), replaced by that act's fan's next favourite unused artist in the same listener tier
   const SWAP_OUT = ["vulfmon", "al wilson", "the platters", "lardi b", "eriixn", "the penguins",
-    "frankie lymon", "bobby vee", "maurice williams", "the five satins", "the dixie cups"]; // oldies acts that can no longer play live are skipped as replacements // Daniel: replaced (deceased / no original members / not a live act / swap)
+    "frankie lymon", "bobby vee", "maurice williams", "the five satins", "the dixie cups", "the drifters", "peggy march"]; // oldies acts that can no longer play live are skipped as replacements // Daniel: replaced (deceased / no original members / not a live act / swap)
   out.forEach(o => {
     if (!SWAP_OUT.includes(o.a.name.toLowerCase())) return;
     const [lo, hi] = tiers[o.tier], onBill = new Set(out.map(x => x.a));
     const fans = ARTIST_FANS.get(o.a).map(x => x.f);
     const ok = a => !onBill.has(a) && !SWAP_OUT.includes(a.name.toLowerCase()) && a.listeners >= lo && a.listeners < hi;
     const alt = fans.map(fi => favs[fi].find(d => ok(d.a))).find(Boolean) || { a: [...ARTIST_FANS.keys()].filter(ok).sort(byShare)[0] };
+    // Daniel: Tran's slots go to acts that tour now. His other small-print artists are all 50s/60s acts, so Peggy March's slot
+    // takes his next favourite act that is on the road (Alice Deejay), even though she's from a bigger tier
+    // takes his next favourite act that is on the road (Alice Deejay), even though she's from a bigger tier (Gene Chandler is next in line but isn't touring)
     if (alt && alt.a) o.a = alt.a;
+    const FORCE = { "peggy march": "Alice Deejay", "gene chandler": "Alice Deejay" }, want = FORCE[o.a.name.toLowerCase()];
+    const forced = want && [...ARTIST_FANS.keys()].find(a => a.name === want && !onBill.has(a));
+    if (forced) o.a = forced;
   });
   // Daniel: Olivia Dean headlines Saturday, Bruno Mars closes Sunday (swap the two headliner days)
   out.filter(o => o.tier === 0).forEach(o => { o.day = 1 - o.day; });
@@ -5038,15 +5089,15 @@ defineChart({
       dunes.transition().delay(850).duration(1000).ease(d3.easeCubicOut).attr("transform", "translate(0,0)");
       palms.forEach((p, i) => p.transition().delay(950 + i * 90).duration(900).ease(d3.easeBackOut.overshoot(.8)).attr("transform", "translate(0,0)"));
       // 3. the title slams in with a jolt
-      const TS = 1250;
+      const TS = 1000; // pacing pass: the whole bill lands ~25% sooner
       T.attr("opacity", 0).attr("transform", `translate(${CXP},68) scale(3.2)`).transition().delay(TS).duration(360).ease(d3.easeQuadIn).attr("opacity", 1).attr("transform", `translate(${CXP},68) scale(1)`)
         .transition().duration(70).attr("transform", `translate(${CXP + 5},72) scale(1.02)`).transition().duration(90).attr("transform", `translate(${CXP - 4},66) scale(1)`).transition().duration(80).attr("transform", `translate(${CXP},68) scale(1)`);
       later(TS + 360, () => flash.interrupt().attr("opacity", .22).transition().duration(400).attr("opacity", 0));
       svg.selectAll(".daylab").attr("opacity", 0).attr("letter-spacing", 26).transition().delay(TS + 450).duration(600).ease(d3.easeCubicOut).attr("opacity", 1).attr("letter-spacing", 9);
       // 4. the bill fills up from the small print upward, each tier a little heavier and slower
       const byT = t => lines.filter(lg => lg.datum().t === t).sort((a, b) => a.datum().day - b.datum().day || a.datum().y - b.datum().y);
-      let at = TS + 750;
-      [[3, 65, 300, -16], [2, 100, 360, -28], [1, 190, 420, 0]].forEach(([t, st, du, dy], q) => {
+      let at = TS + 600;
+      [[3, 48, 280, -16], [2, 75, 340, -28], [1, 150, 400, 0]].forEach(([t, st, du, dy], q) => {
         const ls = byT(t);
         ls.forEach((lg, k) => {
           const { y, fs } = lg.datum(), dl = at + k * st;
@@ -5054,7 +5105,7 @@ defineChart({
             .transition().delay(dl).duration(du).ease(t === 1 ? d3.easeBackOut.overshoot(1.3) : d3.easeCubicOut).attr("opacity", 1).attr("transform", t === 1 ? about(CXP, y - fs * .4, 1) : "translate(0,0)");
           if (t === 1) later(dl + du * .55, () => flash.interrupt().attr("opacity", .12).transition().duration(300).attr("opacity", 0));
         });
-        at += ls.length * st + (q === 0 ? 200 : 260);
+        at += ls.length * st + (q === 0 ? 150 : 200);
       });
       // 5. two empty headliner slots pulse
       ph.forEach((g, d) => g.attr("opacity", 0).transition().delay(at + d * 120).duration(400).attr("opacity", 1));
