@@ -4781,11 +4781,11 @@ defineChart({
 // Finale: the crowd launches in arcs into their seats, THANK YOU slams with a shockwave and fireworks, then names and titles fade in.
 // Arriving from the Fest (hand-off), they launch from their spots in the festival crowd; on a jump or in the gallery they rise from below.
 defineChart({
-  num: 16, key: "thanks", name: "Thank You Finale", vtitle: "Thank You",
+  num: 16, key: "thanks", name: "Thank You Finale", vtitle: "",
   sub: "",
   caption: "Finale: a big THANK YOU with every friend's avatar wearing the one trinket they earned at the awards (green) or the roast (pink), with the award name underneath.",
   build({ svg }) {
-    const CX = 690, N = FRIENDS.length, PER = Math.ceil(N / 2), ROWS = Math.ceil(N / PER);
+    const CX = 640, N = FRIENDS.length, PER = Math.ceil(N / 2), ROWS = Math.ceil(N / PER);
     const R = 44, pitch = Math.min(168, 1120 / PER), rowY = [328, 546], BY = 122; // BY: visual centre of the headline
     const defs = svg.append("defs");
     const glow = defs.append("filter").attr("id", "thxglow").attr("x", "-20%").attr("y", "-60%").attr("width", "140%").attr("height", "220%");
