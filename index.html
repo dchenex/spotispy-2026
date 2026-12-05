@@ -4424,6 +4424,20 @@ function buildLineup() {
   });
   // Daniel: Olivia Dean headlines Saturday, Bruno Mars closes Sunday (swap the two headliner days)
   out.filter(o => o.tier === 0).forEach(o => { o.day = 1 - o.day; });
+  // even out the days: within each tier, swap acts between Saturday and Sunday until their names take up about the same room
+  const len = o => o.a.name.length + 2;
+  [1, 2, 3].forEach(t => {
+    const T = out.filter(o => o.tier === t), sum = d => d3.sum(T.filter(o => o.day === d), len);
+    for (let it = 0; it < 40; it++) {
+      const diff = sum(0) - sum(1); let best = null;
+      T.filter(o => o.day === 0).forEach(a => T.filter(o => o.day === 1).forEach(b => { const nd = Math.abs(diff - 2 * (len(a) - len(b))); if (nd < Math.abs(diff) && (!best || nd < best.nd)) best = { a, b, nd }; }));
+      if (!best) break; best.a.day = 1; best.b.day = 0;
+    }
+  });
+  // special guest (closes the poster): the artist with the most group points who isn't already billed
+  const onBill = new Set(out.map(o => o.a));
+  const guest = [...ARTIST_FANS.keys()].filter(a => !onBill.has(a)).sort((x, y) => pts.get(y) - pts.get(x))[0];
+  if (guest) out.push({ a: guest, tier: 4, day: 2 });
   return out;
 }
 defineChart({
@@ -4466,7 +4480,7 @@ defineChart({
     T.append("text").attr("text-anchor", "middle").attr("font-size", 50).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", "#FFF6E0").attr("class", "halo").style("stroke", "#2E1150").text("SPOTISPY FEST");
     T.append("text").attr("y", 26).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 5).attr("fill", "#FFC15E").text(`2026 · THE GROUP CHAT VALLEY · ${L.length} ACTS`);
     // lineup: days stacked like a portrait festival poster; lines are packed on measured widths and balanced
-    const FS = [46, 22, 15.5, 13], FW = [900, 900, 800, 800], GAPF = 1.15, colW = PW - 50, MINF = 10;
+    const FSB = [52, 25, 17.5, 14.5, 30], FS = FSB.slice(), FW = [900, 900, 800, 800, 900], GAPF = 1.15, colW = PW - 40, MINF = 10;
     const LG = svg.append("g");
     const acts = [], lines = [];
     const meas = LG.append("text").attr("opacity", 0);
@@ -4483,9 +4497,16 @@ defineChart({
       rec(0, n, []);
       return best.c;
     }
-    function layout() {
+    // fill the poster: biggest type that still ends just above the bottom edge
+    function layout() { for (let sc = 1.12; sc > .6; sc -= .02) { if (layoutAt(sc) <= Y0 + PH - 22) return; } }
+    function layoutAt(sc) {
+      FSB.forEach((v, i) => FS[i] = v * sc);
       LG.selectAll("g").remove(); acts.length = 0; lines.length = 0;
-      let y = 118;
+      let y = 124;
+      // both days get the same number of lines per tier, so neither day looks bigger than the other
+      const needN = (day, t) => { const items = L.filter(d => d.day === day && d.tier === t); if (!items.length) return 0; const ws = items.map(d => wOf(d.a.name.toUpperCase(), t)), gap = FS[t] * GAPF;
+        let n = 1; while (n < items.length && d3.sum(ws) + gap * (items.length - n) > colW * n * (t < 2 ? 1.14 : 1.02)) n++; return n; };
+      const NT = [0, 1, 2, 3].map(t => Math.max(needN(0, t), needN(1, t)));
       [0, 1].forEach(day => {
         const dg = LG.append("g");
         dg.append("text").attr("class", "daylab").attr("x", CXP).attr("y", y + 4).attr("text-anchor", "middle").attr("font-size", 15).attr("font-weight", 900).attr("letter-spacing", 9).attr("fill", "#FFD27A").text(day ? "SUNDAY" : "SATURDAY");
@@ -4494,12 +4515,12 @@ defineChart({
           const items = L.filter(d => d.day === day && d.tier === t);
           if (!items.length) return;
           const ws = items.map(d => wOf(d.a.name.toUpperCase(), t)), gap = FS[t] * GAPF;
-          let n = 1; while (n < items.length && d3.sum(ws) + gap * (items.length - n) > colW * n * (t < 2 ? 1.14 : 1.02)) n++;
+          const n = Math.min(items.length, NT[t]);
           const cuts = balance(ws, gap, n);
           cuts.forEach((e, q) => {
             const i0 = q ? cuts[q - 1] : 0, row = items.slice(i0, e), rw = ws.slice(i0, e);
             const tot = d3.sum(rw) + gap * (row.length - 1), k = Math.max(MINF / FS[t], Math.min(1, colW / tot)), fs = FS[t] * k;
-            y += fs * (t === 0 ? 1.12 : 1.32);
+            y += fs * (t === 0 ? 1.12 : t === 3 ? 1.42 : 1.36);
             const lg = dg.append("g").attr("class", "line").datum({ t, y, day, fs });
             lines.push(lg);
             let x = CXP - tot * k / 2;
@@ -4512,11 +4533,27 @@ defineChart({
               x += (rw[i] + gap) * k;
             });
           });
-          y += t === 0 ? 6 : 4;
+          y += t === 0 ? 8 : 6;
         });
-        y += 26;
+        y += day ? 14 : 30;
       });
+      // + SPECIAL GUEST, glowing over the sunset
+      const G = L.find(d => d.tier === 4);
+      if (G) {
+        const dg = LG.append("g"), fs = Math.min(FS[4], colW / wOf(G.a.name.toUpperCase(), 4) * FS[4]);
+        y += 4;
+        const lg = dg.append("g").attr("class", "line").datum({ t: 4, y: y + fs, day: 2, fs }); lines.push(lg);
+        lg.append("text").attr("x", CXP).attr("y", y).attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("letter-spacing", 7).attr("fill", "#FFF6E0").attr("class", "halo").style("stroke", "#5A1A3A").style("stroke-width", 3).text("+ SPECIAL GUEST +");
+        y += fs + 8;
+        const w = wOf(G.a.name.toUpperCase(), 4) * fs / FS[4];
+        const ag = lg.append("g").attr("class", "act clickable").datum(G).attr("transform", `translate(${CXP - w / 2},${y})`);
+        ag.append("rect").attr("x", -8).attr("y", -fs).attr("width", w + 16).attr("height", fs * 1.3).attr("fill", "transparent");
+        ag.append("text").attr("class", "nm halo").style("stroke", "#5A1A3A").style("stroke-width", 5).attr("font-size", fs).attr("font-weight", 900).attr("font-style", "italic").attr("fill", "#FFF6E0").text(G.a.name.toUpperCase());
+        acts.push({ d: G, ag, fans: ARTIST_FANS.get(G.a).slice().sort((p, q) => q.c - p.c) });
+        y += fs * .3;
+      }
       acts.forEach(o => { o.ag.on("mouseenter", () => hoverAct(o)).on("mouseleave", () => unhover(o)).on("click", () => toggleSel(o.fans[0].f)); });
+      return y;
     }
     // ---- reveal machinery: everything on the poster lives in PG (so it can shake / fall away as one) ----
     const PG = svg.insert("g", ":first-child").attr("class", "fest-poster");
@@ -4566,7 +4603,7 @@ defineChart({
     function hoverAct(o) {
       const fans = new Map(o.fans.map(x => [x.f, x]));
       headT.text(o.d.a.name);
-      headS.text(`${["Headliner", "2nd line", "3rd line", "Small print"][o.d.tier]} · ${fmtN(o.d.a.listeners)} monthly listeners · ${o.d.a.genre} · ${o.fans.length} fan${o.fans.length > 1 ? "s" : ""}`);
+      headS.text(`${["Headliner", "2nd line", "3rd line", "Small print", "Special guest"][o.d.tier]} · ${fmtN(o.d.a.listeners)} monthly listeners · ${o.d.a.genre} · ${o.fans.length} fan${o.fans.length > 1 ? "s" : ""}`);
       rowsP.transition("h").duration(150).attr("opacity", f => fans.has(f.id) ? 1 : .22);
       rowsP.select("rect.rbg").attr("stroke", f => fans.has(f.id) ? f.color : "#24242C").attr("stroke-width", f => fans.has(f.id) ? 2 : 1);
       rowsP.select("text.song").text(f => { if (!fans.has(f.id)) return ""; const s = f.songs.find(x => x.artist === o.d.a); return `“${s.title}” #${f.rankOf.get(s)}`; })
@@ -4601,7 +4638,7 @@ defineChart({
     const DIM = .4;
     const about = (cx, cy, k) => `translate(${cx},${cy}) scale(${k}) translate(${-cx},${-cy})`;
     const rowBits = () => rowsP.selectAll(":scope > rect.rbg, :scope > text");
-    const normal = () => lines.filter(lg => lg.datum().t > 0);
+    const normal = () => lines.filter(lg => lg.datum().t > 0 && lg.datum().t < 4), guestL = () => lines.filter(lg => lg.datum().t === 4);
     function stopAll() {
       gen++; TT.forEach(t => t.stop()); TT.length = 0;
       PG.interrupt(); PG.selectAll("*").interrupt(); rowsP.interrupt(); rowBits().interrupt(); avW.forEach(w => w.interrupt());
@@ -4626,6 +4663,7 @@ defineChart({
       T.attr("opacity", 1).attr("transform", `translate(${CXP},68)`);
       svg.selectAll(".daylab").attr("opacity", 1).attr("letter-spacing", 9);
       normal().forEach(lg => lg.attr("opacity", 1).attr("transform", null));
+      guestL().forEach(lg => lg.attr("filter", null).attr("transform", null).attr("opacity", p >= 6 ? 1 : 0));
       hl.forEach((lg, d) => { const on = p >= (d ? 6 : 4); lg.attr("filter", null).attr("transform", null).attr("opacity", on ? 1 : 0); ph[d].attr("transform", null).attr("opacity", on ? 0 : 1); });
       beams.forEach(b => b.attr("opacity", 0)); frame.attr("opacity", 0); dimR.attr("opacity", 0); flash.attr("opacity", 0);
       rowBits().attr("opacity", 1); avW.forEach(w => w.attr("transform", "translate(26,4)"));
@@ -4739,6 +4777,10 @@ defineChart({
       });
       later(IMP + 1250, () => lg.attr("filter", null));
       if (d === 1) later(IMP + 1250, () => hl.forEach(h => h.attr("filter", null)));
+      if (d === 1) guestL().forEach(g => { const { y: gy } = g.datum();
+        g.interrupt().attr("opacity", 0).attr("transform", "translate(0,40)").transition().delay(IMP + 1500).duration(700).ease(d3.easeBackOut.overshoot(1.4)).attr("opacity", 1).attr("transform", "translate(0,0)");
+        later(IMP + 1900, () => { flash.interrupt().attr("opacity", .18).transition().duration(400).attr("opacity", 0); g.attr("filter", "url(#festglow)"); sunC.interrupt().transition().duration(300).attr("r", 74).transition().duration(600).attr("r", 62); });
+        later(IMP + 2900, () => g.attr("filter", null)); });
       later(IMP + 700, () => arrive(d ? 6 : 4));
     }
     function stopTimersOnly() { gen++; TT.forEach(t => t.stop()); TT.length = 0; }
