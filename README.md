@@ -49,7 +49,7 @@ Slides with extra presses:
 10. **Fingerprint:** each person's genre radar, toggled on and off by clicking
 11. **Taste Twins:** who matches who
 12. **Fan Map:** who shares artists with who
-13. **Who's the Hub:** the network of friends and shared artists
+13. **Network Graph:** the network of friends and shared artists
 14. **Guess Who:** whose song is this?
 15. **SpotiSpy Fest:** a two-day festival lineup built from our top artists, with a Save poster button
 16. **Thank You:** the finale, with a QR code to our group playlist
@@ -166,6 +166,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:48** · Link preview: drop the fixed page address so Messenger/Facebook preview each shared link fresh
 - **12:55** · Roast: Reveal all button (or press A) flips every card at once
 - **13:20** · Most Shared: roomier Open the Playlist button; Instagram video 4: 3-way tie stamp sized to its text
+- **13:22** · Slide 13 renamed Network Graph (deck and Instagram video 13)
 
 ### Instagram page (`instagram.html`)
 
