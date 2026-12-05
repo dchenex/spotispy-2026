@@ -4755,7 +4755,7 @@ defineChart({
     // ---- timeline plumbing ----
     let gen = 0, armed = false, fromFest = null;
     const TT = [];
-    const later = (ms, fn) => { const g = gen; TT.push(d3.timeout(() => { if (g === gen) fn(); }, Math.max(0, ms))); };
+    const later = (ms, fn) => { const g = gen; const t = d3.timeout(() => { const i = TT.indexOf(t); if (i >= 0) TT.splice(i, 1); if (g === gen) fn(); }, Math.max(0, ms)); TT.push(t); };
     const about = (cx, cy, k) => `translate(${cx},${cy}) scale(${k}) translate(${-cx},${-cy})`;
     const trinkets = () => gs.selectAll(".trinket");
     function stopAll() {
@@ -4807,7 +4807,7 @@ defineChart({
     function finale(starts) {
       hide(); trinkets().attr("opacity", 1);
       lab.attr("opacity", 0).attr("transform", "translate(0,10)");
-      const FLY = 950, STAG = 45;
+      const FLY = 1150, STAG = 60;
       // 1. the crowd launches: staggered arcs, a comet trail, a lean into the turn, a squash on landing
       gs.attr("opacity", 1).each(function (f) {
         const s = starts[f.id] || lowStarts()[f.id], ex = SX(f), ey = SY(f), dl = s.o * STAG;
@@ -4855,6 +4855,44 @@ defineChart({
       // 3. the tagline spreads out, then names and titles
       sm.attr("opacity", 0).attr("letter-spacing", 24).transition().delay(I + 220).duration(700).ease(d3.easeCubicOut).attr("opacity", 1).attr("letter-spacing", 8);
       lab.transition().delay(f => I + 420 + slot.get(f.id) * 45).duration(380).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)");
+      // 4. the encore: the party keeps going while the slide is up
+      later(I + 2600, () => encore(0));
+    }
+    // ---- encore loop: a stadium wave through the crowd, firework volleys, confetti showers, one friend in the spotlight at a time ----
+    const order = FRIENDS.slice().sort((a, b) => slot.get(a.id) - slot.get(b.id));
+    function wave(d0 = 0) {
+      order.forEach((f, k) => {
+        const el = avs.filter(g => g === f);
+        el.transition("wave").delay(d0 + k * 70).duration(170).ease(d3.easeQuadOut).attr("transform", "translate(0,-26) scale(1.08)")
+          .transition("wave").duration(380).ease(d3.easeBounceOut).attr("transform", "translate(0,0) scale(1)");
+      });
+    }
+    function spotlight(f) {
+      const x = SX(f), y = SY(f);
+      fxB.append("circle").attr("cx", x).attr("cy", y).attr("r", R * 1.2).attr("fill", f.color).attr("opacity", 0).attr("filter", "url(#thxglow)")
+        .transition().duration(300).attr("opacity", .45).transition().delay(700).duration(500).attr("opacity", 0).remove();
+      avs.filter(g => g === f).transition("spot").duration(220).ease(d3.easeBackOut).attr("transform", "translate(0,-14) scale(1.22) rotate(-8)")
+        .transition("spot").duration(200).attr("transform", "translate(0,-14) scale(1.22) rotate(8)")
+        .transition("spot").duration(420).ease(d3.easeBounceOut).attr("transform", "translate(0,0) scale(1) rotate(0)");
+      lab.filter(g => g === f).select("text").transition("spot").duration(250).attr("fill", f.color).transition("spot").delay(800).duration(400).attr("fill", C.ink);
+    }
+    function volley() {
+      const cols = [C.violet, C.pink, "#FFC15E", "#7FD3FF", "#FFFFFF"];
+      d3.range(3).forEach(i => firework(160 + Math.random() * 1080, 50 + Math.random() * 120, cols[(Math.random() * cols.length) | 0], 26, i * 260));
+    }
+    function encore(n) {
+      // ~12 s cycle; in the gallery it plays one cycle and rests, in presentation it loops while this slide is up
+      if (!svg.node().isConnected) return;
+      const live = PRES.on && PRES_ORDER[PRES.i] === "thanks";
+      if (!live && n > 0) return;
+      wave(0); volley();
+      later(1800, () => spotlight(order[(n * 3) % order.length]));
+      later(3200, () => volley());
+      later(4400, () => spotlight(order[(n * 3 + 1) % order.length]));
+      later(6000, () => { confetti(); wave(0); });
+      later(7600, () => spotlight(order[(n * 3 + 2) % order.length]));
+      later(8800, () => volley());
+      later(12000, () => encore(n + 1));
     }
     hide(); gs.attr("opacity", 0);
     return {
