@@ -4532,8 +4532,8 @@ defineChart({
         g.append("rect").attr("x", b.x).attr("y", b.y).attr("width", w).attr("height", h).attr("rx", h / 2).attr("fill", C.pink).attr("stroke", C.bg).attr("stroke-width", 2);
         g.append("text").attr("x", b.x + w / 2).attr("y", b.y + h / 2).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 900).attr("fill", "#0A0A0C").attr("letter-spacing", ".04em").text(t);
       });
-      // artist labels: only artists on 5+ lists; others on hover
-      an.filter(d => d.k >= 5).sort((p, q) => q.k - p.k || q.r - p.r).forEach(d => {
+      // artist names: on hover only (tooltip), no permanent labels
+      an.filter(() => false).forEach(d => { // artist names show on hover only (tooltip)
         const nm = d.a.name, fs = 11, h = fs + 3, g = d.r + 3;
         // real text width (estimates let neighbouring names collide)
         const probe = gAL.append("text").attr("font-size", fs).attr("font-weight", 700).text(nm), w = probe.node().getComputedTextLength() + 6; probe.remove();

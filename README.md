@@ -301,6 +301,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:40** · Audit fixes: Time Machine award labels on the right people; A–Z sort truly alphabetical; Kevin's award pill readable; pills sized to their text; Network subtitle follows the Friends toggle; Most Shared artist lines no longer cut off; Guess Who and matrix tooltip wording; Rechenna's roast says 11 Ariana songs, matching the Race; Taste Map "Show all" notes how many songs are pinned to the edge; Iceberg Abyss rows clear the ◀ button
 - **13:10** · All 16 Instagram videos re-recorded with the merged numbers
 - **12:35** · Taste Map "Show all" info line shortened so it no longer runs under the People / Show all buttons
+- **12:40** · Network Graph: artist names no longer sit on the dots; hover a dot to see who it is
 
 ### Instagram page (`instagram.html`)
 
