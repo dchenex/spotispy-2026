@@ -3841,8 +3841,8 @@ defineChart({
         info.append("tspan").text(` · median ${fmtN(f.medPlays)} plays · big dots = their top 10` + (off ? ` · ${off} off-scale, pinned to the edge` : "") + " · hover a dot");
       } else if (sub) {
         info.append("tspan").attr("fill", C.ink).attr("font-weight", 800).text(`All ${allSongs.length.toLocaleString()} songs`);
-        info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (ringed: hover for who)`);
-        info.append("tspan").text(" · small dots are on one list, in that friend's color"); { const offA = allSongs.filter(offScale).length; if (offA) info.append("tspan").text(` · ${offA} off-scale, pinned to the edge`); }
+        info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (ringed)`);
+        info.append("tspan").text(" · small dots = one friend's"); { const offA = allSongs.filter(offScale).length; if (offA) info.append("tspan").text(` · ${offA} pinned to edge`); }
       }
     }
 
