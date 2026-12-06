@@ -302,6 +302,10 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:10** · All 16 Instagram videos re-recorded with the merged numbers
 - **12:35** · Taste Map "Show all" info line shortened so it no longer runs under the People / Show all buttons
 - **12:40** · Network Graph: artist names no longer sit on the dots. Click a friend to label their six most-shared artists; hover any dot for its name. Instagram video 13 matches: names appear only when the finger taps Hanni
+- 💡 **12:56** · Music League Seasons 1 and 2 added to the Season 3 export, so the roasts now count all three seasons (Katherine = rin, Kevin = kcvalencia). Jacqulyn took 29 other people's picks into her top 100, so she becomes the Music League Bandit and gets the bandit mask (evidence lists the top 5). Styles now has the most of his own submissions in his top 100 (20), so he gets "most loyal voter: himself", the Own Biggest Fan title and a red foam #1 finger (clip art from Google's Noto Color Emoji ☝️, recoloured). Jacky's roast is no longer about Music League: "Already has the karaoke queue loaded" (25 Mandopop and anime songs), with a new handheld karaoke mic and the title Karaoke Headliner
+- **12:58** · Instagram video 16 ends with "Full slides: link below ↓"
+- **13:15** · Instagram video 10 (Fingerprint): genre icons pushed off the chart's edge, each genre name beside its icon (left side to the left, right side to the right), and the pair header makes room for trinkets that stick out
+- **13:20** · All 16 Instagram videos re-recorded with the new trinkets
 
 ### Instagram page (`instagram.html`)
 
