@@ -309,3 +309,4 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, 16:20:** video 9 (Taste Map) ends on all 1,351 songs at once, shared ones in green. Video 10 (Fingerprint) opens on the whole group's average mix before the pairs.
 - **5 Dec, 16:30:** video 15 (Fest): the finished poster holds for a beat before the finger taps Lianne. Video 16 (Thank You): no faint outline of the title before it slams in.
 - **5 Dec, 16:40:** video 13 (Network Graph): ends by toggling to Friends only, where line thickness shows each pair's taste match.
+- **5 Dec, 16:45:** video 7 retitled Time Machine, matching the deck.
