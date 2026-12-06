@@ -306,6 +306,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **12:58** · Instagram video 16 ends with "Full slides: link below ↓"
 - **13:15** · Instagram video 10 (Fingerprint): genre icons pushed off the chart's edge, each genre name beside its icon (left side to the left, right side to the right), and the pair header makes room for trinkets that stick out
 - **13:20** · All 16 Instagram videos re-recorded with the new trinkets
+- **13:22** · Video 16: the friend grid moves up so "Full slides: link below" has room of its own above the bottom edge
 
 ### Instagram page (`instagram.html`)
 
