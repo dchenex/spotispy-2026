@@ -496,6 +496,8 @@ const PRES = { on: false, i: 0, busy: false };
   function unplace(def) { def.wrap.appendChild(def.slide); }
   function enter(startKey) {
     PRES.on = true; ov.style("display", null); document.body.style.overflow = "hidden"; PRES.fit();
+    // full screen shows only the presentation layer, so the hover tooltip has to live inside it while presenting
+    ov.node().appendChild(tipEl);
     if (ov.node().requestFullscreen) ov.node().requestFullscreen().catch(() => {});
     PRES.i = Math.max(0, PRES_ORDER.indexOf(startKey)); current = null; show(PRES.i, null);
     // keyboard hint: only while the show sits on its opening slide (bottom-left, clear of the side titles)
@@ -505,6 +507,7 @@ const PRES = { on: false, i: 0, busy: false };
     if (!PRES.on) return;
     clearTT();
     PRES.on = false; ov.style("display", "none"); document.body.style.overflow = null;
+    document.body.appendChild(tipEl); tip.hide();
     morph.selectAll("*").interrupt().remove();
     CHARTS.forEach(d => { unplace(d); d.content.interrupt().style("opacity", 1).style("transform", null); d3.select(d.slide).select(".vtitle").interrupt().style("translate", null).style("opacity", null); d3.select(d.slide).select(".subhead").interrupt().style("opacity", null).style("translate", null); });
     scaleSlides(); current = null; PRES.busy = false;

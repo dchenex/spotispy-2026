@@ -292,6 +292,10 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **15:25** · Iceberg: every artist name outlined and brightened so it reads on the deep water; The Tip's highlight frame steps around the toggle buttons
 - **16:30** · Guess Who: the first song no longer starts by itself; press play on the player to start it (later rounds still start on their own)
 
+**Sun 6 Dec 2026**
+
+- **11:45** · Hover tooltips now show in presentation mode (they were hidden behind the full-screen layer)
+
 ### Instagram page (`instagram.html`)
 
 - 💡 **5 Dec, ~01:00:** first version: one 12-second 4:5 video per slide (1–16), readable on a phone and showing each slide's interactivity.
