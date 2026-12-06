@@ -195,9 +195,39 @@ Object.entries(REAL.songs).forEach(([sid, d]) => {
 });
 ARTISTS.forEach(a => { const c = d3.rollup(a.songs, v => d3.sum(v, s => 1 / s.genres.length), s => s.genres[0]); a.genre = a.songs.length ? d3.greatest(c, e => e[1])[0] : "Other"; a.legacy = a.songs.length && d3.min(a.songs, s => s.year) < 2015; });
 FRIENDS.forEach((f, i) => { f.songs = REAL.people[i].songs.map(id => SNG.get(id)); });
-FRIENDS.forEach(f => { f.rankOf = new Map(f.songs.map((s, i) => [s, i + 1])); f.artistCount = d3.rollup(f.songs, v => v.length, s => s.artist); });
+// ---- one recording, several releases ----
+// Spotify gives the same recording a new track ID on each release (single, album, compilation). Two tracks count as the same song
+// when they have the same lead artist, the same title (ignoring "(feat. …)"-style brackets), lengths within 2 s and play counts
+// within 1% (Spotify pools plays across a recording's releases). Remixes, edits and different versions differ in length or plays,
+// so they stay separate. Each friend keeps their own release for their personal stats; s.key is the shared identity used whenever
+// songs are compared between friends.
+{
+  const norm = t => t.normalize("NFKC").toLowerCase().replace(/\s*[([].*?[)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const fanCount = new Map(); FRIENDS.forEach(f => f.songs.forEach(s => fanCount.set(s, (fanCount.get(s) || 0) + 1)));
+  const groups = d3.group(SONGS, s => norm(s.title) + "|" + s.artist.id);
+  SONGS.forEach(s => s.key = s);
+  groups.forEach(list => {
+    const left = list.slice();
+    while (left.length > 1) {
+      const a = left.shift(), same = left.filter(b => Math.abs(b.length - a.length) <= 2 && Math.abs(b.plays - a.plays) <= .01 * Math.max(a.plays, b.plays));
+      if (!same.length) continue;
+      const grp = [a, ...same];
+      // the shared identity is the release most friends picked (ties: the earliest release)
+      const canon = grp.slice().sort((x, y) => (fanCount.get(y) || 0) - (fanCount.get(x) || 0) || x.date - y.date)[0];
+      grp.forEach(s => { s.key = canon; left.splice(left.indexOf(s), 1); });
+      canon.variants = grp;
+    }
+  });
+}
+const VARIANTS = s => s.key.variants || [s];
+FRIENDS.forEach(f => {
+  // rankOf answers for every release of a recording, so "does B have A's song?" works whichever release each of them saved
+  f.rankOf = new Map();
+  f.songs.forEach((s, i) => VARIANTS(s).forEach(v => { if (!f.rankOf.has(v)) f.rankOf.set(v, i + 1); }));
+  f.artistCount = d3.rollup(f.songs, v => v.length, s => s.artist);
+});
 // the group anthem: the song on the most lists (ties: best combined rank)
-const ANTHEM = (() => { const c = new Map(); FRIENDS.forEach(f => f.songs.forEach((s, i) => { const e = c.get(s) || { n: 0, r: 0 }; e.n++; e.r += i + 1; c.set(s, e); }));
+const ANTHEM = (() => { const c = new Map(); FRIENDS.forEach(f => f.songs.forEach((s, i) => { const e = c.get(s.key) || { n: 0, r: 0 }; e.n++; e.r += i + 1; c.set(s.key, e); }));
   return [...c.entries()].sort((a, b) => b[1].n - a[1].n || a[1].r - b[1].r)[0][0]; })();
 
 // ---- metrics ----
@@ -265,8 +295,10 @@ const ORDER = clusterOrder();
 // artist fan map
 const ARTIST_FANS = new Map();
 FRIENDS.forEach(f => f.artistCount.forEach((c, a) => { if (!ARTIST_FANS.has(a)) ARTIST_FANS.set(a, []); ARTIST_FANS.get(a).push({ f: f.id, c }); }));
-const SONG_FANS = new Map();
-FRIENDS.forEach(f => f.songs.forEach(s => { if (!SONG_FANS.has(s)) SONG_FANS.set(s, []); SONG_FANS.get(s).push(f.id); }));
+// keyed by the shared identity; get()/has() accept any release of the recording
+class SongFans extends Map { get(s) { return super.get(s && s.key || s); } has(s) { return super.has(s && s.key || s); } }
+const SONG_FANS = new SongFans();
+FRIENDS.forEach(f => f.songs.forEach(s => { const k = s.key; if (!SONG_FANS.has(k)) SONG_FANS.set(k, []); if (!SONG_FANS.get(k).includes(f.id)) SONG_FANS.get(k).push(f.id); }));
 FRIENDS.forEach(f => {
   f.reach = d3.sum([...f.artistCount.keys()], a => ARTIST_FANS.get(a).length - 1);
   f.sharedArtists = [...f.artistCount.keys()].filter(a => ARTIST_FANS.get(a).length > 1).length;
@@ -1266,11 +1298,14 @@ function awardDrop(a, t, r, delay = 0, o = {}) {
 function trinketTop(fid, list) { const { items } = wornTrinkets(fid, list); return -d3.min([-1, ...items.map(x => TRINKET_DEFS[x.t].top).filter(v => v != null)]); }
 
 // "+ ITEM NAME" pill that pops, hangs, then floats away
+// the pill colour for a trinket: its first colour light enough for dark text on a black slide (e.g. the shades' pink, the shako's gold)
+function tkPillColor(def) { const ok = def.colors.find(c => { const l = d3.hsl(c).l; return l >= .42 && l <= .9; }); return ok || "#E9E9EE"; }
 function tkPill(parent, x, y, label, color, delay) {
-  const pw = label.length * 8.6 + 26;
   const pop = parent.append("g").attr("class", "tk-pop").attr("pointer-events", "none").attr("transform", `translate(${x},${y}) scale(0)`).attr("opacity", 0);
-  pop.append("rect").attr("x", -pw / 2).attr("y", -15).attr("width", pw).attr("height", 30).attr("rx", 15).attr("fill", color).attr("stroke", "#0A0A0C").attr("stroke-width", 3);
-  pop.append("text").attr("text-anchor", "middle").attr("dy", ".36em").attr("font-size", 13).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text(label);
+  const rect = pop.append("rect").attr("y", -15).attr("height", 30).attr("rx", 15).attr("fill", color).attr("stroke", "#0A0A0C").attr("stroke-width", 3);
+  const txt = pop.append("text").attr("text-anchor", "middle").attr("dy", ".36em").attr("font-size", 13).attr("font-weight", 900).attr("letter-spacing", 1).attr("fill", "#0A0A0C").text(label);
+  const pw = (txt.node().getComputedTextLength ? txt.node().getComputedTextLength() : label.length * 8.6) + 30; // measured, so long labels aren't clipped
+  rect.attr("x", -pw / 2).attr("width", pw);
   pop.transition().delay(delay).duration(80).attr("opacity", 1)
     .transition().duration(320).ease(d3.easeBackOut.overshoot(3)).attr("transform", `translate(${x},${y}) scale(1)`)
     .transition().delay(1600).duration(500).ease(d3.easeCubicIn).attr("transform", `translate(${x},${y - 28}) scale(.9)`).attr("opacity", 0).remove();
@@ -1321,7 +1356,7 @@ const QR_N = 33, QR_D = "M8.08,0.5a.42,.42 0 1,0 .84,0a.42,.42 0 1,0 -.84,0M10.0
 
 // ---------- 1. INTRO ----------
 defineChart({
-  num: 1, key: "intro", name: "Intro: SpotiSpy 2026", vtitle: "", tag: "Opener",
+  num: 1, key: "intro", name: "SpotiSpy 2026", vtitle: "", tag: "Opener",
   sub: "",
   caption: "Cold open: a black screen, an equalizer builds, SPOTISPY slams in letter by letter, the play-button O lands last and gets pressed, 2026 punches in with a green flash, then the subtitle. Equalizer and drifting particles loop so it can sit on screen while people arrive.",
   build({ svg, slide }) {
@@ -1481,11 +1516,11 @@ defineChart({
 
 // ---------- 2. THE PARTICIPANTS ----------
 defineChart({
-  num: 2, key: "participants", name: "The Participants", vtitle: "The Crew", vsize: 66,
+  num: 2, key: "participants", name: "The Crew", vtitle: "The Crew", vsize: 66,
   sub: "Who's in it<small>Everyone's top 100 songs of 2026, pooled</small>",
   caption: "Roll call: all the friends (bare, trinkets come later) pop in one by one, then the counters roll up into a declaration of how much data this show is built on.",
   build({ svg }) {
-    const all = FRIENDS.flatMap(f => f.songs), uniq = [...new Set(all)];
+    const all = FRIENDS.flatMap(f => f.songs), uniq = [...new Set(all.map(s => s.key))]; // one recording counts once, whichever release each friend saved
     // artists: every credited artist (features included); "lead" = first-credited only (what the Artist Race counts)
     const arts = new Set(all.map(s => s.artist)), allArts = new Set(all.flatMap(s => s.artists));
     // albums: distinct non-single releases (albums, EPs, compilations), keyed by title + lead artist
@@ -2058,7 +2093,7 @@ defineChart({
     const songsTop = [...SONG_FANS].sort((a, b) => b[1].length - a[1].length || d3.mean(a[1], i => FRIENDS[i].rankOf.get(a[0])) - d3.mean(b[1], i => FRIENDS[i].rankOf.get(b[0]))).slice(0, 10)
       .map(([s, fans]) => ({ key: s.id, s, title: s.title, sub: s.artist.name, artist: s.artist, fans: fans.slice().sort((x, y) => FRIENDS[x].rankOf.get(s) - FRIENDS[y].rankOf.get(s)), rankOf: i => FRIENDS[i].rankOf.get(s) }));
     const artTop = [...ARTIST_FANS].sort((a, b) => b[1].length - a[1].length || d3.sum(b[1], x => x.c) - d3.sum(a[1], x => x.c)).slice(0, 10)
-      .map(([a, fans]) => ({ key: "a" + a.id, title: a.name, sub: `${a.genre} · ${fmtN(a.listeners)} monthly listeners`, artist: a, fans: fans.slice().sort((x, y) => y.c - x.c).map(x => x.f), cnt: new Map(fans.map(x => [x.f, x.c])), rankOf: i => FRIENDS[i].songs.findIndex(s => s.artist === a) + 1 }));
+      .map(([a, fans]) => ({ key: "a" + a.id, title: a.name, sub: `${a.genre.replace("Electronic/Dance", "Electronic")} · ${fmtN(a.listeners)} listeners`, artist: a, fans: fans.slice().sort((x, y) => y.c - x.c).map(x => x.f), cnt: new Map(fans.map(x => [x.f, x.c])), rankOf: i => FRIENDS[i].songs.findIndex(s => s.artist === a) + 1 }));
     const rowY = k => 140 + k * 53, avX = j => 462 + j * 28; // 14 avatars end at x≈839, count follows at ≤x 850
     const PX = 950, OFF_Y = 420, OFF_R = 12, offX = n => PX + 27 + n * 66; // "not on the board" cluster, under the callouts
     const anthem = songsTop[0], topA = artTop[0];
@@ -2074,7 +2109,7 @@ defineChart({
     // artists: every song by this artist on anyone's list, most-shared first, with who has it and their best rank
     function artistSongs(row, instant) {
       const px = PX, PW = 290, a = row.artist;
-      const songs = [...new Set(row.fans.flatMap(i => FRIENDS[i].songs.filter(s => s.artist === a)))]
+      const songs = [...new Set(row.fans.flatMap(i => FRIENDS[i].songs.filter(s => s.artist === a).map(s => s.key)))]
         .map(s => ({ s, fans: row.fans.filter(i => FRIENDS[i].rankOf.has(s)).sort((x, y) => FRIENDS[x].rankOf.get(s) - FRIENDS[y].rankOf.get(s)) }))
         .map(d => ({ ...d, best: d3.min(d.fans, i => FRIENDS[i].rankOf.get(d.s)) }))
         .sort((p, q) => q.fans.length - p.fans.length || p.best - q.best);
@@ -2394,7 +2429,7 @@ const AWARD_CLASHES = [];
 const awardNote = aw => aw.clash ? `⚠ ${firstNames(aw.winner)} is also #1 for ${aw.clash.name} and already wears the ${TRINKET_DEFS[aw.clash.trinket].label.toLowerCase()}: no ${TRINKET_DEFS[aw.trinket].label.toLowerCase()} handed out` : null;
 
 defineChart({
-  num: 5, key: "awards", name: "Superlatives Awards", vtitle: "Time Traveler",
+  num: 5, key: "awards", name: "Awards", vtitle: "Time Traveler",
   sub: "The Wrapped Party awards",
   caption: "Three head-to-head award pairs plus the solo Taste Twins award: the titles slam in, the podium steps up out of the roster, the #1 gets the trinket with a sparkle, then the stat counts up and the receipts list in.",
   build({ svg, content, slide }) {
@@ -2570,8 +2605,8 @@ defineChart({
         const sy = top.r + 40, P = k => `translate(0,${sy}) scale(${k}) translate(0,${-sy})`;
         S.win.attr("opacity", 1).attr("transform", P(0)).transition().duration(380).ease(d3.easeBackOut.overshoot(3)).attr("transform", P(1)).on("end", () => S.win.attr("transform", null));
       });
-      if (S.winners.length) { const lbl = "+ " + def.label.toUpperCase() + (S.L.pillX2 ? " ×2" : ""), pw = lbl.length * 8.6 + 26, [px, py] = S.L.pill(pw);
-        tkPill(sg[S.side], px, py, lbl, def.colors[0], FALL + 40); }
+      if (S.winners.length) { const lbl = "+ " + def.label.toUpperCase() + (S.L.pillX2 ? " ×2" : ""), pw = lbl.length * 9.2 + 30, [px, py] = S.L.pill(pw);
+        tkPill(sg[S.side], px, py, lbl, tkPillColor(def), FALL + 40); }
     }
     function countUp(S, dur) { // big stat: counts up, punches in white, settles in the award colour
       const el = S.big, d = el.datum(), X = +el.attr("x"), Y = +el.attr("y") - 18, P = s => `translate(${X},${Y}) scale(${s}) translate(${-X},${-Y})`;
@@ -2745,7 +2780,7 @@ const ROAST_SRC = {"approved": {
  },
  "Rechenna": {
   "jab": "Runs a pop-princess fan club. Hilary Duff is VP.",
-  "evidence": "17 Taylor Swift and 10 Ariana Grande songs (both group highs), plus 8 Hilary Duff songs nobody else has."
+  "evidence": "17 Taylor Swift and 11 Ariana Grande songs (both group highs), plus 8 Hilary Duff songs nobody else has."
  },
  "Jacky": {
   "jab": "Music League's most loyal voter: himself.",
@@ -2806,7 +2841,7 @@ const ROAST_SRC = {"approved": {
  },
  "Rechenna": {
   "jab": "Runs a pop-princess fan club. Hilary Duff is VP.",
-  "evidence": "17 Taylor Swift and 10 Ariana Grande songs (both group highs), plus 8 Hilary Duff songs nobody else has."
+  "evidence": "17 Taylor Swift and 11 Ariana Grande songs (both group highs), plus 8 Hilary Duff songs nobody else has."
  },
  "Jacky": {
   "jab": "Music League's most loyal voter: himself.",
@@ -2831,7 +2866,7 @@ const ROASTS = new Map(FRIENDS.map(f => {
   return [f.id, { text: r.jab, evidence: r.evidence, title: it && it.kind === "roast" ? it.award : null }];
 }));
 defineChart({
-  num: 6, key: "roast", name: "The Roast", vtitle: "Roast",
+  num: 6, key: "roast", name: "Roast", vtitle: "Roast",
   sub: "Boom, Roasted.",
   caption: "",
   build({ svg }) {
@@ -2998,14 +3033,14 @@ defineChart({
       if (fresh) {
         // 7a. roast trinket moment: the same drop as on the Awards slide (stretch, squash, head dip, shock ring + sparkle burst, "+ ITEM" pill)
         later(T4, () => { ROAST_SHOWN.add(f.id); awardDrop(av, it.t, BIG, 0, { items: [it] });
-          pill("+ " + def.label.toUpperCase(), def.colors[0], 430);
+          pill("+ " + def.label.toUpperCase(), tkPillColor(def), 430);
           cap.transition().delay(450).duration(200).attr("opacity", 1); });
         // 8a. ...and the little card avatar gets its own copy, dropped on the same way
         later(T4 + 250, () => { const a = redrawCard(f, { list: [] }); awardDrop(a, it.t, AVR, 0, { items: [it], fall: 64 }); });
         later(T4 + 1000, () => { busy = false; dirty.delete(f.id); });
       } else if (it) {
         // 7b. already crowned at the Awards: the trinket they wear hops and sparkles, on the big avatar and then on the card
-        later(T4, () => { tkFlourish(av, it.t, BIG); pill("ALREADY WEARING THE " + def.label.toUpperCase(), def.colors[0], 150);
+        later(T4, () => { tkFlourish(av, it.t, BIG); pill("ALREADY WEARING THE " + def.label.toUpperCase(), tkPillColor(def), 150);
           cap.transition().delay(250).duration(200).attr("opacity", 1); });
         later(T4 + 200, () => { const cg = cardAv.get(f.id); cg.interrupt().attr("opacity", 1); tkFlourish(cg.select("g.avatar"), it.t, AVR); });
         later(T4 + 950, () => { busy = false; });
@@ -3048,7 +3083,7 @@ defineChart({
 
 // ---------- 7. TIME MACHINE ----------
 defineChart({
-  num: 7, key: "timemachine", name: "Time Machine Beeswarm", vtitle: "Time Machine", vsize: 62,
+  num: 7, key: "timemachine", name: "Time Machine", vtitle: "Time Machine", vsize: 62,
   sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glow = your 5-year era → Listening Age</small>",
   caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 16)). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
@@ -3120,7 +3155,7 @@ defineChart({
     let hovering = false;
     dots.on("mouseenter.trace", (ev, n) => {
       hovering = true;
-      const same = nodes.filter(m => m.s === n.s).sort((a, b) => a.cy - b.cy);
+      const same = nodes.filter(m => m.s.key === n.s.key).sort((a, b) => a.cy - b.cy);
       gTrace.selectAll("*").remove();
       if (same.length > 1) gTrace.append("path").attr("d", d3.line()(same.map(m => [m.x, m.y]))).attr("fill", "none").attr("stroke", C.pink).attr("stroke-width", 1.8).attr("stroke-dasharray", "4 3");
       same.forEach(m => {
@@ -3128,11 +3163,11 @@ defineChart({
         if (same.length > 1) gTrace.append("text").attr("x", m.x + m.r + 5).attr("y", m.y + 4).attr("font-size", 11).attr("font-weight", 800).attr("fill", C.pink)
           .attr("paint-order", "stroke").attr("stroke", C.bg).attr("stroke-width", 3).text("#" + m.rank);
       });
-      dots.attr("opacity", m => m.s === n.s ? 1 : 0.2);
+      dots.attr("opacity", m => m.s.key === n.s.key ? 1 : 0.2);
       gBand.attr("opacity", .35);
     }).on("mouseleave.trace", () => { hovering = false; gTrace.selectAll("*").remove(); gBand.attr("opacity", 1); upd(SEL); });
     tipOn(dots, n => {
-      const others = nodes.filter(m => m.s === n.s && m !== n).sort((a, b) => a.rank - b.rank);
+      const others = nodes.filter(m => m.s.key === n.s.key && m !== n).sort((a, b) => a.rank - b.rank);
       return `${songLine(n.s)}<br><span class="muted">Released</span> ${d3.utcFormat("%b %-d, %Y")(n.s.date)}<br><b style="color:${n.f.color}">${n.f.name}</b>'s #${n.rank}` +
         (others.length ? `<br><span class="muted">Also in ${others.length} other lane${others.length > 1 ? "s" : ""} (pink line):</span> ` + others.map(m => `<b style="color:${m.f.color}">${m.f.name}</b> #${m.rank}`).join(", ") : `<br><span class="muted">Only on ${n.f.name}'s list</span>`);
     });
@@ -3149,7 +3184,7 @@ defineChart({
       t.append("tspan").attr("fill", C.ink2).text(`${n.f.name}: “${trunc(n.s.title, 24)}” (${fmtDate(n.s.date)})`);
       callouts.push({ grp, line, ring, text: t, y1: ty + 4, y2: n.y - n.r - 3, r: n.r + 3 });
     };
-    ann(oldest, "THE TIME TRAVELER", "start"); ann(newest, "DAY-ONE LISTENER", "end");
+    ann(oldest, "OLDEST SONG", "start"); ann(newest, "NEWEST SONG", "end"); // (the award titles belong to the Awards winners)
 
     let onlyShared = false;
     htmlCtrl(content, 950, 34, [["all", "All songs"], ["shared", "Shared only"]], k => { onlyShared = k === "shared"; upd(SEL); }, "all");
@@ -3307,7 +3342,7 @@ defineChart({
 //   2) the rest of the tier is filled by group points (sum of 101 - rank over everyone's lists) until it is full.
 // The remainder is counted as "+N more" and listed in that label's tooltip.
 defineChart({
-  num: 8, key: "iceberg", name: "The Group Iceberg", vtitle: "Iceberg",
+  num: 8, key: "iceberg", name: "Iceberg", vtitle: "Iceberg",
   sub: "How deep does the group go?<small>Lead artists by monthly listeners · name color = biggest fan · multi-color underline = shared by several friends</small>",
   caption: "One group iceberg: lead artists tiered by monthly listeners from 50M+ at the tip to under 100K in the abyss. Each tier names every friend's top artist there plus the group's highest-ranked others; the rest are counted as +N more.",
   build({ svg, content, slide }) {
@@ -3503,7 +3538,7 @@ defineChart({
     const abyss = FRIENDS.map(f => { const list = [...f.artistCount.keys()].filter(a => a.listeners < 1e5).sort((a, b) => a.listeners - b.listeners); return { f, list, n: list.length }; })
       .sort((a, b) => b.n - a.n || a.f.name.localeCompare(b.f.name));
     const bx = d3.scaleLinear().domain([0, d3.max(abyss, d => d.n)]).range([0, 100]);
-    const rowsA = svg.append("g").selectAll("g").data(abyss).join("g").attr("class", "clickable").attr("transform", (d, i) => `translate(${px},${302 + i * Math.min(30, 366 / Math.max(1, FRIENDS.length - 1))})`);
+    const rowsA = svg.append("g").selectAll("g").data(abyss).join("g").attr("class", "clickable").attr("transform", (d, i) => `translate(${px},${298 + i * Math.min(30, 350 / Math.max(1, FRIENDS.length - 1))})`);
     rowsA.append("rect").attr("x", 0).attr("y", -14).attr("width", 165).attr("height", 28).attr("fill", "transparent");
     rowsA.each(function (d) { avatar(d3.select(this).append("g").attr("transform", "translate(11,0)"), d.f, 11); });
     rowsA.append("rect").attr("x", 28).attr("y", -6).attr("height", 12).attr("rx", 3).attr("width", d => Math.max(2, bx(d.n))).attr("fill", d => d.f.color);
@@ -3612,7 +3647,7 @@ defineChart({
 
 // ---------- 8. TASTE MAP ----------
 defineChart({
-  num: 9, key: "tastemap", name: "The Taste Map", vtitle: "Taste Map",
+  num: 9, key: "tastemap", name: "Taste Map", vtitle: "Taste Map",
   sub: "Older ↔ fresh, mainstream ↕ underground<small>Each avatar = a friend's median song · click a friend to see all 100 of their songs · Show all = everyone's songs, shared ones ringed</small>",
   caption: "Scatter of each friend's median release date (x; years after 2018 stretched) vs. median global Spotify plays (y, log scale); quadrants split at the group medians. Click a friend to plot each of their 100 songs on the same scales; Show all plots every song, with songs on 2+ lists ringed.",
   build({ svg, content }) {
@@ -3807,7 +3842,7 @@ defineChart({
       } else if (sub) {
         info.append("tspan").attr("fill", C.ink).attr("font-weight", 800).text(`All ${allSongs.length.toLocaleString()} songs`);
         info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (ringed: hover for who)`);
-        info.append("tspan").text(" · small dots are on one list, in that friend's color");
+        info.append("tspan").text(" · small dots are on one list, in that friend's color"); { const offA = allSongs.filter(offScale).length; if (offA) info.append("tspan").text(` · ${offA} off-scale, pinned to the edge`); }
       }
     }
 
@@ -3958,7 +3993,7 @@ function radarLines(nm) {
   return out;
 }
 defineChart({
-  num: 10, key: "radar", name: "Style Fingerprint Radar", vtitle: "Fingerprint", vsize: 62,
+  num: 10, key: "radar", name: "Fingerprint", vtitle: "Fingerprint", vsize: 62,
   sub: "What does everyone's top 100 sound like?<small>Share of songs per genre (2-genre songs count ½ each) · click fingerprints to toggle them on and off</small>",
   caption: `Radar with a Genres view (share of each friend's top 100 in ${GENRES.length} genre groups, radius on a square-root scale, dashed = group average) and a Style view (obscurity, nostalgia, singles, explicit, length, loyalty). Toggle any friends onto the big radar, or browse all ${FRIENDS.length} small multiples. Defaults to the two most different genre mixes.`,
   build({ svg, content }) {
@@ -4093,7 +4128,7 @@ defineChart({
 
 // ---------- 8. TASTE TWINS MATRIX ----------
 defineChart({
-  num: 11, key: "matrix", name: "Taste Twins Matrix", vtitle: "Taste Twins",
+  num: 11, key: "matrix", name: "Taste Twins", vtitle: "Taste Twins",
   sub: "Who matches who<small>Match % = mostly shared songs (rank-weighted) + shared artists, plus genre mix · pairs with nothing shared score on genres alone</small>",
   caption: "Friend-by-friend compatibility heatmap ordered by taste cluster; hover a cell for the song that brings the pair together, click it to list their shared songs with the ones ONLY those two share flagged first.",
   build({ svg, content }) {
@@ -4120,7 +4155,7 @@ defineChart({
     layout(false);
     tipOn(cg.filter(d => d.p), d => {
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
-      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared songs · ${d.p.sharedArt.length} shared artists · genre mix ${Math.round(d.p.genreSim * 100)}% alike<br><span class="muted">The song that brings you together:</span><br>${d.p.best ? songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : `<i>No shared song${d.p.sharedArt.length ? " (artists only)" : ""}</i>`}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
+      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared song${d.p.shared.length === 1 ? "" : "s"} · ${d.p.sharedArt.length} shared artist${d.p.sharedArt.length === 1 ? "" : "s"} · genre mix ${Math.round(d.p.genreSim * 100)}% alike<br><span class="muted">The song that brings you together:</span><br>${d.p.best ? songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : `<i>No shared song${d.p.sharedArt.length ? " (artists only)" : ""}</i>`}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
     });
     function panelDefault() {
       gPanel.selectAll("*").remove();
@@ -4180,7 +4215,7 @@ defineChart({
     panelDefault();
     htmlCtrl(content, x0, 650, [["cluster", "Clustered"], ["alpha", "A–Z"], ["match", "Most matched"]], k => {
       if (k === "cluster") order = ORDER.slice();
-      if (k === "alpha") order = d3.range(N);
+      if (k === "alpha") order = d3.range(N).sort((a, b) => FRIENDS[a].name.localeCompare(FRIENDS[b].name));
       if (k === "match") order = d3.range(N).sort((a, b) => d3.mean(FRIENDS, f => f.id === b ? 0 : MATCH[b][f.id]?.pct || 0) - d3.mean(FRIENDS, f => f.id === a ? 0 : MATCH[a][f.id]?.pct || 0));
       setPos(); layout(true);
     }, "cluster");
@@ -4220,7 +4255,7 @@ const CHORD_SUB = {
   songs: "Ribbon width = songs two friends both have in their top 100 · faint ribbons = 1 shared · brighter = more shared"
 };
 defineChart({
-  num: 12, key: "chord", name: "Shared-Artist Chord", vtitle: "Fan Map",
+  num: 12, key: "chord", name: "Fan Map", vtitle: "Fan Map",
   sub: `Who shares artists with who<small>${CHORD_SUB.artists}</small>`,
   caption: "Chord diagram of shared lead artists (or shared songs) between every pair of friends; arc length = a friend's total overlaps. Hover a ribbon for everything the pair shares, click a friend to isolate their connections.",
   build({ slide, svg, content }) {
@@ -4395,7 +4430,7 @@ defineChart({
   num: 13, key: "network", name: "Network Graph", vtitle: "Network Graph",
   sub: "Friends ↔ the artists they share<small>Big circles = friends · dots = artists in 2+ top-100s (bigger = more fans) · hover a dot · drag anything</small>",
   caption: "Friend–artist graph: shared artists pull friends together. The Hub has the most artist links to the rest of the group, the Lone Wolf the fewest. Drag nodes, or toggle a friends-only view where line thickness = taste match %.",
-  build({ svg, content }) {
+  build({ svg, content, slide }) {
     const x0 = 150, x1 = 1010, y0 = 160, y1 = 705;          // graph area; right column is the info panel
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const NF = FRIENDS.length;
@@ -4567,8 +4602,9 @@ defineChart({
       .on("end", () => { layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); });
     fg.call(drag); ag.call(drag).style("cursor", "grab");
     let mode = "artists", cur = null;
+    const subEl = slide.select(".subhead"), subArtists = subEl.html(), subFriends = hov("Friends ↔ friends<small>Line thickness = taste match % (each friend's two closest matches, plus every pair at 45%+) · hover a line for the pair</small>");
     htmlCtrl(content, 760, 108, [["artists", "Artists"], ["friends", "Friends only"]], m => {
-      mode = m;
+      mode = m; subEl.html(m === "friends" ? subFriends : subArtists);
       gFF.style("display", m === "friends" ? null : "none");
       gAL.style("display", m === "friends" ? "none" : null);
       gL.transition().duration(500).style("opacity", m === "friends" ? 0 : 1);
@@ -4632,7 +4668,7 @@ defineChart({
 // full names, shown on THIS slide only (guess row + reveal); anyone missing falls back to their first name
 const fullName = f => f.name;
 defineChart({
-  num: 14, key: "guess", name: "Guess Who? Quiz", vtitle: "Guess Who",
+  num: 14, key: "guess", name: "Guess Who", vtitle: "Guess Who",
   sub: "Whose song is this?",
   caption: `${FRIENDS.length}-round party quiz (one per friend): a song only one friend has (no one shares the song or artist) plus three clues: the two stats where that person stands out most, then the giveaway (the trinket they wear) revealed one click at a time, avatars to guess with ✓/✗ feedback, then a reveal; next/previous rounds.`,
   build({ svg, content }) {
@@ -4680,7 +4716,7 @@ defineChart({
       { lv: 2, type: "reach", z: zOf(f => f.reach), text: f => `Their artists pop up ${f.reach}× on others' lists` },
       // level 3: the giveaway
       // the giveaway is ALWAYS their trinket (read live from TRINKETS); a trinket two people share says so
-      { lv: 3, type: "trinket", z: f => myT(f) ? 2 : -9, text: f => { const x = myT(f), l = TRINKET_DEFS[x.t].label, nm = l[0].toLowerCase() + l.slice(1);
+      { lv: 3, type: "trinket", z: f => myT(f) ? 2 : -9, text: f => { const x = myT(f), l = TRINKET_DEFS[x.t].label, nm = /^[A-Z][a-z]+ [A-Z]/.test(l) ? l : l[0].toLowerCase() + l.slice(1); // "Deal With It shades" keeps its capitals
         const n = [...TRINKETS.values()].filter(li => li.some(y => y.t === x.t)).length;
         return n > 1 ? `This person is one of the ${n === 2 ? "two" : n} wearing the ${nm}` : `This person is wearing the ${nm}`; } },
     ];
@@ -4918,7 +4954,7 @@ function buildLineup() {
   return out;
 }
 defineChart({
-  num: 15, key: "fest", name: "SpotiSpy Fest 2026", vtitle: "Lineup", vsize: 66,
+  num: 15, key: "fest", name: "SpotiSpy Fest", vtitle: "Lineup", vsize: 66,
   sub: "",
   caption: "A 4:5 two-day festival poster built from everyone's top artists (one headliner per day, tiers by monthly listeners, shared artists first, then round-robin); hover an act to light up its fans in the side panel, click a friend to make their acts glow.",
   build({ svg, slide, content }) {
@@ -5072,7 +5108,7 @@ defineChart({
     const actCount = FRIENDS.map(f => L.filter(d => ARTIST_FANS.get(d.a).some(x => x.f === f.id)).length);
     const rowsP = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("class", "clickable").attr("transform", (f, i) => `translate(${px + (i % 2) * colWp},${110 + Math.floor(i / 2) * rowH})`);
     rowsP.append("rect").attr("class", "rbg").attr("x", -6).attr("y", -34).attr("width", colWp - 12).attr("height", rowH - 8).attr("rx", 12).attr("fill", "#121217").attr("stroke", "#24242C");
-    const avW = []; rowsP.each(function (f) { const w = d3.select(this).append("g").attr("transform", "translate(26,4)"); avW[f.id] = w; avatar(w, f, 22); });
+    const avW = []; rowsP.each(function (f) { const w = d3.select(this).append("g").attr("transform", "translate(29,4)"); avW[f.id] = w; avatar(w, f, 22); });
     rowsP.append("text").attr("x", 60).attr("y", -11).attr("font-size", 15).attr("font-weight", 900).attr("fill", C.ink).text(f => f.name.toUpperCase());
     rowsP.append("text").attr("class", "cnt").attr("x", 60).attr("y", 6).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink2).text(f => `${actCount[f.id]} act${actCount[f.id] === 1 ? "" : "s"} on the bill`);
     rowsP.append("text").attr("class", "song").attr("x", 60).attr("y", 23).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text("");
@@ -5340,7 +5376,7 @@ defineChart({
 // Finale: the crowd launches in arcs into their seats, THANK YOU slams with a shockwave and fireworks, then names and titles fade in.
 // Arriving from the Fest (hand-off), they launch from their spots in the festival crowd; on a jump or in the gallery they rise from below.
 defineChart({
-  num: 16, key: "thanks", name: "Thank You Finale", vtitle: "",
+  num: 16, key: "thanks", name: "Thank You", vtitle: "",
   sub: "",
   caption: "Finale: a big THANK YOU with every friend's avatar wearing the one trinket they earned at the awards (green) or the roast (pink), with the award name underneath.",
   build({ svg }) {

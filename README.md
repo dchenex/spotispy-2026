@@ -41,7 +41,7 @@ Slides with extra presses:
 3. **Artist Race:** a #100 → #1 countdown of the group's most-played artists
 4. **Most Shared:** the songs and artists that connect the group, plus a QR code to our shared playlist (scan it, or click it)
 5. **Awards:** Old/New, Explicit/Clean, Long/Short and Taste Twins. Every #1 wins a trinket they wear for the rest of the show
-6. **Roast:** everyone else gets roasted, with receipts, and earns their trinket
+6. **Roast:** all 15 friends get a gentle, music-only roast with receipts; the 7 without an award earn their trinket here
 7. **Time Machine:** release dates of every song and each person's Listening Age
 8. **Iceberg:** how deep the group goes, from 50M+ monthly listeners down to the abyss
 9. **Taste Map:** older ↔ fresh vs. mainstream ↕ underground
@@ -80,7 +80,7 @@ Every change to the show, oldest first (Pacific time). The full diffs are in the
 
 Times come from the project's file timestamps (Pacific time), so they're approximate to within a few minutes.
 
-**Wed 3 Dec 2026: data, inspiration and the plan**
+**Thu 3 Dec 2026: data, inspiration and the plan**
 
 *Data*
 - **20:41** · Daniel's *Top Songs 2026* playlist pulled: 100 ranked songs.
@@ -150,7 +150,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
   - **Kept as stand-ins:** the chord diagram, adapted from the Music League Fan Map with shared artists in place of votes, and the festival poster, adapted from Instafest with group-computed headliners.
 - **23:00** · Chris and Katherine's playlists pulled.
 
-**Thu 4 Dec 2026: mockups, chart selection and the build**
+**Fri 4 Dec 2026: mockups, chart selection and the build**
 
 *Last friends' data*
 - **07:15 – 07:20** · Chris, Katherine and Lianne's song details finished.
@@ -295,6 +295,11 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 **Sun 6 Dec 2026**
 
 - **11:45** · Hover tooltips now show in presentation mode (they were hidden behind the full-screen layer)
+- 💡 **12:00** · Independent audit: a fresh agent went through every slide and Instagram video looking for errors, mismatched numbers, typos and layout clashes (19 findings)
+- 💡 **12:30** · Same song, different release: 18 songs that appeared under two track IDs (single vs album, remaster, etc.) are now counted as one. Unique songs 1,351 → 1,333; songs on 2+ lists 124 → 133; Most Shared is now a 6-way tie at 4 lists (DAISIES is still the anthem); Daniel's taste twin is now Kelsey
+- **12:30** · Group Wrapped playlist updated to match: the duplicate Backseat single removed and 12 newly shared songs added (113 → 124 songs)
+- **12:40** · Audit fixes: Time Machine award labels on the right people; A–Z sort truly alphabetical; Kevin's award pill readable; pills sized to their text; Network subtitle follows the Friends toggle; Most Shared artist lines no longer cut off; Guess Who and matrix tooltip wording; Rechenna's roast says 11 Ariana songs, matching the Race; Taste Map "Show all" notes how many songs are pinned to the edge; Iceberg Abyss rows clear the ◀ button
+- **13:10** · All 16 Instagram videos re-recorded with the merged numbers
 
 ### Instagram page (`instagram.html`)
 
@@ -311,7 +316,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **5 Dec, 16:00:** video 13 (Network Graph): The Hub and Lone Wolf tags are tied to Hanni and Brett with a pink ring and a stem.
 - **5 Dec, 16:05:** video 16 (Thank You): the small "SpotiSpy 2026" line above the title removed, since the line under it already says it.
 - **5 Dec, 16:10:** video 4 (Most Shared): the finger taps the top artist to list their songs on our lists, then switches to Songs for the group anthem. Video 6 (Roast): the second card flipped is Lianne's.
-- **5 Dec, 16:20:** video 9 (Taste Map) ends on all 1,351 songs at once, shared ones in green. Video 10 (Fingerprint) opens on the whole group's average mix before the pairs.
+- **5 Dec, 16:20:** video 9 (Taste Map) ends on all 1,333 songs at once, shared ones in green. Video 10 (Fingerprint) opens on the whole group's average mix before the pairs.
 - **5 Dec, 16:30:** video 15 (Fest): the finished poster holds for a beat before the finger taps Lianne. Video 16 (Thank You): no faint outline of the title before it slams in.
 - **5 Dec, 16:40:** video 13 (Network Graph): ends by toggling to Friends only, where line thickness shows each pair's taste match.
 - **5 Dec, 16:45:** video 7 retitled Time Machine, matching the deck.
