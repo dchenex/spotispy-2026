@@ -4831,8 +4831,10 @@ defineChart({
     function go(d) { ri = (ri + d + rounds.length) % rounds.length; shown = 0; guessed = new Map(); revealed = false; clues.attr("display", null).attr("opacity", 1); render(true); spShow(true); }
     render(false);
     return {
-      enter: () => { render(true); spShow(PRES.on); },
-      afterMorph: () => spShow(PRES.on),
+      // Daniel: arriving on the slide never starts the music; the first song waits for a press of play on the player.
+      // Later rounds (Next / Prev) still start on their own.
+      enter: () => { render(true); spShow(false); },
+      afterMorph: () => spShow(false),
       reset: () => spStop(),
       prepare: () => { if (revealed) { revealed = false; shown = 0; guessed = new Map(); clues.attr("display", null).attr("opacity", 1); render(false); } },
       rounds,
