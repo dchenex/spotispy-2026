@@ -4514,6 +4514,7 @@ defineChart({
       boxes.push(best.b); return best.b;
     };
     let fBoxes = [];
+    let cur = null; // the clicked friend (null = none)
     const layoutLabels = () => {
       boxes.length = 0; gAL.selectAll("*").remove(); gLab.selectAll("*").remove();
       fBoxes = fn.map(friendBox); boxes.push(...fBoxes);
@@ -4532,8 +4533,8 @@ defineChart({
         g.append("rect").attr("x", b.x).attr("y", b.y).attr("width", w).attr("height", h).attr("rx", h / 2).attr("fill", C.pink).attr("stroke", C.bg).attr("stroke-width", 2);
         g.append("text").attr("x", b.x + w / 2).attr("y", b.y + h / 2).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 900).attr("fill", "#0A0A0C").attr("letter-spacing", ".04em").text(t);
       });
-      // artist names: on hover only (tooltip), no permanent labels
-      an.filter(() => false).forEach(d => { // artist names show on hover only (tooltip)
+      // artist names: hidden until a friend is clicked, then that friend's six most-shared artists (others on hover)
+      an.filter(d => cur !== null && d.fans.some(fc => fc.f === cur)).sort((p, q) => q.k - p.k || q.r - p.r).slice(0, 6).forEach(d => { // names only for the clicked friend's top artists
         const nm = d.a.name, fs = 11, h = fs + 3, g = d.r + 3;
         // real text width (estimates let neighbouring names collide)
         const probe = gAL.append("text").attr("font-size", fs).attr("font-weight", 700).text(nm), w = probe.node().getComputedTextLength() + 6; probe.remove();
@@ -4601,7 +4602,7 @@ defineChart({
       })
       .on("end", () => { layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); });
     fg.call(drag); ag.call(drag).style("cursor", "grab");
-    let mode = "artists", cur = null;
+    let mode = "artists";
     const subEl = slide.select(".subhead"), subArtists = subEl.html(), subFriends = hov("Friends ↔ friends<small>Line thickness = taste match % (each friend's two closest matches, plus every pair at 45%+) · hover a line for the pair</small>");
     htmlCtrl(content, 760, 108, [["artists", "Artists"], ["friends", "Friends only"]], m => {
       mode = m; subEl.html(m === "friends" ? subFriends : subArtists);
@@ -4612,7 +4613,7 @@ defineChart({
     }, "artists");
     const api = {
       update(s) {
-        cur = s;
+        const relabel = s !== cur; cur = s; if (relabel) layoutLabels();
         ln.attr("stroke-opacity", d => s === null ? baseOp(d) : d.f === s ? .8 : .04);
         ag.attr("opacity", d => s === null || d.fans.some(fc => fc.f === s) ? 1 : 0.15);
         gAL.selectAll("text").attr("opacity", d => s === null || d.fans.some(fc => fc.f === s) ? 1 : 0.2);
