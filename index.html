@@ -4615,15 +4615,29 @@ defineChart({
     // Drag is purely local: the force simulation is never restarted (re-heating it made the whole graph contract).
     // Dragging a friend moves it with the pointer and nudges each of its artists by 1/k of the move
     // (k = number of friends sharing that artist), so artists stay near the friends who share them.
-    // Dragging an artist moves only that artist. Released nodes stay where they were dropped.
+    // Neighbours are tugged along slightly (friends who share artists, an artist's fans), so the graph feels elastic.
+    // Released nodes stay where they were dropped.
     const nbrs = new Map(fn.map(d => [d, an.filter(a => a.fans.some(fc => fc.f === d.f.id))]));
     const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const f2n = new Map(fn.map(d => [d.f.id, d]));
+    const a2f = new Map(an.map(a => [a, a.fans.map(fc => f2n.get(fc.f)).filter(Boolean)]));
+    const pals = new Map(fn.map(d => { const c = new Map(); nbrs.get(d).forEach(a => a2f.get(a).forEach(o => { if (o !== d) c.set(o, (c.get(o) || 0) + 1); }));
+      const mx = d3.max([...c.values()]) || 1; return [d, [...c].map(([o, n]) => [o, n / mx])]; }));
     const drag = d3.drag()
       .on("start", () => { tip.hide(); gAL.style("display", "none"); gLab.style("display", "none"); })
       .on("drag", (ev, d) => {
         const nx = cl(ev.x, x0 + d.r, x1 - d.r), ny = cl(ev.y, y0 + d.r, y1 - d.r), dx = nx - d.x, dy = ny - d.y;
         d.x = nx; d.y = ny;
-        if (d.type === "f") nbrs.get(d).forEach(a => { a.x = cl(a.x + dx / a.k, x0 + a.r, x1 - a.r); a.y = cl(a.y + dy / a.k, y0 + a.r, y1 - a.r); });
+        const nudge = (n, k) => { n.x = cl(n.x + dx * k, x0 + n.r, x1 - n.r); n.y = cl(n.y + dy * k, y0 + n.r, y1 - n.r); };
+        if (d.type === "f") {
+          nbrs.get(d).forEach(a => nudge(a, 1 / a.k));
+          // the friends it shares artists with are tugged along a little, more for closer ties
+          pals.get(d).forEach(([o, w]) => nudge(o, .14 * w));
+        } else {
+          // pulling an artist tugs the friends who share it a little, and their other artists a little less
+          const fans = a2f.get(d) || [];
+          fans.forEach(f => { nudge(f, .16 / Math.sqrt(fans.length)); nbrs.get(f).forEach(o => { if (o !== d) nudge(o, .05 / o.k); }); });
+        }
         draw();
       })
       .on("end", () => { layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); });

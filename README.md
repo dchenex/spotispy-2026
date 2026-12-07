@@ -325,6 +325,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:16** · Fix: the corner SpotiSpy 2026 logo on The Crew stays put after the intro title lands on it (it had vanished after the reorder)
 - **21:20** · Instagram video 2 (The Crew) now follows the deck's order: stats first, then the people one by one with a ring of their colour, one shared pulse, and the punchline last; the Tran and Kelsey taps follow
 - **21:24** · Scrolling the website now plays the same entrances as the presentation for The Crew (stats, people, pulse, line) and the Iceberg (breach and splash)
+- **21:26** · Network Graph drag feels elastic: pulling a friend tugs the friends they share artists with a little (more for closer ties); pulling an artist tugs its fans, and their other artists slightly
 
 ### Instagram page (`instagram.html`)
 
