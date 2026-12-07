@@ -5115,12 +5115,13 @@ defineChart({
     const skyR = P.append("rect").attr("class", "bgrect").attr("x", X0).attr("y", Y0).attr("width", PW).attr("height", PH).attr("fill", "url(#festsky)");
     const stars = P.append("g");
     d3.range(30).forEach(i => stars.append("circle").attr("cx", X0 + 8 + ((i * 97) % (PW - 16))).attr("cy", Y0 + 8 + ((i * 53) % 150)).attr("r", (i % 3) * .5 + .6).attr("fill", "#fff").attr("opacity", .5));
+    const sunHalo = P.append("circle").attr("cx", CXP).attr("cy", HZ + 10).attr("r", 80).attr("fill", "url(#festsun)").attr("opacity", 0).attr("pointer-events", "none"); // breathes while the poster idles
     const sunC = P.append("circle").attr("cx", CXP).attr("cy", HZ + 10).attr("r", 62).attr("fill", "url(#festsun)");
     const dunes = P.append("g");
     dunes.append("path").attr("d", `M${X0},${HZ} C ${X0 + 140},${HZ - 24} ${X0 + 260},${HZ + 8} ${X0 + 360},${HZ - 10} S ${X0 + 500},${HZ - 22} ${X0 + PW},${HZ - 4} L${X0 + PW},${Y0 + PH} L${X0},${Y0 + PH} Z`).attr("fill", "#3A1230");
     dunes.append("path").attr("d", `M${X0},${HZ + 36} C ${X0 + 160},${HZ + 12} ${X0 + 300},${HZ + 54} ${X0 + 420},${HZ + 28} S ${X0 + 520},${HZ + 22} ${X0 + PW},${HZ + 34} L${X0 + PW},${Y0 + PH} L${X0},${Y0 + PH} Z`).attr("fill", "#1A0818");
     const palm = (x, base, h, flip = 1, sc = 1) => {
-      const pw = P.append("g"); const pg = pw.append("g").attr("transform", `translate(${x},${base}) scale(${flip * sc},${sc})`);
+      const pw = P.append("g"); const pg = pw.append("g").attr("transform", `translate(${x},${base}) scale(${flip * sc},${sc})`).append("g").attr("class", "sway"); // the inner group rocks about the trunk base
       pg.append("path").attr("d", `M-7,0 C -2,${-h * .4} 10,${-h * .75} 24,${-h} L 30,${-h + 4} C 18,${-h * .72} 8,${-h * .38} 7,0 Z`).attr("fill", "#120612");
       const top = [27, -h];
       [[-150, 95], [-120, 110], [-80, 105], [-35, 90], [5, 100], [40, 85], [-175, 70]].forEach(([deg, len]) => {
@@ -5130,6 +5131,16 @@ defineChart({
       return pw;
     };
     const palms = [palm(X0 + 18, Y0 + PH + 6, 230, 1, .66), palm(X0 + 74, Y0 + PH + 6, 150, 1, .55), palm(X0 + PW - 18, Y0 + PH + 6, 210, -1, .66), palm(X0 + PW - 76, Y0 + PH + 6, 130, -1, .5)];
+    // idle life (Daniel: animate the poster slightly): stars twinkle, palms sway in a light breeze, the sun's halo breathes
+    { const st = stars.selectAll("circle").nodes(), sw = palms.map(p => p.select(".sway")), t0 = performance.now();
+      const idle = d3.timer(() => {
+        if (!document.contains(sunC.node())) { idle.stop(); return; }
+        const t = (performance.now() - t0) / 1000;
+        st.forEach((n, i) => n.setAttribute("opacity", (.45 + .35 * Math.sin(t * (1.1 + (i % 5) * .23) + i * 1.7)).toFixed(3)));
+        sw.forEach((g, i) => g.attr("transform", `rotate(${(1.3 * Math.sin(t * .9 + i * 1.3) + .5 * Math.sin(t * 2.1 + i)).toFixed(3)})`));
+        sunHalo.attr("cy", sunC.attr("cy")).attr("r", +sunC.attr("r") + 16 + 4 * Math.sin(t * 1.4)).attr("opacity", (.16 + .1 * Math.sin(t * 1.4)) * +skyR.attr("opacity"));
+      });
+    }
     // title
     const T = svg.append("g").attr("transform", `translate(${CXP},68)`);
     T.append("text").attr("text-anchor", "middle").attr("font-size", 50).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", "#FFF6E0").attr("class", "halo").style("stroke", "#2E1150").text("SPOTISPY FEST");
