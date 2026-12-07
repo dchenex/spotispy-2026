@@ -5284,7 +5284,7 @@ defineChart({
       rowsP.select("rect.rbg").attr("fill", f => f.id === s ? "#1E1A10" : "#121217");
     }
     // ===== the lineup drop =====
-    // phases: 0 hidden · 1 build (lights, frame, tiers) · 2 waiting for Sat headliner · 3 Sat slam · 4 waiting for Sun · 5 Sun slam · 6 done
+    // phases: 0 hidden · 1 build (lights, frame, tiers) · 2 waiting for the headliners · 5 both slam together · 6 done (4 = only Sunday left, if Esc caught it mid-way)
     // The two headliners follow the build automatically (no extra presses); NEXT mid-reveal finishes the poster.
     let phase = 6, gated = false, gen = 0, armed = false;
     const TT = [];
@@ -5329,7 +5329,7 @@ defineChart({
     function arrive(p) {
       phase = p;
       if (p === 6) return;
-      if (!gated) later(380, () => headline(p === 2 ? 0 : 1));
+      if (!gated) later(380, () => headline(p === 2 ? [0, 1] : [1])); // Daniel: both headliners slam together
       else { // leaving presentation mode while the poster waits for a headliner settles it for the gallery
         const iv = d3.interval(() => { if (!PRES.on) { iv.stop(); snapTo(6); } }, 400); TT.push(iv);
       }
@@ -5411,32 +5411,34 @@ defineChart({
           .transition().duration(220).ease(d3.easeBounceOut).attr("transform", "translate(26,4)");
       });
     }
-    function headline(d) {
-      stopTimersOnly(); phase = d ? 5 : 3;
-      hl.forEach(h => h.attr("filter", null)); // the previous headliner's slam glow must not linger (its clean-up timer was just cancelled)
-      const lg = hl[d], { y, fs } = lg.datum(), cy = y - fs * .36, IMP = 640;
-      // drumroll: the poster dims, the empty slot rumbles, then bursts
+    function headline(ds) { // ds: the days whose headliner slams now ([0, 1] = both at once)
+      stopTimersOnly(); phase = 5;
+      hl.forEach(h => h.attr("filter", null));
+      const IMP = 640;
+      // drumroll: the poster dims, the empty slots rumble, then burst
       dimR.interrupt().transition().duration(320).attr("opacity", .45).transition().delay(IMP - 320).duration(450).attr("opacity", 0);
-      let tr = ph[d].interrupt().attr("opacity", 1).attr("transform", null).transition();
-      [[-3, 1], [3, -1], [-4, 0], [4, 1], [-2, -1], [0, 0]].forEach(([dx, dy]) => { tr = tr.duration(55).attr("transform", `translate(${dx},${dy})`).transition(); });
-      tr.duration(160).ease(d3.easeCubicOut).attr("opacity", 0).attr("transform", about(CXP, cy, 1.5));
-      // the name drops from huge to its slot
-      lg.interrupt().attr("filter", null).attr("opacity", 0).attr("transform", about(CXP, cy, 2.8))
-        .transition().delay(IMP - 300).duration(300).ease(d3.easeQuadIn).attr("opacity", 1).attr("transform", about(CXP, cy, 1));
+      ds.forEach(d => {
+        const lg = hl[d], { y, fs } = lg.datum(), cy = y - fs * .36;
+        let tr = ph[d].interrupt().attr("opacity", 1).attr("transform", null).transition();
+        [[-3, 1], [3, -1], [-4, 0], [4, 1], [-2, -1], [0, 0]].forEach(([dx, dy]) => { tr = tr.duration(55).attr("transform", `translate(${dx},${dy})`).transition(); });
+        tr.duration(160).ease(d3.easeCubicOut).attr("opacity", 0).attr("transform", about(CXP, cy, 1.5));
+        // the name drops from huge to its slot
+        lg.interrupt().attr("filter", null).attr("opacity", 0).attr("transform", about(CXP, cy, 2.8))
+          .transition().delay(IMP - 300).duration(300).ease(d3.easeQuadIn).attr("opacity", 1).attr("transform", about(CXP, cy, 1));
+      });
       later(IMP, () => {
         flash.interrupt().attr("opacity", .75).transition().duration(600).attr("opacity", 0);
         PG.interrupt().attr("transform", null).transition().duration(55).attr("transform", "translate(7,-5)").transition().duration(55).attr("transform", "translate(-6,4)")
           .transition().duration(55).attr("transform", "translate(4,3)").transition().duration(70).attr("transform", "translate(-2,-1)").transition().duration(80).attr("transform", "translate(0,0)");
-        lg.attr("filter", "url(#festglow)");
-        sparks(CXP, cy, lg.node().getBBox().width); confetti(); cheer();
+        ds.forEach(d => { const lg = hl[d], { y, fs } = lg.datum(); lg.attr("filter", "url(#festglow)"); sparks(CXP, y - fs * .36, lg.node().getBBox().width); });
+        confetti(); cheer();
       });
-      later(IMP + 1250, () => lg.attr("filter", null));
-      if (d === 1) later(IMP + 1250, () => hl.forEach(h => h.attr("filter", null)));
-      if (d === 1) guestL().forEach(g => { const { y: gy } = g.datum();
+      later(IMP + 1250, () => hl.forEach(h => h.attr("filter", null)));
+      if (ds.includes(1)) guestL().forEach(g => { const { y: gy } = g.datum();
         g.interrupt().attr("opacity", 0).attr("transform", "translate(0,40)").transition().delay(IMP + 1500).duration(700).ease(d3.easeBackOut.overshoot(1.4)).attr("opacity", 1).attr("transform", "translate(0,0)");
         later(IMP + 1900, () => { flash.interrupt().attr("opacity", .18).transition().duration(400).attr("opacity", 0); g.attr("filter", "url(#festglow)"); sunC.interrupt().transition().duration(300).attr("r", 74).transition().duration(600).attr("r", 62); });
         later(IMP + 2900, () => g.attr("filter", null)); });
-      later(IMP + 700, () => arrive(d ? 6 : 4));
+      later(IMP + 700, () => arrive(ds.includes(1) ? 6 : 4));
     }
     function stopTimersOnly() { gen++; TT.forEach(t => t.stop()); TT.length = 0; }
     hideAll(); phase = 6; snapTo(6); // built settled; entrances hide it first

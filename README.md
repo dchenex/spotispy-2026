@@ -349,6 +349,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:40** · Instagram videos: wording matches the deck (video 2, 6, 8, 10, 14), video 1 gets its page number, and videos 2, 7 and 15 end on settled full frames; all 16 re-recorded
 - **23:55** · Taste Twins: low match % cells fade to near-black so the strong pairs stand out (deck and video 11)
 - **00:05 (Mon 7 Dec)** · Taste match % now weighs the genre mix at 25% (was 15%); Hanni + Kelsey stay the top twins at 96%, Daniel's twin is now Hanni (94%), lowest pair 8%; video 11's low-match tap is now Styles + Katherine (10%). Videos 2, 5 and 10–13 re-recorded
+- **00:20** · Fest: Olivia Dean and Bruno Mars now slam onto the poster at the same moment, one shared flash and confetti burst (deck and video 15)
 
 ### Instagram page (`instagram.html`)
 
