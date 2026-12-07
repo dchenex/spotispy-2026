@@ -1654,6 +1654,7 @@ defineChart({
     function landed() {
       // the stat tiles have been counting up since the hand-off began (prepare), while the title flew into the corner.
       // Then the people, slow and one by one; then one shared pulse; then the declaration lands last.
+      logo.attr("opacity", 1); // the intro title has just landed on it: swap to the real corner logo
       const P0 = 1900, GAP = 130, D = 550, N = FRIENDS.length;
       avs.selectAll("circle.p-bloom").remove();
       avs.insert("circle", ".p-pop").attr("class", "p-bloom").attr("r", AR * .4).attr("fill", "none").attr("stroke", f => f.color).attr("stroke-width", 6).attr("opacity", 0)

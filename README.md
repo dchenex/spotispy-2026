@@ -322,6 +322,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:12** · The Crew, final order: the stats count up while the title flies into the corner, then the people one by one, then the row pulses, and the "Here's everything it says about you" line lands last
 - **21:14** · The Crew: summary line removed (it repeated the tiles); "Here's everything it says about you." moves up to close the slide
 - **21:15** · The Crew: the people reveal runs twice as fast (about 2.4 s for all 15)
+- **21:16** · Fix: the corner SpotiSpy 2026 logo on The Crew stays put after the intro title lands on it (it had vanished after the reorder)
 
 ### Instagram page (`instagram.html`)
 
