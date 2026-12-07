@@ -7,6 +7,8 @@
 
 Brought to you by Daniel Chen.
 
+For what the project is and how it was put together, see [PROJECT.md](PROJECT.md).
+
 ---
 
 ## How to use it
@@ -67,6 +69,7 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 |---|---|
 | `index.html` | The whole show: data, charts and animations in one file |
 | `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
+| `PROJECT.md` | Project overview: the data, how the numbers work, awards and trinkets, how it was built |
 | `preview-3.jpg` | The link-preview image (Fest poster) shown when the link is shared |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
 
@@ -335,6 +338,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:58** · Guess Who: the two-line note is now one line, "Only one of us has this song or artist" (deck and video 14)
 - **22:00** · Guess Who: every quiz song now comes from one of its owner's two biggest genres. Four rounds changed (Brett, Hanni, Jacky, Katherine); the other eleven already qualified and are untouched
 - **22:02** · Guess Who: the 15 quiz songs and their clues are locked in (fixed in the code, so later data or rule changes can't swap them)
+- **22:05** · Added PROJECT.md, a write-up of the whole project
 
 ### Instagram page (`instagram.html`)
 
