@@ -2139,12 +2139,12 @@ defineChart({
 // ---------- 2. MOST-SHARED SONGS ----------
 defineChart({
   num: 4, key: "mostshared", name: "Most Shared", vtitle: "Most Shared",
-  sub: "The artists that connect the group<small>Top 10 by how many friends have them as lead artist in their top 100 · avatars = who has them · click an artist for their songs</small>",
+  sub: "The artists that connect the group<small>Top 10 by friends with them as lead artist · avatars = who has them · click an artist for their songs</small>",
   caption: "The group's 10 most-shared songs (or artists) with avatars of who has each, plus callouts for the group anthem and the most-shared artist; click a row to see each friend's rank.",
   build({ svg, content, slide }) {
     let mode = "artists", rowsSel, cur = [], curRow = null, home = new Map(), off = [], ctrl, waitT = null;
     const SUBS = { artists: ["The artists that connect the group", "who has them"], songs: ["The songs that connect the group", "who has it"] };
-    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have ${mode === "artists" ? "them as lead artist" : "it"} in their top 100 · avatars = ${SUBS[mode][1]} · ${mode === "artists" ? "click an artist for their songs" : "click a row for everyone's rank"}</small>`));
+    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by ${mode === "artists" ? "friends with them as lead artist" : "how many friends have it"} · avatars = ${SUBS[mode][1]} · ${mode === "artists" ? "click an artist for their songs" : "click a row for everyone's rank"}</small>`));
     const cancelWait = () => { if (waitT) { waitT.stop(); waitT = null; } };
     const g = svg.append("g"), gN = svg.append("g"), gP = svg.append("g");
     const songsTop = [...SONG_FANS].sort((a, b) => b[1].length - a[1].length || d3.mean(a[1], i => FRIENDS[i].rankOf.get(a[0])) - d3.mean(b[1], i => FRIENDS[i].rankOf.get(b[0]))).slice(0, 10)
