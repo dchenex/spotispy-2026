@@ -1673,7 +1673,7 @@ defineChart({
 
 // ---------- 3. ARTIST RACE (countdown #100 → #1) ----------
 // Scoring: every song on every list gives EVERY credited artist (song.artists) 1 point: the board counts songs.
-// Ties: best (lowest) rank reached, then A–Z. Call-outs after every 20 ranks (#81, #61, #41, #21, #1).
+// Ties: best (lowest) rank reached, then A–Z. Leaders at every 20 ranks go in the call-out log; only #1 gets the big call-out.
 // Bar color + avatar = the artist's biggest fan so far (most songs; ties: best rank, list order).
 defineChart({
   num: 3, key: "race", name: "Artist Race", vtitle: "Artist Race",
@@ -1961,7 +1961,6 @@ defineChart({
     function advance() {
       const prev = fi >= 0 ? frames[fi] : null;
       fi++; const fr = frames[fi], sd = stepDur(fr.rank), slow = sd > 200;
-      const cp = isCP(fr.rank);
       render(fi, sd, d3.easeLinear);
       rings.filter(f => fr.lit.has(f.id)).interrupt().attr("r", RR + 2).attr("opacity", .95).transition().duration(Math.max(260, Math.min(650, sd * 1.4))).ease(d3.easeCubicOut).attr("r", RR + 7).attr("opacity", 0);
       if (slow && fi < LAST) rankT.attr("fill", C.ink2).transition("tick").duration(Math.min(sd, 500)).attr("fill", "#2E2E38");
@@ -1970,7 +1969,6 @@ defineChart({
         leadT.attr("fill", C.pink).transition("pop").duration(700).attr("fill", fi === LAST ? C.violet : C.ink2);
       }
       if (fi >= LAST) { stop(); celebrate(); callout(1, 250); return; }
-      if (cp) callout(fr.rank, 0); // call-outs pop over the race; the countdown keeps going
       later(advance, sd);
     }
     function restart(delay) { stop(); calm(); renderEmpty(); start(delay); }

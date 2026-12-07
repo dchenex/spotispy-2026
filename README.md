@@ -308,6 +308,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:20** · All 16 Instagram videos re-recorded with the new trinkets
 - **13:22** · Video 16: the friend grid moves up so "Full slides: link below" has room of its own above the bottom edge
 - **20:25** · Artist Race: no more pauses on the call-outs or the slow-down through the top 20; the countdown now speeds up steadily from slow at #100 to fast at #1 (about 20 s in the deck, 10 s in video 3)
+- **20:30** · Artist Race: the pop-up call-outs every 20 songs are gone; only the winner gets one at #1 (the deck's "Every 20 songs" log still fills in)
 
 ### Instagram page (`instagram.html`)
 
