@@ -3404,8 +3404,8 @@ defineChart({
       return fg;
     }
     // underwater silhouette: wider shelf than the tip, bulging out, tapering irregularly to a point near the floor
-    const bodyPts = [[-342, 244], [-372, 262], [-396, 292], [-404, 330], [-388, 362], [-401, 405], [-384, 452], [-394, 498], [-360, 552], [-338, 600], [-276, 640], [-212, 668], [-128, 692], [-62, 706], [28, 717],
-      [86, 700], [158, 676], [236, 640], [300, 601], [348, 556], [380, 505], [398, 452], [386, 402], [402, 352], [390, 302], [362, 268], [336, 244]].map(([dx, y]) => [cx + dx, y, 0]);
+    const bodyPts = [[-302, 244], [-336, 258], [-372, 280], [-396, 306], [-404, 330], [-388, 362], [-401, 405], [-384, 452], [-394, 498], [-360, 552], [-338, 600], [-276, 640], [-212, 668], [-128, 692], [-62, 706], [28, 717],
+      [86, 700], [158, 676], [236, 640], [300, 601], [348, 556], [380, 505], [398, 452], [386, 402], [402, 352], [392, 306], [366, 280], [332, 258], [302, 244]].map(([dx, y]) => [cx + dx, y, 0]);
     const bodyIn = [];
     d3.range(SEA + 26, 712, 48).forEach((y, r) => d3.range(cx - 400 + (r % 2) * 32, cx + 405, 64).forEach(x => {
       const p = [x + (rnd() - .5) * 30, y + (rnd() - .5) * 22, 20 + rnd() * 70]; if (d3.polygonContains(bodyPts, p)) bodyIn.push(p); }));
@@ -3416,7 +3416,7 @@ defineChart({
     defs.append("clipPath").attr("id", uid + "above").append("rect").attr("x", 0).attr("y", -50).attr("width", 1280).attr("height", SEA + 50);
     bodyOuter.attr("clip-path", `url(#${uid}under)`);
     const bodyG = bodyOuter.append("g");
-    facets(bodyG, bodyPts, bodyIn, (m, sh) => { const k = m[1] < 363 ? 0 : m[1] < 482 ? 1 : m[1] < 601 ? 2 : 3; return d3.interpolateRgb(deep[k][1], deep[k][0])(Math.min(1, sh * 1.25)); }, .9, "body").attr("opacity", .94);
+    facets(bodyG, bodyPts, bodyIn, (m, sh) => { const k = m[1] < 363 ? 0 : m[1] < 482 ? 1 : m[1] < 601 ? 2 : 3, c = d3.interpolateRgb(deep[k][1], deep[k][0])(Math.min(1, sh * 1.25)), t = Math.max(0, 1 - (m[1] - SEA) / 70); return t > 0 ? d3.interpolateRgb(c, d3.interpolateRgb("#4F7FA8", "#9CC3E0")(Math.min(1, sh)))(t * .7) : c; }, .9, "body").attr("opacity", .94);
     bodyG.append("path").attr("d", "M" + bodyPts.map(p => p[0] + "," + p[1]).join("L") + "Z").attr("fill", "none").attr("stroke", "#8FCBF2").attr("stroke-opacity", .4).attr("stroke-width", 1.2);
     // the tip: several peaks, kept outside the text envelope (left/right half-planes of the layout triangle)
     const clampOut = ([dx, y, z]) => { const m = hwTip(y) + 3; return [cx + (dx < 0 ? Math.min(dx, -m) : Math.max(dx, m)), y, z]; };
@@ -3430,7 +3430,7 @@ defineChart({
     tipG.append("path").attr("d", "M" + tipPts.map(p => p[0] + "," + p[1]).join("L") + "Z").attr("fill", "none").attr("stroke", "#F4FAFF").attr("stroke-opacity", .6).attr("stroke-width", 1.2);
     // waterline: crisp line, brighter where it meets the ice, with a shimmer
     svg.append("line").attr("x1", 120).attr("x2", 1280).attr("y1", SEA).attr("y2", SEA).attr("stroke", "#7CC4F5").attr("stroke-width", 1.6).attr("stroke-opacity", .85);
-    svg.append("line").attr("x1", cx - 342).attr("x2", cx + 336).attr("y1", SEA).attr("y2", SEA).attr("stroke", "#EAF7FF").attr("stroke-width", 2).attr("stroke-opacity", .75);
+    svg.append("line").attr("x1", cx - 302).attr("x2", cx + 302).attr("y1", SEA).attr("y2", SEA).attr("stroke", "#EAF7FF").attr("stroke-width", 2).attr("stroke-opacity", .75);
     const shim = svg.append("g").attr("stroke", "#BFE6FF").attr("stroke-linecap", "round").attr("fill", "none");
     [[150, 5, 30], [228, 10, 18], [300, 4, 24], [380, 13, 14], [1060, 6, 26], [1140, 11, 18], [1210, 4, 30], [1000, 15, 12], [470, 6, 16], [905, 8, 20]].forEach(([x, dy, w], i) =>
       shim.append("line").attr("x1", x).attr("x2", x + w).attr("y1", SEA + dy).attr("y2", SEA + dy).attr("stroke-width", 1.4).attr("stroke-opacity", .45)
