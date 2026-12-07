@@ -1583,8 +1583,8 @@ defineChart({
     const decl = svg.append("text").attr("x", 692).attr("y", 612).attr("text-anchor", "middle").attr("font-size", 21).attr("font-weight", 800).attr("fill", C.ink);
     const fmtWords = v => v >= 1e9 ? `${(v / 1e9).toFixed(1).replace(/\.0$/, "")} billion` : v >= 1e6 ? `${Math.round(v / 1e6)} million` : d3.format(",")(Math.round(v));
     const dl = `${FRIENDS.length} friends · ${d3.format(",")(all.length)} songs · ${d3.format(",")(allArts.size)} artists · ${Math.round(hours)} hours · ${yrs[1] - yrs[0]} years · ${fmtWords(plays)} plays worldwide`;
-    decl.text(dl);
-    const decl2 = svg.append("text").attr("x", 692).attr("y", 650).attr("text-anchor", "middle").attr("font-size", 26).attr("font-weight", 900).attr("fill", C.pink).text("Here's everything it says about you.");
+    decl.text(dl).attr("display", "none"); // the summary line is redundant with the tiles: hidden
+    const decl2 = svg.append("text").attr("x", 692).attr("y", 628).attr("text-anchor", "middle").attr("font-size", 26).attr("font-weight", 900).attr("fill", C.pink).text("Here's everything it says about you.");
     // ----- entrance -----
     // reveal order builds scale: people → songs → unique → artists → albums → hours → years → data points → global plays (the biggest, last)
     const SEQ = ["people", "songs", "unique", "artists", "albums", "hours", "years", "dp", "plays"];
@@ -1638,7 +1638,7 @@ defineChart({
       clip.attr("x", bb.x - 8).attr("width", 0);
       decl.attr("clip-path", `url(#${clipId})`).attr("opacity", 1);
       clip.transition().delay(TD).duration(560).ease(d3.easeCubicInOut).attr("width", bb.width + 16).on("end", () => decl.attr("clip-path", null));
-      decl2.attr("transform", SC(692, 642, 1.9)).transition().delay(TD + 620).duration(360).ease(d3.easeBackOut.overshoot(2.2)).attr("opacity", 1).attr("transform", SC(692, 642, 1))
+      decl2.attr("transform", SC(692, 620, 1.9)).transition().delay(TD).duration(360).ease(d3.easeBackOut.overshoot(2.2)).attr("opacity", 1).attr("transform", SC(692, 620, 1))
         .on("end", function () { this.removeAttribute("transform"); });
     }
     // gallery / direct entry: roll call, one friend at a time (overshoot pop, name right behind), then the data
