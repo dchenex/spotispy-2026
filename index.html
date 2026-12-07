@@ -4717,7 +4717,7 @@ const fullName = f => f.name;
 defineChart({
   num: 14, key: "guess", name: "Guess Who", vtitle: "Guess Who",
   sub: "Whose song is this?",
-  caption: `${FRIENDS.length}-round party quiz (one per friend): a song only one friend has (no one shares the song or artist) plus three clues: a vague read on their list, something recognisable, then a giveaway fact (never their trinket), revealed one click at a time, avatars to guess with ✓/✗ feedback, then a reveal; next/previous rounds.`,
+  caption: `${FRIENDS.length}-round party quiz (one per friend): a song only one friend has (no one shares the song or artist) plus three clues: a vague read on their list, something recognisable, then the giveaway (the trinket they wear), revealed one click at a time, avatars to guess with ✓/✗ feedback, then a reveal; next/previous rounds.`,
   build({ svg, content }) {
     // ---- one round per person: their highest-ranked song (top 30) that nobody else has, by an artist nobody else has (any credit) ----
     const artsOf = f => new Set(f.songs.flatMap(s => s.artists));
@@ -4805,7 +4805,7 @@ defineChart({
       R.clues = [...picked.map(x => [LV_NAME[x.lv], x.text(R.f), x.type]),
         myT(R.f) ? ["The giveaway", gv.text(R.f), "trinket"] : ["The giveaway", `Their name starts with ${R.f.name[0]}`, "initial"]];
     });
-    // hand-picked clues (Daniel, 6 Dec): clue 1 is a vague read on the list, clue 2 names something recognisable; clue 3 is the giveaway fact (never the trinket)
+    // hand-picked clues (Daniel, 6 Dec): clue 1 is a vague read on the list, clue 2 names something recognisable; clue 3 stays the trinket
     const CURATED = {
       Daniel: ["One of the three most explicit lists in the group", "Top artists: Noah Kahan, underscores and Tiffany Day", "68 of their 100 songs came out this year"],
       Brett: ["More than half their songs came out this year", "Nobody's artists show up less on the rest of our lists", "#1 artist is parasyte (9 songs)"],
@@ -4823,7 +4823,7 @@ defineChart({
       Josh: ["They share the most artists with Hanni", "#1 artist is Justin Bieber (5 songs)", "\"Banana Boat (Day-O)\" is on their list"],
       Chris: ["One of the least mainstream lists in the group", "#1 artist is Couch (11 songs)", "Two movements of Holst's First Suite are on their list"],
     };
-    rounds.forEach(R => { const c = CURATED[R.f.name]; if (c) R.clues = [["The vibe", c[0], "curated"], ["The tell", c[1], "curated"], ["The giveaway", c[2], "curated"]]; }); // no clue mentions a trinket
+    rounds.forEach(R => { const c = CURATED[R.f.name]; if (c) R.clues = [["The vibe", c[0], "curated"], ["The tell", c[1], "curated"], R.clues[R.clues.length - 1]]; }); // clue 3 is always the trinket; clues 1 and 2 never mention it (the third entry in CURATED is unused)
     let ri = 0, shown = 0, guessed = new Map(), revealed = false, spOn = false;
     const left = svg.append("g"), card = svg.append("g"), clues = svg.append("g"), row = svg.append("g"), over = svg.append("g");
     const CX = 440, CY = 150, AVY = 610, avX = i => 692 + (i - (FRIENDS.length - 1) / 2) * 68;
