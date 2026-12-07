@@ -328,6 +328,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:26** · Network Graph drag feels elastic: pulling a friend tugs the friends they share artists with a little (more for closer ties); pulling an artist tugs its fans, and their other artists slightly
 - **21:30** · Video 8 (Iceberg): no Shared-only switch; the finger taps The Abyss, then the card closes and the video ends on the whole iceberg
 - **21:31** · Video 11 (Taste Twins): the second tap is now a low match (Tran + Katherine, 10%) between a strong pair (Lianne + Rechenna, 80%) and the closest (Hanni + Kelsey, 96%)
+- 💡 **21:45** · Guess Who clue audit: the stats-heavy clues (median plays, % singles, average length, "pop up 75×") were too hard, so all 15 rounds now use hand-picked clues. Clue 1 is a vague read on the list ("The vibe"), clue 2 names something recognisable ("The tell"), clue 3 is still the trinket. Video 14 (Kelsey's round) re-recorded
 
 ### Instagram page (`instagram.html`)
 

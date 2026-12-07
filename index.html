@@ -4799,6 +4799,25 @@ defineChart({
       R.clues = [...picked.map(x => [LV_NAME[x.lv], x.text(R.f), x.type]),
         myT(R.f) ? ["The giveaway", gv.text(R.f), "trinket"] : ["The giveaway", `Their name starts with ${R.f.name[0]}`, "initial"]];
     });
+    // hand-picked clues (Daniel, 6 Dec): clue 1 is a vague read on the list, clue 2 names something recognisable; clue 3 stays the trinket
+    const CURATED = {
+      Daniel: ["One of the three most explicit lists in the group", "Top artists: Noah Kahan, underscores and Tiffany Day"],
+      Brett: ["More than half their songs came out this year", "Nobody's artists show up less on the rest of our lists"],
+      Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)"],
+      Hanni: ["A big Noah Kahan fan, but not the biggest", "Their #1 song is a Disney classic"],
+      Styles: ["80 of their 100 songs are on nobody else's list", "Their closest taste match is Jacqulyn"],
+      Lianne: ["One of the three most Pop-heavy lists", "Five songs each by ODESZA and Jay Chou"],
+      Jacky: ["Almost nothing on their list is explicit", "#1 artist is 黃奇斌"],
+      Rechenna: ["More than half their list is one genre", "17 Taylor Swift songs"],
+      Katherine: ["Top three artists: all from one country, not the US", "#1 artist is BAEKHYUN (11 songs)"],
+      Israel: ["They share the most artists with Styles", "#1 artist is CA7RIEL & Paco Amoroso"],
+      Kevin: ["No genre makes up even a quarter of their list", "Oldest song: \"Break Stuff\" by Limp Bizkit (1999)"],
+      Jacqulyn: ["Their oldest song is from the 1950s", "#1 artist is Sabrina Carpenter (7 songs)"],
+      Kelsey: ["15% of their list is Country, Folk & Jazz", "\"Send Me On My Way\" by Rusted Root is on their list"],
+      Josh: ["They share the most artists with Hanni", "#1 artist is Justin Bieber (5 songs)"],
+      Chris: ["One of the least mainstream lists in the group", "#1 artist is Couch (11 songs)"],
+    };
+    rounds.forEach(R => { const c = CURATED[R.f.name]; if (c) R.clues = [["The vibe", c[0], "curated"], ["The tell", c[1], "curated"], R.clues[R.clues.length - 1]]; });
     let ri = 0, shown = 0, guessed = new Map(), revealed = false, spOn = false;
     const left = svg.append("g"), card = svg.append("g"), clues = svg.append("g"), row = svg.append("g"), over = svg.append("g");
     const CX = 440, CY = 150, AVY = 610, avX = i => 692 + (i - (FRIENDS.length - 1) / 2) * 68;
