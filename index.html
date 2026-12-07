@@ -1654,17 +1654,17 @@ defineChart({
     function landed() {
       // the stat tiles have been counting up since the hand-off began (prepare), while the title flew into the corner.
       // Then the people, slow and one by one; then one shared pulse; then the declaration lands last.
-      const P0 = 1900, GAP = 260, D = 1100, N = FRIENDS.length;
+      const P0 = 1900, GAP = 130, D = 550, N = FRIENDS.length;
       avs.selectAll("circle.p-bloom").remove();
       avs.insert("circle", ".p-pop").attr("class", "p-bloom").attr("r", AR * .4).attr("fill", "none").attr("stroke", f => f.color).attr("stroke-width", 6).attr("opacity", 0)
-        .transition().delay((f, i) => P0 + i * GAP).duration(140).attr("opacity", .9)
+        .transition().delay((f, i) => P0 + i * GAP).duration(70).attr("opacity", .9)
         .transition().duration(D).ease(d3.easeCubicOut).attr("r", AR * 2.3).attr("stroke-width", 1).attr("opacity", 0).remove();
       pops.attr("opacity", 0).attr("transform", "translate(0,22) scale(.55)")
         .transition().delay((f, i) => P0 + i * GAP + 60).duration(D).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,-4) scale(1.1)")
-        .transition().duration(420).ease(d3.easeBackOut.overshoot(1.6)).attr("transform", "translate(0,0) scale(1)").on("end", function () { this.removeAttribute("transform"); });
-      names.attr("opacity", 0).attr("transform", "translate(0,8)").transition().delay((f, i) => P0 + i * GAP + D * .7).duration(600).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)")
+        .transition().duration(210).ease(d3.easeBackOut.overshoot(1.6)).attr("transform", "translate(0,0) scale(1)").on("end", function () { this.removeAttribute("transform"); });
+      names.attr("opacity", 0).attr("transform", "translate(0,8)").transition().delay((f, i) => P0 + i * GAP + D * .7).duration(300).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)")
         .on("end", function () { this.removeAttribute("transform"); });
-      const ALL = P0 + (N - 1) * GAP + D + 420;
+      const ALL = P0 + (N - 1) * GAP + D + 210;
       pops.transition("pulse").delay(ALL + 150).duration(160).attr("transform", "scale(1.12)").transition().duration(380).ease(d3.easeBackOut.overshoot(2)).attr("transform", "scale(1)")
         .on("end", function () { this.removeAttribute("transform"); });
       declIn(ALL + 900);
