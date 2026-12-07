@@ -1591,7 +1591,7 @@ defineChart({
     const GHOST = 0.3;                                   // empty tile frames before their number arrives
     const SC = (x, y, k) => `translate(${x},${y}) scale(${k}) translate(${-x},${-y})`;
     const clipId = "p-decl-clip", clip = svg.append("defs").append("clipPath").attr("id", clipId).append("rect").attr("y", 580).attr("height", 50);
-    const stop = () => { [avs, pops, names, tiles, rects, nums, labs, decl, decl2, clip, logo].forEach(s => s.interrupt()); };
+    const stop = () => { [avs, pops, names, tiles, rects, nums, labs, decl, decl2, clip, logo].forEach(s => s.interrupt()); pops.interrupt("pulse"); avs.selectAll("circle.p-bloom").interrupt().remove(); };
     // settled state (what the finished slide looks like), applied instantly
     function settle() {
       stop();
@@ -1646,13 +1646,25 @@ defineChart({
       names.attr("transform", SC(0, AR + 15, .4)).transition().delay((f, i) => i * GAP + 110).duration(300).ease(d3.easeBackOut.overshoot(2)).attr("opacity", 1).attr("transform", SC(0, AR + 15, 1)).on("end", function () { this.removeAttribute("transform"); });
       buildData(FRIENDS.length * GAP + 110);
     }
-    // after a transition: the flying avatars have just landed on the home positions, so the real ones are simply there;
-    // they settle with a small bump, the names pop under them, then the data builds
+    // after the intro hand-off: the people are the last, slow, dramatic beat of the transition. The title has landed in
+    // the corner and the stage is dark; one by one each friend is lit: a ring of their colour blooms out, the avatar rises
+    // out of the dark and swells into place, then the name fades up. When all 15 are in, the whole row pulses once and the data builds.
     function landed() {
       blank();
-      pops.attr("opacity", 1).attr("transform", "scale(1.12)").transition().delay((f, i) => i * 40).duration(320).ease(d3.easeBackOut.overshoot(2)).attr("transform", "scale(1)").on("end", function () { this.removeAttribute("transform"); });
-      names.attr("transform", SC(0, AR + 15, .4)).transition().delay((f, i) => 80 + i * 40).duration(300).ease(d3.easeBackOut.overshoot(2)).attr("opacity", 1).attr("transform", SC(0, AR + 15, 1)).on("end", function () { this.removeAttribute("transform"); });
-      buildData(FRIENDS.length * 40 + 260);
+      const GAP = 260, D = 1100, N = FRIENDS.length;
+      avs.selectAll("circle.p-bloom").remove();
+      avs.insert("circle", ".p-pop").attr("class", "p-bloom").attr("r", AR * .4).attr("fill", "none").attr("stroke", f => f.color).attr("stroke-width", 6).attr("opacity", 0)
+        .transition().delay((f, i) => i * GAP).duration(140).attr("opacity", .9)
+        .transition().duration(D).ease(d3.easeCubicOut).attr("r", AR * 2.3).attr("stroke-width", 1).attr("opacity", 0).remove();
+      pops.attr("opacity", 0).attr("transform", "translate(0,22) scale(.55)")
+        .transition().delay((f, i) => i * GAP + 60).duration(D).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,-4) scale(1.1)")
+        .transition().duration(420).ease(d3.easeBackOut.overshoot(1.6)).attr("transform", "translate(0,0) scale(1)").on("end", function () { this.removeAttribute("transform"); });
+      names.attr("transform", "translate(0,8)").transition().delay((f, i) => i * GAP + D * .7).duration(600).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)")
+        .on("end", function () { this.removeAttribute("transform"); });
+      const ALL = (N - 1) * GAP + D + 420; // everyone is in: one shared pulse, then the numbers
+      pops.transition("pulse").delay(ALL + 150).duration(160).attr("transform", "scale(1.12)").transition().duration(380).ease(d3.easeBackOut.overshoot(2)).attr("transform", "scale(1)")
+        .on("end", function () { this.removeAttribute("transform"); });
+      buildData(ALL + 700);
     }
     return {
       enter: rollCall,
