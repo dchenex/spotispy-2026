@@ -4723,8 +4723,14 @@ defineChart({
     const artsOf = f => new Set(f.songs.flatMap(s => s.artists));
     const ARTS = FRIENDS.map(artsOf);
     const soleSong = (f, s) => SONG_FANS.get(s).length === 1 && s.artists.every(a => FRIENDS.every(o => o === f || !ARTS[o.id].has(a)));
+    // no international songs as the quiz song: a K-pop, Mandopop or other non-English pick gives its owner away on sight.
+    // An artist counts as international if any of their songs is tagged International or the name/title isn't in Latin script.
+    const nonLatin = t => /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(t);
+    const intlSong = s => (s.genres || []).includes("International") || nonLatin(s.title) || s.artists.some(a => nonLatin(a.name));
+    const INTL_ART = new Set(FRIENDS.flatMap(f => f.songs.filter(intlSong).flatMap(s => s.artists)));
+    const plain = s => !intlSong(s) && !s.artists.some(a => INTL_ART.has(a));
     const rounds = FRIENDS.map(f => {
-      let s = f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
+      let s = f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
       if (!s) { s = f.songs.find(x => soleSong(f, x)); ext = true; console.warn(`[guess] ${f.name}: no unique song in the top 30; using #${s ? f.rankOf.get(s) : "?"}`); }
       return { f, s: s || f.songs[0], ext };
     });
