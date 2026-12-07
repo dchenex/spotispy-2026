@@ -331,6 +331,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - 💡 **21:45** · Guess Who clue audit: the stats-heavy clues (median plays, % singles, average length, "pop up 75×") were too hard, so all 15 rounds now use hand-picked clues. Clue 1 is a vague read on the list ("The vibe"), clue 2 names something recognisable ("The tell"), clue 3 is still the trinket. Video 14 (Kelsey's round) re-recorded
 - **21:50** · Guess Who: no international songs as the quiz song (they give the owner away on sight). Three rounds changed: Hanni → "Life Will Be" (Cleo Sol), Jacky → "All By Myself" (Eric Carmen), Katherine → "Drop a Pin" (Sylo)
 - **21:55** · Guess Who: clue 3 is the trinket again ("This person is wearing the…"); clues 1 and 2 never mention a trinket. Video 14 re-recorded
+- **21:57** · Guess Who: Kevin's quiz song changed from Yiruma's "River Flows In You" to "Breathing" by FLOTE
 
 ### Instagram page (`instagram.html`)
 

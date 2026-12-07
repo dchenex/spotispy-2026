@@ -4728,7 +4728,8 @@ defineChart({
     const nonLatin = t => /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(t);
     const intlSong = s => (s.genres || []).includes("International") || nonLatin(s.title) || s.artists.some(a => nonLatin(a.name));
     const INTL_ART = new Set(FRIENDS.flatMap(f => f.songs.filter(intlSong).flatMap(s => s.artists)));
-    const plain = s => !intlSong(s) && !s.artists.some(a => INTL_ART.has(a));
+    const SKIP = new Set(["River Flows In You"]); // Daniel: not Kevin's Yiruma piece
+    const plain = s => !intlSong(s) && !s.artists.some(a => INTL_ART.has(a)) && !SKIP.has(s.title);
     const rounds = FRIENDS.map(f => {
       let s = f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
       if (!s) { s = f.songs.find(x => soleSong(f, x)); ext = true; console.warn(`[guess] ${f.name}: no unique song in the top 30; using #${s ? f.rankOf.get(s) : "?"}`); }
