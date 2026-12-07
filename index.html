@@ -4732,11 +4732,29 @@ defineChart({
       "Circle of Life", 'The Bare Necessities - From "The Jungle Book" Soundtrack', // Disney would give Hanni away (her roast and clue 2)
       "You (feat. UMI)"]); // Fujii Kaze is a J-pop artist: too close to an international pick for Katherine
     const plain = s => !intlSong(s) && !s.artists.some(a => INTL_ART.has(a)) && !SKIP.has(s.title);
+    // LOCKED (Daniel, 6 Dec): the 15 quiz songs are final. The rules below only apply if a locked song ever goes missing.
+    const LOCKED = {
+      Brett: "7u933rjUnJno27moJUUWed", // BillyThEH3ro — thayerperiod, polearm, Wonder XO,
+      Chris: "1JQPlIY2hhk9L2j1gTe1F4", // Lullaby for Ludvig — Josh Nelson,
+      Daniel: "6J634TZ2oCHjSwd13yuKHZ", // bbbackboard — tsubi club,
+      Hanni: "4hObp5bmIJ3PP3cKA9K9GY", // Don't Worry Be Happy — Bobby McFerrin,
+      Israel: "6BlEdTeWLngROHBvh1rWaJ", // Cicada — Good Kid,
+      Jacky: "3GQEjabjAKgBNDz1FMLeTD", // Could Be Us — Great Good Fine Ok, Emily Burns,
+      Jacqulyn: "0Bn1DSXfisvfKjGUwI6rzW", // Oceans (Where Feet May Fail) — Hillsong UNITED, TAYA,
+      Josh: "0aXMRNwk58ShCQWaWgWSml", // harvest sky — Oklou,
+      Katherine: "75TDPu9k7Yv3IovdYaNCwk", // Cooks — Still Woozy,
+      Kelsey: "6VXIZWHmdOTHIFhsSkYFgQ", // When A Good Man Cries — CMAT,
+      Kevin: "3PywcB0OJUvaV93b8Soe8j", // Breathing — FLOTE,
+      Lianne: "0VzPw4zhweEGCCI3VqutdV", // Enter The World — Juelz, JAWNS,
+      Rechenna: "6vDVu9IM9s8L8XMQ1c1Yti", // bittersweet — Madison Beer,
+      Styles: "4gM6AHXp4h8aj5482znmYz", // LOOK OUT FOR ME — Turnstile,
+      Tran: "5Pj5zrq2nbKcAekH1AxbrO", // Lady — Kenny Rogers
+    };
     const rounds = FRIENDS.map(f => {
       // the song must come from one of the person's two biggest genres (so it sounds like them), highest-ranked first
       const top2 = d3.range(GENRES.length).sort((i, j) => f.genreShare[j] - f.genreShare[i]).slice(0, 2).map(i => GENRES[i]);
       const onGenre = x => (x.genres || []).some(g => top2.includes(g));
-      let s = f.songs.find(x => soleSong(f, x) && plain(x) && onGenre(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
+      let s = f.songs.find(x => x.sid === LOCKED[f.name]) || f.songs.find(x => soleSong(f, x) && plain(x) && onGenre(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
       if (!s) { s = f.songs.find(x => soleSong(f, x)); ext = true; console.warn(`[guess] ${f.name}: no unique song in the top 30; using #${s ? f.rankOf.get(s) : "?"}`); }
       return { f, s: s || f.songs[0], ext };
     });

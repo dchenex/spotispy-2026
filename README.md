@@ -334,6 +334,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:57** · Guess Who: Kevin's quiz song changed from Yiruma's "River Flows In You" to "Breathing" by FLOTE
 - **21:58** · Guess Who: the two-line note is now one line, "Only one of us has this song or artist" (deck and video 14)
 - **22:00** · Guess Who: every quiz song now comes from one of its owner's two biggest genres. Four rounds changed (Brett, Hanni, Jacky, Katherine); the other eleven already qualified and are untouched
+- **22:02** · Guess Who: the 15 quiz songs and their clues are locked in (fixed in the code, so later data or rule changes can't swap them)
 
 ### Instagram page (`instagram.html`)
 
