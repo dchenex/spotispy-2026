@@ -1728,13 +1728,12 @@ defineChart({
     teaser.append("text").attr("text-anchor", "middle").attr("y", 26).attr("font-size", 40).attr("font-weight", 900).attr("fill", C.ink).text("Who takes #1?");
     teaser.append("text").attr("text-anchor", "middle").attr("y", 58).attr("font-size", 13).attr("font-weight", 600).attr("fill", C.ink2).text("Counting down from everyone's #100");
     const keyG = svg.append("g").attr("transform", "translate(1080,150)");
-    keyG.append("text").attr("x", 0).attr("y", -14).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("EVERY 20 SONGS");
-    const chips = keyG.selectAll("g.chip").data(cpData).join("g").attr("class", "chip").attr("transform", (d, i) => `translate(0,${i * 38})`);
+        const chips = keyG.selectAll("g.chip").data(cpData).join("g").attr("class", "chip").attr("display", "none") /* every-20 log removed from view */.attr("transform", (d, i) => `translate(0,${i * 38})`);
     chips.append("rect").attr("width", 172).attr("height", 30).attr("rx", 8).attr("fill", "#15151B").attr("stroke", "#2A2A33");
     chips.append("text").attr("x", 10).attr("y", 20).attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).text(d => d.r === 1 ? "#1" : `#${d.r}`);
     const chipNm = chips.append("text").attr("class", "cnm").attr("x", 46).attr("y", 20).attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink);
     const chipV = chips.append("text").attr("class", "cv").attr("x", 162).attr("y", 20).attr("text-anchor", "end").attr("font-size", 13).attr("font-weight", 900).attr("fill", C.violet);
-    const note = keyG.append("text").attr("y", 5 * 38 + 10).attr("font-size", 10.5).attr("font-weight", 700).attr("fill", C.ink2);
+    const note = keyG.append("text").attr("y", 168).attr("font-size", 10.5).attr("font-weight", 700).attr("fill", C.ink2);
     ["1 song = 1 point for every credited", "artist on it (features too).", "Ties: best rank, then A–Z."].forEach((l, i) => note.append("tspan").attr("x", 0).attr("dy", i ? 15 : 0).text(l));
     // show the checkpoints already passed at rank `rank` (null = none)
     function setChips(rank) {
@@ -1748,8 +1747,8 @@ defineChart({
     const rankT = svg.append("text").attr("x", 1240).attr("y", 640).attr("text-anchor", "end").attr("font-size", 92).attr("font-weight", 900).attr("fill", "#2E2E38");
     const leadT = svg.append("text").attr("x", 1240).attr("y", 664).attr("text-anchor", "end").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink2);
     // roster: one home avatar per friend, with the points they have given to the artists currently on the board
-    const RR = 13, RCOLS = 5, rosX = i => 1096 + (i % RCOLS) * 32, rosY = i => 422 + Math.floor(i / RCOLS) * 41;
-    svg.append("text").attr("x", 1080).attr("y", 402).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("SONGS ON THE BOARD");
+    const RR = 13, RCOLS = 5, rosX = i => 1096 + (i % RCOLS) * 32, rosY = i => 156 + Math.floor(i / RCOLS) * 41;
+    svg.append("text").attr("x", 1080).attr("y", 136).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("SONGS ON THE BOARD");
     const ros = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("transform", (f, i) => `translate(${rosX(i)},${rosY(i)})`);
     const pops = ros.append("g");
     const rings = pops.append("circle").attr("r", RR + 2).attr("fill", "none").attr("stroke", f => f.color).attr("stroke-width", 2.5).attr("opacity", 0).attr("pointer-events", "none");
