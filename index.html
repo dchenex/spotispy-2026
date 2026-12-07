@@ -4728,10 +4728,15 @@ defineChart({
     const nonLatin = t => /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(t);
     const intlSong = s => (s.genres || []).includes("International") || nonLatin(s.title) || s.artists.some(a => nonLatin(a.name));
     const INTL_ART = new Set(FRIENDS.flatMap(f => f.songs.filter(intlSong).flatMap(s => s.artists)));
-    const SKIP = new Set(["River Flows In You"]); // Daniel: not Kevin's Yiruma piece
+    const SKIP = new Set(["River Flows In You", // Daniel: not Kevin's Yiruma piece
+      "Circle of Life", 'The Bare Necessities - From "The Jungle Book" Soundtrack', // Disney would give Hanni away (her roast and clue 2)
+      "You (feat. UMI)"]); // Fujii Kaze is a J-pop artist: too close to an international pick for Katherine
     const plain = s => !intlSong(s) && !s.artists.some(a => INTL_ART.has(a)) && !SKIP.has(s.title);
     const rounds = FRIENDS.map(f => {
-      let s = f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
+      // the song must come from one of the person's two biggest genres (so it sounds like them), highest-ranked first
+      const top2 = d3.range(GENRES.length).sort((i, j) => f.genreShare[j] - f.genreShare[i]).slice(0, 2).map(i => GENRES[i]);
+      const onGenre = x => (x.genres || []).some(g => top2.includes(g));
+      let s = f.songs.find(x => soleSong(f, x) && plain(x) && onGenre(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x) && plain(x)) || f.songs.slice(0, 30).find(x => soleSong(f, x)), ext = false;
       if (!s) { s = f.songs.find(x => soleSong(f, x)); ext = true; console.warn(`[guess] ${f.name}: no unique song in the top 30; using #${s ? f.rankOf.get(s) : "?"}`); }
       return { f, s: s || f.songs[0], ext };
     });

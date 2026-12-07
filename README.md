@@ -333,6 +333,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:55** · Guess Who: clue 3 is the trinket again ("This person is wearing the…"); clues 1 and 2 never mention a trinket. Video 14 re-recorded
 - **21:57** · Guess Who: Kevin's quiz song changed from Yiruma's "River Flows In You" to "Breathing" by FLOTE
 - **21:58** · Guess Who: the two-line note is now one line, "Only one of us has this song or artist" (deck and video 14)
+- **22:00** · Guess Who: every quiz song now comes from one of its owner's two biggest genres. Four rounds changed (Brett, Hanni, Jacky, Katherine); the other eleven already qualified and are untouched
 
 ### Instagram page (`instagram.html`)
 
