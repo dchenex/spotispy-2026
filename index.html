@@ -1365,7 +1365,7 @@ function tkFlourish(a, t, r) {
 
 // ---- shared helpers from charts1.js ----
 // ===== CHARTS: matrix, network, taste map, radar, time machine =====
-const HEAT = d3.scaleLinear().domain([0, 35, 70, 100]).range(["#0C1A11", "#0F6B32", "#1DB954", "#E3FFEC"]).interpolate(d3.interpolateRgb).clamp(true);
+const HEAT = d3.scaleLinear().domain([0, 25, 45, 70, 100]).range(["#070D09", "#0D2E18", "#12783A", "#1DB954", "#E3FFEC"]) // low matches stay near-black so the strong pairs pop.interpolate(d3.interpolateRgb).clamp(true);
 function panelTitle(g, x, y, t) { return g.append("text").attr("class", "panel-title").attr("x", x).attr("y", y).text(t); }
 function htmlCtrl(content, left, top, items, onPick, initial) {
   const box = content.append("div").attr("class", "ctrl").style("left", left + "px").style("top", top + "px");

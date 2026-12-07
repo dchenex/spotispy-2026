@@ -347,6 +347,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:15** · Breakage fixes: pressing Esc mid-transition leaves both slides intact; the page counter stays out of the way over buttons and sliders; selections and tooltips clear on slide change; the Artist Race no longer flickers new bars or drifts on fast scrubs; Guess Who steps clue by clue with the keyboard; the trophy case wraps five per row
 - **23:30** · Smaller fixes: "lead artist" wording on Most Shared and the Network panel; Artist Race "Songs on the board" counts each song once; ties shown as ties (Awards =2, Tran's 44% twins, the two most-different pairs, Iceberg picks on several lists); Iceberg names outlined for contrast; phone arrows move below the slide when held upright; tap hints in capitals say TAP; Taste Map range is exactly 30K–5B; clicking an Awards tab while presenting waits on the question; matrix tooltips and credits tidied
 - **23:40** · Instagram videos: wording matches the deck (video 2, 6, 8, 10, 14), video 1 gets its page number, and videos 2, 7 and 15 end on settled full frames; all 16 re-recorded
+- **23:55** · Taste Twins: low match % cells fade to near-black so the strong pairs stand out (deck and video 11)
 
 ### Instagram page (`instagram.html`)
 
