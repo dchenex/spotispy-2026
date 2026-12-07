@@ -4843,8 +4843,7 @@ defineChart({
       card.attr("transform", `translate(${CX},${CY})`).attr("opacity", 1).attr("display", spOn ? "none" : null); // the Spotify player replaces the drawn tile + title
       left.append("text").attr("x", 150).attr("y", 150).attr("font-size", 13).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("ROUND");
       left.append("text").attr("x", 150).attr("y", 200).attr("font-size", 54).attr("font-weight", 900).attr("fill", C.violet).text(`${ri + 1}`).append("tspan").attr("font-size", 22).attr("fill", C.ink3).text(` / ${rounds.length}`);
-      left.append("text").attr("x", 150).attr("y", 250).attr("font-size", 12).attr("fill", C.ink2).text("Only one of us has this.");
-      left.append("text").attr("x", 150).attr("y", 268).attr("font-size", 12).attr("fill", C.ink2).text("Not the song, not the artist.");
+      left.append("text").attr("x", 150).attr("y", 250).attr("font-size", 12).attr("fill", C.ink2).text("Only one of us has this song or artist");
       const cg = card.append("g").attr("class", "cardinner");
       cover(cg.append("g"), R.s);
       cg.append("text").attr("y", 266).attr("font-size", 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(R.s.title, 22));

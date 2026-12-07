@@ -332,6 +332,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:50** · Guess Who: no international songs as the quiz song (they give the owner away on sight). Three rounds changed: Hanni → "Life Will Be" (Cleo Sol), Jacky → "All By Myself" (Eric Carmen), Katherine → "Drop a Pin" (Sylo)
 - **21:55** · Guess Who: clue 3 is the trinket again ("This person is wearing the…"); clues 1 and 2 never mention a trinket. Video 14 re-recorded
 - **21:57** · Guess Who: Kevin's quiz song changed from Yiruma's "River Flows In You" to "Breathing" by FLOTE
+- **21:58** · Guess Who: the two-line note is now one line, "Only one of us has this song or artist" (deck and video 14)
 
 ### Instagram page (`instagram.html`)
 
