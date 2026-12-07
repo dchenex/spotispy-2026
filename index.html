@@ -197,19 +197,21 @@ ARTISTS.forEach(a => { const c = d3.rollup(a.songs, v => d3.sum(v, s => 1 / s.ge
 FRIENDS.forEach((f, i) => { f.songs = REAL.people[i].songs.map(id => SNG.get(id)); });
 // ---- one recording, several releases ----
 // Spotify gives the same recording a new track ID on each release (single, album, compilation). Two tracks count as the same song
-// when they have the same lead artist, the same title (ignoring "(feat. …)"-style brackets), lengths within 2 s and play counts
+// when they share a credited artist (not necessarily the first one: "Under the Sea" is credited to Alan Menken on one
+// release and Samuel E. Wright on another), the same title (ignoring "(feat. …)"-style brackets), lengths within 2 s and play counts
 // within 1% (Spotify pools plays across a recording's releases). Remixes, edits and different versions differ in length or plays,
 // so they stay separate. Each friend keeps their own release for their personal stats; s.key is the shared identity used whenever
 // songs are compared between friends.
 {
   const norm = t => t.normalize("NFKC").toLowerCase().replace(/\s*[([].*?[)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const fanCount = new Map(); FRIENDS.forEach(f => f.songs.forEach(s => fanCount.set(s, (fanCount.get(s) || 0) + 1)));
-  const groups = d3.group(SONGS, s => norm(s.title) + "|" + s.artist.id);
+  const groups = d3.group(SONGS, s => norm(s.title));
+  const shareArtist = (a, b) => a.artists.some(x => b.artists.includes(x));
   SONGS.forEach(s => s.key = s);
   groups.forEach(list => {
     const left = list.slice();
     while (left.length > 1) {
-      const a = left.shift(), same = left.filter(b => Math.abs(b.length - a.length) <= 2 && Math.abs(b.plays - a.plays) <= .01 * Math.max(a.plays, b.plays));
+      const a = left.shift(), same = left.filter(b => shareArtist(a, b) && Math.abs(b.length - a.length) <= 2 && Math.abs(b.plays - a.plays) <= .01 * Math.max(a.plays, b.plays));
       if (!same.length) continue;
       const grp = [a, ...same];
       // the shared identity is the release most friends picked (ties: the earliest release)
@@ -220,6 +222,10 @@ FRIENDS.forEach((f, i) => { f.songs = REAL.people[i].songs.map(id => SNG.get(id)
   });
 }
 const VARIANTS = s => s.key.variants || [s];
+// Guess Who quiz artists whose names would give a round away if an earlier slide showed them (Daniel, 6 Dec).
+// Earlier slides skip these artists wherever they list names (award receipts, iceberg names, roast text is written around them).
+const QUIZ_HIDE = new Set(["Kenny Rogers", "Juelz", "Josh Nelson"]);
+const quizHidden = s => s.artists.some(a => QUIZ_HIDE.has(a.name));
 FRIENDS.forEach(f => {
   // rankOf answers for every release of a recording, so "does B have A's song?" works whichever release each of them saved
   f.rankOf = new Map();
@@ -277,6 +283,8 @@ for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const p = pairStat
   const cmax = d3.max(PAIRS, p => p.score);
   PAIRS.forEach(p => p.pct = Math.round(96 * p.score / cmax)); }
 FRIENDS.forEach(f => { f.twin = d3.greatest(d3.range(N).filter(j => j !== f.id), j => MATCH[f.id][j].pct); });
+// ties at the shown (rounded) % name everyone tied, e.g. Tran's best is 44% with both Jacqulyn and Lianne
+FRIENDS.forEach(f => { f.twins = d3.range(N).filter(j => j !== f.id && MATCH[f.id][j].pct === MATCH[f.id][f.twin].pct); f.twinName = f.twins.map(j => FRIENDS[j].name).join(" & "); });
 
 // hierarchical (average-linkage) leaf order for the matrix
 function clusterOrder() {
@@ -339,7 +347,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // ---- touch devices (phones/tablets): tap instead of hover ----
 const IS_TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
 if (IS_TOUCH) document.documentElement.classList.add("touch");
-const hov = s => IS_TOUCH ? String(s).replace(/\bHover\b/g, "Tap").replace(/\bhover\b/g, "tap").replace(/\bClick\b/g, "Tap").replace(/\bclick\b/g, "tap") : s;
+const hov = s => IS_TOUCH ? String(s).replace(/\bHover\b/g, "Tap").replace(/\bhover\b/g, "tap").replace(/\bClick\b/g, "Tap").replace(/\bclick\b/g, "tap").replace(/\bHOVER\b/g, "TAP").replace(/\bCLICK\b/g, "TAP") : s;
 
 // ---- tooltip ----
 const tipEl = document.getElementById("tip");
@@ -383,7 +391,7 @@ function avatar(g, f, r, opts = {}) {
   return a;
 }
 function friendTip(f) {
-  return `<b style="color:${f.color}">${f.name}</b><br><span class="muted">Median song plays</span> ${fmtN(f.medPlays)}<br><span class="muted">Median release</span> ${Math.floor(f.medYear)}<br><span class="muted">Explicit</span> ${pct(f.expShare)} · <span class="muted">Singles</span> ${pct(f.singleShare)}<br><span class="muted">Taste twin</span> ${FRIENDS[f.twin].name} (${MATCH[f.id][f.twin].pct}%)${(TRINKETS.get(f.id) || []).length ? `<br><span class="muted">Awards</span> ${TRINKETS.get(f.id).map(x => x.award).filter((v, i, a) => a.indexOf(v) === i).join(", ")}` : ""}<br><span class="k">click to highlight</span>`;
+  return `<b style="color:${f.color}">${f.name}</b><br><span class="muted">Median song plays</span> ${fmtN(f.medPlays)}<br><span class="muted">Median release</span> ${Math.floor(f.medYear)}<br><span class="muted">Explicit</span> ${pct(f.expShare)} · <span class="muted">Singles</span> ${pct(f.singleShare)}<br><span class="muted">Taste twin</span> ${f.twinName} (${MATCH[f.id][f.twin].pct}%)${(TRINKETS.get(f.id) || []).length ? `<br><span class="muted">Awards</span> ${TRINKETS.get(f.id).map(x => x.award).filter((v, i, a) => a.indexOf(v) === i).join(", ")}` : ""}<br><span class="k">click to highlight</span>`;
 }
 
 // ---- friend bar (sticky) ----
@@ -483,7 +491,7 @@ const PRES = { on: false, i: 0, busy: false };
   const pager = ov.append("div").attr("id", "pager").style("position", "absolute").style("left", "50%").style("bottom", "12px").style("transform", "translateX(-50%)")
     .style("display", "flex").style("gap", "6px").style("align-items", "center").style("z-index", 60);
   const pills = pager.selectAll("button").data(PRES_ORDER).join("button")
-    .attr("title", k => { const d = CHARTS.find(c => c.key === k); return d ? `#${d.num} ${d.name}` : k; })
+    .on("mouseenter.title", function (ev, k) { const d = CHARTS.find(c => c.key === k); this.title = d ? `#${d.num} ${d.name}` : k; }) // named once the charts exist
     .text((k, i) => i + 1)
     .style("font", "800 12px Montserrat, Arial").style("min-width", "28px").style("height", "28px").style("padding", "0 6px")
     .style("border-radius", "14px").style("border", "1px solid #2A2A33").style("background", "#121217").style("color", C.ink2).style("cursor", "pointer")
@@ -494,7 +502,9 @@ const PRES = { on: false, i: 0, busy: false };
   let navOn = false;
   window.addEventListener("mousemove", ev => {
     if (!PRES.on) return;
-    const want = ev.clientY > innerHeight - 90 && Math.abs(ev.clientX - innerWidth / 2) < 420;
+    // never over a slide's own controls (the Artist Race scrubber sits in this zone): clicks must reach the slide
+    const overCtrl = document.elementsFromPoint(ev.clientX, ev.clientY).some(el => stage.node().contains(el) && (el.tagName === "INPUT" || el.tagName === "BUTTON" || el.tagName === "SELECT"));
+    const want = ev.clientY > innerHeight - 90 && Math.abs(ev.clientX - innerWidth / 2) < 420 && !overCtrl;
     if (want === navOn) return; navOn = want;
     navBits.forEach(b => b.style("opacity", want ? 1 : 0).style("pointer-events", want ? "auto" : "none"));
   });
@@ -517,8 +527,10 @@ const PRES = { on: false, i: 0, busy: false };
     stage.style("transform", `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`);
     if (IS_TOUCH) { // centre each arrow in its side margin; with no margin (taller screens) they hug the edges, translucent
       const m = (innerWidth - W * s) / 2, cx = Math.max(22, m / 2);
-      ov.select(".hud-prev").style("left", (cx - 20) + "px").classed("over", m < 44);
-      ov.select(".hud-next").style("right", (cx - 20) + "px").classed("over", m < 44);
+      // portrait phones have no side margin but a tall bottom one: drop the arrows below the slide, off the content
+      const mb = (innerHeight - H * s) / 2, low = m < 44 && mb >= 56;
+      ov.select(".hud-prev").style("left", low ? "24px" : (cx - 20) + "px").style("top", low ? (innerHeight - mb / 2) + "px" : null).classed("over", m < 44 && !low);
+      ov.select(".hud-next").style("right", low ? "24px" : (cx - 20) + "px").style("top", low ? (innerHeight - mb / 2) + "px" : null).classed("over", m < 44 && !low);
       ov.select(".hud-esc").style("right", (cx - 16) + "px");
     }
   };
@@ -535,13 +547,24 @@ const PRES = { on: false, i: 0, busy: false };
     // keyboard hint: only while the show sits on its opening slide (bottom-left, clear of the side titles)
     hint.style("opacity", PRES.i === 0 ? 1 : 0); clearTimeout(PRES.hintT); PRES.hintT = setTimeout(() => hint.style("opacity", 0), 6000);
   }
+  // the slides the current transition is touching: if the show is closed mid-transition they get cleaned up
+  const INV = new Set();
+  // stop every d3 transition (any name) on a slide and everything inside it
+  function killAll(root) {
+    [root, ...root.querySelectorAll("*")].forEach(n => { if (n.__transition) Object.values(n.__transition).forEach(s => d3.select(n).interrupt(s.name)); });
+  }
   function exit() {
     if (!PRES.on) return;
+    const mid = PRES.busy; // closed in the middle of a transition (or a slide's own entrance)
     clearTT();
     PRES.on = false; ov.style("display", "none"); document.body.style.overflow = null;
     document.body.appendChild(tipEl); tip.hide();
     morph.selectAll("*").interrupt().remove();
     CHARTS.forEach(d => { unplace(d); d.content.interrupt().style("opacity", 1).style("transform", null); d3.select(d.slide).select(".vtitle").interrupt().style("translate", null).style("opacity", null); d3.select(d.slide).select(".subhead").interrupt().style("opacity", null).style("translate", null); });
+    // a transition cut short leaves its slides half-built (hidden names, sunk dots, a dimmed matrix): settle them for scroll mode.
+    // Slides with a reset() snap to their finished state; the rest replay their own entrance.
+    if (mid) INV.forEach(d => { killAll(d.slide); d.content.style("opacity", 1).style("transform", null); if (d.api.reset) d.api.reset(); else if (d.api.enter) d.api.enter(); });
+    INV.clear();
     scaleSlides(); current = null; PRES.busy = false;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
@@ -564,6 +587,9 @@ const PRES = { on: false, i: 0, busy: false };
   function show(i, from, direct) {
     const def = byKey(PRES_ORDER[i]);
     markPager(i); if (i !== 0) hint.style("opacity", 0);
+    // a new slide starts clean: no tooltip left over from the last one, no friend still highlighted from an earlier click
+    tip.hide(); if (SEL !== null) toggleSel(SEL);
+    INV.clear(); INV.add(def); if (from) INV.add(from);
     prog.text(`${i + 1} / ${PRES_ORDER.length} · #${def.num} ${def.name.toUpperCase()}`);
     const kinds = !direct && from && MORPHS[from.key + ">" + def.key];
     current = def;
@@ -1555,13 +1581,13 @@ defineChart({
       const FS2 = 36, yb = 60, m = svg.append("text").attr("font-size", FS2).attr("font-weight", 900).attr("opacity", 0);
       const wOf = t => { m.text(t); return m.node().getComputedTextLength(); };
       const wSP = wOf("SP"), wT = wOf("TISPY"), wY = wOf("2026"), r = FS2 * 0.355, gap = 3; m.remove();
-      let x = 1244 - (wSP + gap + 2 * r + gap + wT + 8 + wY);
+      let x = 1244 - (wSP + gap + 2 * r + gap + wT + 14 + wY);
       logo.append("text").attr("x", x).attr("y", yb).attr("font-size", FS2).attr("font-weight", 900).attr("fill", C.violet).text("SP"); x += wSP + gap;
       const cyO = yb - FS2 * 0.355, t = r * 0.42;
       logo.append("circle").attr("cx", x + r).attr("cy", cyO).attr("r", r).attr("fill", C.violet);
       logo.append("path").attr("d", `M${x + r - t * 0.7},${cyO - t} L${x + r + t * 1.05},${cyO} L${x + r - t * 0.7},${cyO + t} Z`).attr("fill", "#0A0A0C").attr("stroke", "#0A0A0C").attr("stroke-width", r * 0.12).attr("stroke-linejoin", "round");
       x += 2 * r + gap;
-      logo.append("text").attr("x", x).attr("y", yb).attr("font-size", FS2).attr("font-weight", 900).attr("fill", C.violet).text("TISPY"); x += wT + 8;
+      logo.append("text").attr("x", x).attr("y", yb).attr("font-size", FS2).attr("font-weight", 900).attr("fill", C.violet).text("TISPY"); x += wT + 14;
       logo.append("text").attr("x", x).attr("y", yb).attr("font-size", FS2).attr("font-weight", 900).attr("fill", C.pink).text("2026");
     }
     // roll call: outer group = home position (and selection dimming), inner group = the entrance pop
@@ -1718,7 +1744,8 @@ defineChart({
         .slice(0, 10).map(o => { const hits = o.hits.slice(), fans = fanOf(hits); return { a: o.a, v: o.pts, best: o.best, hits, fans, fan: fans[0].f }; });
       // roster: songs each friend has given to the artists on the board, and who scores for a board artist at this rank
       const contrib = FRIENDS.map(() => 0), board = new Set(vals.map(d => d.a)), lit = new Set();
-      vals.forEach(d => d.fans.forEach(e => { contrib[e.f] += e.n; }));
+      // each song counts once per friend, even when it scores for two board artists (a feature)
+      { const seen = FRIENDS.map(() => new Set()); vals.forEach(d => d.hits.forEach(h => seen[h.f.id].add(h.s))); seen.forEach((x, i) => contrib[i] = x.size); }
       byRank[rank].forEach(({ s, f }) => { if (credits(s).some(a => board.has(a))) lit.add(f.id); });
       frames.push({ rank, vals, contrib, lit });
     }
@@ -1854,7 +1881,8 @@ defineChart({
       axisG.transition().duration(dur).ease(ease).call(d3.axisTop(x).ticks(6).tickSize(-(TOP * (bh + gap))).tickFormat(d3.format("d"))).call(a => { a.select(".domain").remove(); a.selectAll("line").attr("stroke", C.line); a.selectAll("text").attr("fill", C.ink3).attr("font-size", 11); });
       const bars = g.selectAll("g.bar").data(vis, d => d.a.id).join(
         en => {
-          const b = en.append("g").attr("class", "bar").attr("transform", `translate(0,${ys(TOP - 1)})`).attr("opacity", 0);
+          // new bars fade in at their own row (sliding up from the bottom made rows cross and rank numbers double up)
+          const b = en.append("g").attr("class", "bar fresh").attr("transform", d => `translate(0,${ys(d.rk)})`).attr("opacity", 0);
           b.append("rect").attr("x", xL).attr("height", bh).attr("rx", 4).attr("width", 2);
           b.append("rect").attr("class", "flash").attr("x", xL).attr("height", bh).attr("rx", 4).attr("width", 2).attr("fill", "#fff").attr("opacity", 0).attr("pointer-events", "none");
           b.append("text").attr("class", "nm").attr("y", bh / 2).attr("dy", ".35em").attr("font-size", NF).attr("font-weight", 800);
@@ -1865,12 +1893,19 @@ defineChart({
           return b;
         },
         up => up,
-        ex => ex.attr("class", "bar-out").transition().duration(dur).ease(ease).attr("transform", `translate(0,${ys(TOP - 1)})`).attr("opacity", 0).remove());
+        ex => ex.interrupt().remove()); // leaving bars go at once: a fading bar under a new one read as two bars in one row
       bars.each(function (d) { setFan(d3.select(this), d); d.L = layout(d, x); });
-      const t = bars.transition().duration(dur).ease(ease).attr("transform", d => `translate(0,${ys(d.rk)})`).attr("opacity", barOp);
+      // a new bar starts fully drawn (bar length, name and count in place) and just fades in: nothing slides in from the left edge
+      bars.filter(".fresh").classed("fresh", false).each(function (d) { const b = d3.select(this);
+        b.selectAll("rect").attr("width", Math.max(2, x(d.v) - xL)); b.select("text.nm").attr("x", d.L.nx); b.select("text.val").attr("x", d.L.vx); });
+      // every move finishes before the next rank arrives, so the board is settled on each tick
+      const t = bars.transition().duration(Math.min(dur * .75, 600)).ease(d3.easeCubicOut).attr("transform", d => `translate(0,${ys(d.rk)})`).attr("opacity", barOp);
       t.select("rect").attr("width", d => Math.max(2, x(d.v) - xL));
       t.select("rect.flash").attr("width", d => Math.max(2, x(d.v) - xL));
-      bars.select("text.pos").text(d => d.rk + 1);
+      // rank numbers are a fixed column (not attached to the moving bars), so a number never shows twice mid-move
+      bars.select("text.pos").text("");
+      g.selectAll("text.rkcol").data(d3.range(vis.length)).join("text").attr("class", "rkcol").attr("x", xL - 14).attr("y", r => ys(r) + bh / 2).attr("dy", ".35em")
+        .attr("text-anchor", "end").attr("font-size", 16).attr("font-weight", 900).attr("fill", C.ink2).attr("pointer-events", "none").text(r => r + 1);
       bars.select("text.nm").attr("font-size", d => d.L.fs).attr("text-anchor", "start").attr("fill", d => d.L.nIn ? "#0A0A0C" : C.ink)
         .each(function (d) { const el = d3.select(this), key = (d.L.lines || [d.L.nm]).join("\n");
           if (this.__lbl === key) return; this.__lbl = key; el.text(null);
@@ -1910,7 +1945,7 @@ defineChart({
     function renderEmpty() {
       teaser.interrupt().attr("display", null).attr("opacity", 0).transition().duration(400).attr("opacity", 1);
       fi = -1; rankNow = []; contribNow = FRIENDS.map(() => 0);
-      g.selectAll("g.bar,g.bar-out").interrupt().remove();
+      g.selectAll("g.bar,g.bar-out,text.rkcol").interrupt().remove();
       const x = d3.scaleLinear().domain([0, 5]).range([xL, xR]);
       axisG.interrupt().call(d3.axisTop(x).ticks(6).tickSize(-(TOP * (bh + gap))).tickFormat(d3.format("d"))).call(a => { a.select(".domain").remove(); a.selectAll("line").attr("stroke", C.line); a.selectAll("text").attr("fill", C.ink3).attr("font-size", 11); });
       rankT.interrupt("tick").text("#100").attr("fill", "#2E2E38"); revT.text("NOW REVEALING"); leadT.text("");
@@ -2104,12 +2139,12 @@ defineChart({
 // ---------- 2. MOST-SHARED SONGS ----------
 defineChart({
   num: 4, key: "mostshared", name: "Most Shared", vtitle: "Most Shared",
-  sub: "The artists that connect the group<small>Top 10 by how many friends have them in their top 100 · avatars = who has them · click an artist for their songs</small>",
+  sub: "The artists that connect the group<small>Top 10 by how many friends have them as lead artist in their top 100 · avatars = who has them · click an artist for their songs</small>",
   caption: "The group's 10 most-shared songs (or artists) with avatars of who has each, plus callouts for the group anthem and the most-shared artist; click a row to see each friend's rank.",
   build({ svg, content, slide }) {
     let mode = "artists", rowsSel, cur = [], curRow = null, home = new Map(), off = [], ctrl, waitT = null;
     const SUBS = { artists: ["The artists that connect the group", "who has them"], songs: ["The songs that connect the group", "who has it"] };
-    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have them in their top 100 · avatars = ${SUBS[mode][1]} · ${mode === "artists" ? "click an artist for their songs" : "click a row for everyone's rank"}</small>`));
+    const setSub = () => slide.select(".subhead").html(hov(`${SUBS[mode][0]}<small>Top 10 by how many friends have ${mode === "artists" ? "them as lead artist" : "it"} in their top 100 · avatars = ${SUBS[mode][1]} · ${mode === "artists" ? "click an artist for their songs" : "click a row for everyone's rank"}</small>`));
     const cancelWait = () => { if (waitT) { waitT.stop(); waitT = null; } };
     const g = svg.append("g"), gN = svg.append("g"), gP = svg.append("g");
     const songsTop = [...SONG_FANS].sort((a, b) => b[1].length - a[1].length || d3.mean(a[1], i => FRIENDS[i].rankOf.get(a[0])) - d3.mean(b[1], i => FRIENDS[i].rankOf.get(b[0]))).slice(0, 10)
@@ -2199,9 +2234,9 @@ defineChart({
         });
         const lead = aTie.filter(d => songsOf(d) === songsOf(aTie[0])), first = n => n.split(" ")[0];
         const sy = 276 + Math.min(3, aTie.length) * 24 - 2;
-        c1.append("text").attr("class", "tie2").attr("x", px).attr("y", sy).attr("font-size", 11.5).attr("fill", C.ink2).text(`each on ${topA.fans.length} of ${N} lists`);
+        c1.append("text").attr("class", "tie2").attr("x", px).attr("y", sy).attr("font-size", 11.5).attr("fill", C.ink2).text(`each lead artist on ${topA.fans.length} of ${N} lists`);
         c1.append("text").attr("class", "tie2").attr("x", px).attr("y", sy + 15).attr("font-size", 11.5).attr("fill", C.ink2)
-          .text(`${lead.length > 1 ? lead.map(d => first(d.title)).join(" & ") + " lead" : first(lead[0].title) + " leads"} on songs (${songsOf(aTie[0])}${lead.length > 1 ? " each" : ""})`);
+          .text(`${lead.length > 1 ? lead.map(d => first(d.title)).join(" & ") + " lead" : first(lead[0].title) + " leads"} on lead-artist songs (${songsOf(aTie[0])}${lead.length > 1 ? " each" : ""})`);
       }
       // "TIE" stamp: only visible as a beat during the entrance (settled opacity 0)
       if (aTie.length === 2) { // a 3-way tie is already spelled out in the heading and the list's bracket
@@ -2409,7 +2444,7 @@ defineChart({
 // If the data ever gives two awards the same #1, the later award's trinket is NOT handed out and the slide
 // says so in red (plus a console warning). Everyone left without a trinket gets one on the Roast (slide 06).
 const SLUR_RE = /\b(retard(ed|s)?|f[a@]gg?(ot)?s?|n[i1]gg(a|er|az)s?|tr[a@]nn(y|ies)|sp[i1]cs?|ch[i1]nks?|k[i1]kes?|dykes?)\b/i;
-const clean = s => !SLUR_RE.test(s.title);
+const clean = s => !SLUR_RE.test(s.title) && !quizHidden(s); // no slurs, and no Guess Who giveaways
 // rank-weighted share (a #1 song counts 100, a #100 song counts 1): only used to break exact ties
 const wShare = (f, pred) => d3.sum(f.songs, (s, i) => pred(s) ? 100 - i : 0) / 5050;
 // rank everyone by acc (dir 1 = high wins); exact ties fall to `tie` (same direction), then list order
@@ -2519,7 +2554,9 @@ defineChart({
         const lb = gg.append("g");
         lb.append("text").attr("y", r + 24).attr("text-anchor", "middle").attr("font-size", k ? 13 : L.nameSize).attr("font-weight", 900).attr("fill", C.ink).text(e.ids.map(i => FRIENDS[i].name.toUpperCase()).join(" + "));
         let win = null;
-        if (k) lb.append("text").attr("y", r + 42).attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 900).attr("fill", C.ink2).text(`#${k + 1} · ${aw.fmt(e.v)}`);
+        // #2 and #3 that show the same value are a tie: both read "=2"
+        const tied2 = list[2] && aw.fmt(list[1].v) === aw.fmt(list[2].v);
+        if (k) lb.append("text").attr("y", r + 42).attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 900).attr("fill", C.ink2).text(`${tied2 ? "=2" : "#" + (k + 1)} · ${aw.fmt(e.v)}`);
         else win = gg.append("text").attr("y", r + 44).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 900).attr("letter-spacing", 2).attr("fill", aw.clash ? "#FF5C5C" : col).text(aw.clash ? "★ #1 · NO TRINKET" : "★ WINNER");
         const sp = { side, k, gg, avs, lb, win, sx, sy, r, ids: e.ids }; S.spots.push(sp); spots.push(sp);
         if (k === 0) { S.win = win; if (aw.recv) S.winners = avs; }
@@ -2714,7 +2751,7 @@ defineChart({
     }
     const box = content.append("div").attr("class", "ctrl").style("left", "150px").style("top", "92px").style("right", "150px").style("flex-wrap", "wrap").style("justify-content", "center").style("pointer-events", "none");
     const btns = box.selectAll("button").data(AWARD_TABS).join("button").attr("class", "btn").style("pointer-events", "auto").text(d => d.short)
-      .on("click", (ev, d) => { ev.currentTarget.blur(); playTab(AWARD_TABS.indexOf(d), true); });
+      .on("click", (ev, d) => { ev.currentTarget.blur(); playTab(AWARD_TABS.indexOf(d), !PRES.on); }); // presenting: the question waits for NEXT, like arriving by keyboard
     // a clash in the data: flag it on the slide itself, not just in the console
     if (AWARD_CLASHES.length) content.append("div").style("position", "absolute").style("left", "150px").style("right", "150px").style("top", "690px").style("text-align", "center")
       .style("color", "#FF5C5C").style("font-weight", 800).style("font-size", "12px").text("⚠ Same #1 for two awards: " + AWARD_CLASHES.map(c => `${c.who} (${c.other} + ${c.award})`).join(", "));
@@ -2754,7 +2791,7 @@ const ROAST_SRC = {"approved": {
  },
  "Tran": {
   "jab": "Your Spotify is a 2003 mall food court and we mean that lovingly.",
-  "evidence": "Median release year 2003, 39 songs with over a billion plays, 7 Weezer songs, and Kenny Rogers at #3."
+  "evidence": "Median release year 2003, 39 songs with over a billion plays, 7 Weezer songs, and The Platters from 1959."
  },
  "Israel": {
   "jab": "Watches movies just to find their next favorite song.",
@@ -2770,11 +2807,11 @@ const ROAST_SRC = {"approved": {
  },
  "Styles": {
   "jab": "Music League's most loyal voter: himself.",
-  "evidence": "20 of his own Music League submissions (Seasons 1–3) made his top 100, more than anyone. The top 5: Styles 20, Lianne 14, Jacky 12, Jacqulyn 10, Kelsey 7."
+  "evidence": "20 of his own Music League submissions (Seasons 1–3) made his top 100, more than anyone. The top 5: Styles 20, Lianne 14, Jacky 12, Jacqulyn 10, then Tran, Kevin and Kelsey on 6."
  },
  "Jacqulyn": {
   "jab": "Stole the most from Music League.",
-  "evidence": "29 of her top 100 were other people's Music League picks across Seasons 1–3, 6 of them Styles's. The top 5: Jacqulyn 29, Styles 19, Kelsey 13, Lianne 11, Chris 9."
+  "evidence": "29 of her top 100 were other people's Music League picks across Seasons 1–3, 6 of them Styles's. The top 5: Jacqulyn 29, Styles 18, Kelsey 13, Lianne 11, Chris 9."
  },
  "Kevin": {
   "jab": "Couldn't pick a genre, so he picked five.",
@@ -2782,7 +2819,7 @@ const ROAST_SRC = {"approved": {
  },
  "Chris": {
   "jab": "Never left high school band.",
-  "evidence": "Two movements of Holst's First Suite, the US Army Concert Band and the Royal Irish Regiment band, plus 20 jazz and classical tracks."
+  "evidence": "Two movements of Holst's First Suite, the US Army Concert Band and the Royal Irish Regiment band, plus 22 more jazz and classical tracks."
  },
  "Katherine": {
   "jab": "Starts with EXO, ends with EXO, EXO in between.",
@@ -2790,7 +2827,7 @@ const ROAST_SRC = {"approved": {
  },
  "Lianne": {
   "jab": "Still dancing at Rave and Busters.",
-  "evidence": "#1 is Olivia Rodrigo, #2 to #4 are straight dance bangers (ODESZA, Juelz, RL Grime), then 'Golden' at #7. 30 dance tracks in all, plus 4 Olivia Rodrigo and 3 Ariana Grande songs to belt."
+  "evidence": "#1 is Olivia Rodrigo, #2 to #4 are straight dance bangers (ODESZA and RL Grime among them), then 'Golden' at #7. 30 dance tracks in all, plus 4 Olivia Rodrigo and 3 Ariana Grande songs to belt."
  },
  "Brett": {
   "jab": "Was told not to listen to this one. Listened anyway.",
@@ -2806,7 +2843,7 @@ const ROAST_SRC = {"approved": {
  },
  "Jacky": {
   "jab": "Already has the karaoke queue loaded.",
-  "evidence": "25 Mandopop and anime songs (the rest of us have 12 combined), including 7 by 黃奇斌 that nobody else has."
+  "evidence": "25 Mandopop and anime songs (the rest of us have 13 combined), plus 6 more Taiwanese songs by 黃奇斌, who nobody else has."
  }
 }
 , "draft": {}} || { "approved": {
@@ -2816,7 +2853,7 @@ const ROAST_SRC = {"approved": {
  },
  "Tran": {
   "jab": "Your Spotify is a 2003 mall food court and we mean that lovingly.",
-  "evidence": "Median release year 2003, 39 songs with over a billion plays, 7 Weezer songs, and Kenny Rogers at #3."
+  "evidence": "Median release year 2003, 39 songs with over a billion plays, 7 Weezer songs, and The Platters from 1959."
  },
  "Israel": {
   "jab": "Watches movies just to find their next favorite song.",
@@ -2832,11 +2869,11 @@ const ROAST_SRC = {"approved": {
  },
  "Styles": {
   "jab": "Music League's most loyal voter: himself.",
-  "evidence": "20 of his own Music League submissions (Seasons 1–3) made his top 100, more than anyone. The top 5: Styles 20, Lianne 14, Jacky 12, Jacqulyn 10, Kelsey 7."
+  "evidence": "20 of his own Music League submissions (Seasons 1–3) made his top 100, more than anyone. The top 5: Styles 20, Lianne 14, Jacky 12, Jacqulyn 10, then Tran, Kevin and Kelsey on 6."
  },
  "Jacqulyn": {
   "jab": "Stole the most from Music League.",
-  "evidence": "29 of her top 100 were other people's Music League picks across Seasons 1–3, 6 of them Styles's. The top 5: Jacqulyn 29, Styles 19, Kelsey 13, Lianne 11, Chris 9."
+  "evidence": "29 of her top 100 were other people's Music League picks across Seasons 1–3, 6 of them Styles's. The top 5: Jacqulyn 29, Styles 18, Kelsey 13, Lianne 11, Chris 9."
  },
  "Kevin": {
   "jab": "Couldn't pick a genre, so he picked five.",
@@ -2844,7 +2881,7 @@ const ROAST_SRC = {"approved": {
  },
  "Chris": {
   "jab": "Never left high school band.",
-  "evidence": "Two movements of Holst's First Suite, the US Army Concert Band and the Royal Irish Regiment band, plus 20 jazz and classical tracks."
+  "evidence": "Two movements of Holst's First Suite, the US Army Concert Band and the Royal Irish Regiment band, plus 22 more jazz and classical tracks."
  },
  "Katherine": {
   "jab": "Starts with EXO, ends with EXO, EXO in between.",
@@ -2852,7 +2889,7 @@ const ROAST_SRC = {"approved": {
  },
  "Lianne": {
   "jab": "Still dancing at Rave and Busters.",
-  "evidence": "#1 is Olivia Rodrigo, #2 to #4 are straight dance bangers (ODESZA, Juelz, RL Grime), then 'Golden' at #7. 30 dance tracks in all, plus 4 Olivia Rodrigo and 3 Ariana Grande songs to belt."
+  "evidence": "#1 is Olivia Rodrigo, #2 to #4 are straight dance bangers (ODESZA and RL Grime among them), then 'Golden' at #7. 30 dance tracks in all, plus 4 Olivia Rodrigo and 3 Ariana Grande songs to belt."
  },
  "Brett": {
   "jab": "Was told not to listen to this one. Listened anyway.",
@@ -2868,7 +2905,7 @@ const ROAST_SRC = {"approved": {
  },
  "Jacky": {
   "jab": "Already has the karaoke queue loaded.",
-  "evidence": "25 Mandopop and anime songs (the rest of us have 12 combined), including 7 by 黃奇斌 that nobody else has."
+  "evidence": "25 Mandopop and anime songs (the rest of us have 13 combined), plus 6 more Taiwanese songs by 黃奇斌, who nobody else has."
  }
 }, "draft": {} };
 // ROAST TRINKETS: the friends not crowned on the Awards slide get a hat or eyewear that matches THEIR roast joke,
@@ -2968,7 +3005,7 @@ defineChart({
       if (it) {
         cap = D.append("text").attr("x", BX).attr("y", 588).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", C.ink2);
         cap.append("tspan").attr("x", BX).attr("font-size", 9).attr("letter-spacing", 1.5).text(roast ? "ROAST TRINKET" : "ALREADY WEARING");
-        cap.append("tspan").attr("x", BX).attr("dy", 15).text(/^\d/.test(def.label) ? def.label : def.label[0].toLowerCase() + def.label.slice(1));
+        cap.append("tspan").attr("x", BX).attr("dy", 15).text(/^\d|^[A-Z][a-z]+ [A-Z]/.test(def.label) ? def.label : def.label[0].toLowerCase() + def.label.slice(1)); // "Deal With It shades" keeps its capitals
       }
       const lines = wrap(R.text, 44);
       const tx = D.append("text").attr("font-size", 30).attr("font-weight", 800).attr("fill", C.ink);
@@ -3255,7 +3292,8 @@ defineChart({
       vis(laSel, on).attr("opacity", null).select("text.num").attr("transform", null).text(f => f.listeningAge);
       callouts.forEach(c => { vis(c.grp, on).attr("opacity", null); c.line.attr("y1", c.y1); c.ring.attr("r", c.r); c.text.attr("opacity", null); });
     }
-    function reset() { cancel(); held = false; svg.selectAll(":scope > g").interrupt("sink").attr("opacity", null); wl.interrupt().attr("opacity", 0); setState(true); }
+    let leaveTok = 0; // bumped by reset so a sink queued by leave() never lands after the slide has been restored
+    function reset() { leaveTok++; cancel(); held = false; svg.selectAll(":scope > g").interrupt("sink").attr("opacity", null); wl.interrupt().attr("opacity", 0); setState(true); }
     // hand-off into the Iceberg (#8): a waterline sweeps across, every song dot drops to it and sinks; the berg then rises behind them
     const SEA_Y = 244, wl = svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", SEA_Y).attr("y2", SEA_Y).attr("stroke", "#BFE6FF").attr("stroke-width", 2).attr("opacity", 0).attr("pointer-events", "none");
     function leave(ms = 900) {
@@ -3271,7 +3309,8 @@ defineChart({
         return drop + sink;
       });
       getComputedStyle(dotEls[0]).transform; dotEls[0].getBoundingClientRect();
-      requestAnimationFrame(() => dotEls.forEach((el, i) => { el.style.transform = `translateY(${plan[i]}px)`; el.style.opacity = "0"; }));
+      const tok = ++leaveTok;
+      requestAnimationFrame(() => { if (tok !== leaveTok) return; dotEls.forEach((el, i) => { el.style.transform = `translateY(${plan[i]}px)`; el.style.opacity = "0"; }); });
     }
 
     function popAvatars() {
@@ -3515,7 +3554,7 @@ defineChart({
         // 1) each friend's own top artist in this tier (by that friend's rank points)
         const must = new Set();
         FRIENDS.forEach(f => { const best = d3.greatest(pool.filter(e => e.fans.some(x => x.f === f.id)), e => e.fans.find(x => x.f === f.id).p); if (best) must.add(best); });
-        const order = [...pool.filter(e => must.has(e)), ...pool.filter(e => !must.has(e))];
+        const order = [...pool.filter(e => must.has(e)), ...pool.filter(e => !must.has(e))].filter(e => !QUIZ_HIDE.has(e.a.name)); // never print a Guess Who giveaway
         const item = e => { const fs = sizeOf(e); return { e, fs, w: textW(e.a.name, fs, weightOf(e)) }; };
         let chosen = [], fit = [];
         for (const e of order) {
@@ -3526,7 +3565,7 @@ defineChart({
         }
         placed.push(...fit);
         const shownSet = new Set(fit.map(r => r.e));
-        hidden.push({ k, total: pool.length, shown: fit.length, rest: pool.filter(e => !shownSet.has(e)), missing: [...must].filter(e => !shownSet.has(e)) });
+        hidden.push({ k, total: pool.length, shown: fit.length, rest: pool.filter(e => !shownSet.has(e) && !QUIZ_HIDE.has(e.a.name)), missing: [...must].filter(e => !shownSet.has(e)) });
       });
     }
 
@@ -3536,7 +3575,7 @@ defineChart({
       nameSel = gN.selectAll("g").data(placed).join("g").attr("class", "clickable").attr("transform", r => `translate(${r.x},${r.y})`);
       nameSel.append("rect").attr("x", r => -r.w / 2 - 3).attr("y", -LH / 2).attr("width", r => r.w + 6).attr("height", LH).attr("fill", "transparent");
       nameSel.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", r => r.fs).attr("font-weight", r => weightOf(r.e)).attr("fill", r => { const c = d3.hsl(FRIENDS[r.e.fans[0].f].color); c.l = Math.max(c.l, .62); return c.formatHex(); }) // lifted so dark colours read on the deep water
-        .attr("stroke", "#04101F").attr("stroke-width", 3).attr("stroke-opacity", .85).attr("stroke-linejoin", "round").attr("paint-order", "stroke").text(r => r.e.a.name)
+        .attr("stroke", "#04101F").attr("stroke-width", 4).attr("stroke-opacity", 1).attr("stroke-linejoin", "round").attr("paint-order", "stroke").text(r => r.e.a.name)
         .attr("stroke", r => r.e.tier === 0 ? "#08131F" : "#030A14").attr("stroke-width", r => r.e.tier === 0 ? 4 : 3).attr("stroke-opacity", r => r.e.tier === 0 ? .85 : .8).attr("stroke-linejoin", "round").attr("paint-order", "stroke");
       nameSel.filter(r => r.e.fans.length > 1).each(function (r) {
         const seg = r.w / r.e.fans.length;
@@ -3595,7 +3634,7 @@ defineChart({
         [`${tiers[k][3]} · ${tiers[k][2]} listeners`, 15, 900, C.pink],
         [`${pool.length} artists, ${shared} shared by 2+ friends`, 13, 700, C.ink],
         [pick ? `${k === 0 ? "Biggest" : "Deepest"}: ${trunc(pick.a.name, 24)} · ${fmtN(pick.a.listeners)}` : "", 13, 700, C.ink],
-        [pick ? `${FRIENDS[pick.fans[0].f].name}'s pick` : "", 11.5, 600, C.ink2],
+        [pick ? (pick.fans.length > 1 ? `On ${pick.fans.length} friends' lists` : `${FRIENDS[pick.fans[0].f].name}'s pick`) : "", 11.5, 600, C.ink2],
         [`Lives here most: ${who.name} (${whoN} artist${whoN === 1 ? "" : "s"})`, 13, 800, who.color]
       ].filter(l => l[0]);
       const cw = 360, ch = 26 + lines.length * 21, cxC = cx, cy = k >= 2 ? b0 - ch - 10 : b1 + 10;
@@ -3664,7 +3703,7 @@ defineChart({
       afterMorph() { enter(true); },
       marks(kind) {
         // friends live in the Abyss-dwellers list (so avatars can fly in from the Time Machine and on to the Taste Map)
-        if (kind === "friend") { const st = Math.min(30, 366 / Math.max(1, FRIENDS.length - 1)); return abyss.map((d, i) => ({ key: d.f.id, x: px + 11, y: 302 + i * st, r: 11, color: d.f.color })); }
+        if (kind === "friend") { const st = Math.min(30, 350 / Math.max(1, FRIENDS.length - 1)); return abyss.map((d, i) => ({ key: d.f.id, x: px + 11, y: 298 + i * st, r: 11, color: d.f.color })); } // same spacing as the rows
         return kind === "artist" ? placed.map(r => ({ key: r.e.a.id, x: r.x, y: r.y, w: r.w, h: r.fs + 4, rx: 4, color: FRIENDS[r.e.fans[0].f].color })) : [];
       }
     };
@@ -3684,7 +3723,7 @@ defineChart({
     const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([xL, xR]).clamp(true);
     const xs = y => xa(Math.max(K, NOW - y + K));
     // y: log10 of global plays, mainstream (more plays) at the TOP
-    const PMAX = 9.7, PMIN = 4.45; // 30K to 5B plays: only the very deepest cuts get pinned
+    const PMAX = Math.log10(5e9), PMIN = Math.log10(3e4); // 30K to 5B plays: only the very deepest cuts get pinned
     const ys = d3.scaleLinear().domain([PMAX, PMIN]).range([yT, yB]).clamp(true);
     const lp = v => Math.log10(v);
     const R = 14;                                                   // every friend avatar is the same size
@@ -3708,8 +3747,8 @@ defineChart({
     const mx = xs(xMid), my = ys(lp(yMid));
     gMedL.append("line").attr("x1", mx).attr("x2", mx).attr("y1", yT).attr("y2", yB).attr("stroke", "#3A3A46").attr("stroke-dasharray", "6 4");
     gMedL.append("line").attr("x1", xL).attr("x2", xR).attr("y1", my).attr("y2", my).attr("stroke", "#3A3A46").attr("stroke-dasharray", "6 4");
-    gMedT.append("text").attr("x", mx + 5).attr("y", yT + 12).attr("font-size", 9.5).attr("fill", C.ink3).text(`group median ${fmtDate(new Date(Date.UTC(Math.floor(xMid), Math.floor((xMid % 1) * 12), 15)))}`);
-    gMedT.append("text").attr("x", xR - 6).attr("y", my - 5).attr("text-anchor", "end").attr("font-size", 9.5).attr("fill", C.ink3).text(`group median ${fmtN(yMid)} plays`);
+    gMedT.append("text").attr("x", mx + 5).attr("y", yT + 12).attr("font-size", 9.5).attr("fill", C.ink3).text(`median friend ${fmtDate(new Date(Date.UTC(Math.floor(xMid), Math.floor((xMid % 1) * 12), 15)))}`);
+    gMedT.append("text").attr("x", xR - 6).attr("y", my - 5).attr("text-anchor", "end").attr("font-size", 9.5).attr("fill", C.ink3).text(`median friend ${fmtN(yMid)} plays`);
     // axis titles
     const ax = (p, x, y, a, t, rot) => p.append("text").attr("transform", `translate(${x},${y}) rotate(${rot || 0})`).attr("text-anchor", a).attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).attr("letter-spacing", 1).text(t);
     ax(gX, xL, yB + 34, "start", "← OLDER");
@@ -3809,7 +3848,7 @@ defineChart({
       if (L.pen >= 6) { const ex = L.anchor === "end" ? cx + 2 : cx - 2; const ang = Math.atan2(cy - d.y, ex - d.x); s.append("line").attr("x1", d.x + Math.cos(ang) * (d.r + 1)).attr("y1", d.y + Math.sin(ang) * (d.r + 1)).attr("x2", ex).attr("y2", cy).attr("stroke", C.ink3).attr("stroke-width", 1); }
       s.append("text").attr("class", "halo").attr("x", cx).attr("y", cy).attr("dy", ".35em").attr("text-anchor", L.anchor).attr("font-size", 13).attr("font-weight", 700).attr("fill", C.ink).text(d.f.name);
     });
-    tipOn(dots, f => `<b style="color:${f.color}">${f.name}</b><br><span class="muted">Median song plays</span> ${fmtN(f.medPlays)}<br><span class="muted">Median release</span> ${fmtDate(new Date(Date.UTC(Math.floor(f.medYear), Math.min(11, Math.floor((f.medYear % 1) * 12)), 15)))}<br><span class="muted">Taste twin</span> ${FRIENDS[f.twin].name} (${MATCH[f.id][f.twin].pct}%)<br><span class="k">click to see all 100 songs</span>`);
+    tipOn(dots, f => `<b style="color:${f.color}">${f.name}</b><br><span class="muted">Median song plays</span> ${fmtN(f.medPlays)}<br><span class="muted">Median release</span> ${fmtDate(new Date(Date.UTC(Math.floor(f.medYear), Math.min(11, Math.floor((f.medYear % 1) * 12)), 15)))}<br><span class="muted">Taste twin</span> ${f.twinName} (${MATCH[f.id][f.twin].pct}%)<br><span class="k">click to see all 100 songs</span>`);
 
     // ---- Show all: every unique song once; songs on 2+ lists in green (bigger, hoverable), the rest white ----
     const allSongs = [...SONG_FANS.keys()];
@@ -4006,7 +4045,7 @@ const RADAR_PAIRS = d3.range(FRIENDS.length).flatMap(i => d3.range(i + 1, FRIEND
 const R_FAR = d3.least(RADAR_PAIRS, p => p.o), R_NEAR = d3.greatest(RADAR_PAIRS, p => p.o), R_ODD = d3.greatest(FRIENDS, f => f.gDistinct);
 const RMODES = {
   genres: { axes: GENRES, vals: f => f.genreShare.map(v => Math.sqrt(Math.min(1, v / GMAX))), avg: GAVG.map(v => Math.sqrt(v / GMAX)),
-    tip: (f, i) => `${gIcon(GENRES[i])} ${pct(f.genreShare[i])} of their top 100 is ${gName(GENRES[i])} <span class="muted">(group avg ${pct(GAVG[i])})</span>`,
+    tip: (f, i) => `${gIcon(GENRES[i])} ${pct(f.genreShare[i])} of their top 100 <span class="muted">(group avg ${pct(GAVG[i])})</span>`,
     rings: [0.05, 0.15, 0.3, GMAX].map(v => [Math.sqrt(v / GMAX), pct(v)]) },
   style: { axes: AXES.map(a => a[0]), vals: f => f.radar, avg: AXES.map((_, i) => d3.mean(FRIENDS, f => f.radar[i])), tip: (f, i) => AXES[i][2](f),
     rings: [0.25, 0.5, 0.75, 1].map(v => [v, Math.round(v * 100)]) },
@@ -4118,7 +4157,7 @@ defineChart({
     // real-data callouts
     const fN = i => FRIENDS[i].name;
     const facts = [
-      ["Most different mixes", `${fN(R_FAR.a)} & ${fN(R_FAR.b)} · only ${pct(R_FAR.o)} overlap`],
+      ["Most different mixes", `${fN(R_FAR.a)} & ${fN(R_FAR.b)} · only ${pct(R_FAR.o)} overlap` + RADAR_PAIRS.filter(p => p !== R_FAR && pct(p.o) === pct(R_FAR.o)).map(p => ` (${fN(p.a)} & ${fN(p.b)} too)`).join("")],
       ["Genre twins", `${fN(R_NEAR.a)} & ${fN(R_NEAR.b)} · ${pct(R_NEAR.o)} overlap`],
       ["Most genre-distinct", `${R_ODD.name} · ${pct(R_ODD.gDistinct)} of the mix differs from the group's`],
     ];
@@ -4181,7 +4220,7 @@ defineChart({
     layout(false);
     tipOn(cg.filter(d => d.p), d => {
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
-      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared song${d.p.shared.length === 1 ? "" : "s"} · ${d.p.sharedArt.length} shared artist${d.p.sharedArt.length === 1 ? "" : "s"} · genre mix ${Math.round(d.p.genreSim * 100)}% alike<br><span class="muted">The song that brings you together:</span><br>${d.p.best ? songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : `<i>No shared song${d.p.sharedArt.length ? " (artists only)" : ""}</i>`}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
+      return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared song${d.p.shared.length === 1 ? "" : "s"} · ${d.p.sharedArt.length} shared artist${d.p.sharedArt.length === 1 ? "" : "s"} · genre mix ${Math.round(d.p.genreSim * 100)}% alike${d.p.best ? `<br><span class="muted">The song that brings you together:</span><br>` + songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : ""}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
     });
     function panelDefault() {
       gPanel.selectAll("*").remove();
@@ -4206,7 +4245,7 @@ defineChart({
       panelTitle(notes, 0, 0, "Reading the grid");
       const line = (y, html) => notes.append("text").attr("y", y).attr("font-size", 12).attr("fill", C.ink2).html(html);
       line(24, `${noSong} of ${PAIRS.length} pairs share no songs; ${floor} share no artists either (${d3.min(PAIRS.filter(p => !p.raw), p => p.pct) ?? 0}–${d3.max(PAIRS.filter(p => !p.raw), p => p.pct) ?? 0}%, genres only).`);
-      if (loners.length) line(44, `Still looking for a twin: ` + loners.map(f => `<tspan fill="${f.color}" font-weight="700">${f.name}</tspan> (best ${MATCH[f.id][f.twin].pct}% w/ ${FRIENDS[f.twin].name})`).join(", ") + ".");
+      if (loners.length) line(44, `Still looking for a twin: ` + loners.map(f => `<tspan fill="${f.color}" font-weight="700">${f.name}</tspan> (best ${MATCH[f.id][f.twin].pct}% w/ ${f.twinName})`).join(", ") + ".");
       line(64, "Hover a cell for your song in common · click it for the full list.");
       // legend over the real range
       const lg = gPanel.append("g").attr("transform", `translate(${px},560)`);
@@ -4229,7 +4268,7 @@ defineChart({
         g.transition().delay(k * 50).duration(300).style("opacity", 1).attr("transform", `translate(${px},${180 + k * 36})`);
         const ex = only.has(s);
         g.append("text").attr("x", 0).attr("y", 0).attr("font-size", 13).attr("font-weight", 700).attr("fill", ex ? C.pink : C.ink).text(trunc(s.title, ex ? 30 : 44));
-        g.append("text").attr("x", 0).attr("y", 15).attr("font-size", 11).attr("fill", C.ink2).text(ex ? s.artist.name : `${s.artist.name} · also ${SONG_FANS.get(s).length - 2} other${SONG_FANS.get(s).length > 3 ? "s" : ""}`);
+        g.append("text").attr("x", 0).attr("y", 15).attr("font-size", 11).attr("fill", C.ink2).text(ex ? trunc(s.artists.map(a => a.name).join(", "), 40) : `${trunc(s.artists.map(a => a.name).join(", "), 26)} · also ${SONG_FANS.get(s).length - 2} other${SONG_FANS.get(s).length > 3 ? "s" : ""}`);
         if (ex) { const t = g.append("g").attr("transform", "translate(286,-4)"); t.append("rect").attr("x", -2).attr("y", -10).attr("width", 92).attr("height", 18).attr("rx", 9).attr("fill", C.pink); t.append("text").attr("x", 44).attr("dy", ".32em").attr("text-anchor", "middle").attr("font-size", 9).attr("font-weight", 900).attr("fill", "#0A0A0C").text("ONLY YOU TWO"); }
         g.append("text").attr("x", PW).attr("y", 6).attr("text-anchor", "end").attr("font-size", 12).attr("font-weight", 700).attr("fill", C.ink2).text(`#${A.rankOf.get(s)} · #${B.rankOf.get(s)}`);
       });
@@ -4602,7 +4641,7 @@ defineChart({
     stat(0, HUB, "THE HUB", `${HUB.sharedArtists} shared artists · ${HUB.reach} links`);
     stat(84, LONE, "LONE WOLF", `${LONE.sharedArtists} shared artists · ${LONE.reach} links`);
     P.append("text").attr("x", 0).attr("y", 176).attr("font-size", 10).attr("fill", muted).text("links = other friends sharing").append("tspan").attr("x", 0).attr("dy", 13).text("each of your artists, summed");
-    P.append("text").attr("x", 0).attr("y", 232).attr("font-size", 11).attr("font-weight", 900).attr("letter-spacing", ".06em").attr("fill", C.violet).text("MOST-SHARED ARTISTS");
+    P.append("text").attr("x", 0).attr("y", 232).attr("font-size", 11).attr("font-weight", 900).attr("letter-spacing", ".06em").attr("fill", C.violet).text("MOST-SHARED ARTISTS (AS LEAD)");
     an.slice(0, 7).forEach((d, i) => {
       const y = 254 + i * 21;
       P.append("text").attr("x", 0).attr("y", y).attr("font-size", 12).attr("font-weight", 700).attr("fill", ink).text(d.a.name.length > 18 ? d.a.name.slice(0, 17) + "…" : d.a.name);
@@ -4836,7 +4875,7 @@ defineChart({
       Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)", "Their listening age is 39, the oldest in the group"],
       Hanni: ["A big Noah Kahan fan, but not the biggest", "Their #1 song is a Disney classic", "Nobody's artists show up more on the rest of our lists"],
       Styles: ["80 of their 100 songs are on nobody else's list", "Their closest taste match is Jacqulyn", "20 of their own Music League picks made their list"],
-      Lianne: ["One of the three most Pop-heavy lists", "Five songs each by ODESZA and Jay Chou", "#1 is Olivia Rodrigo, #2 to #4 are dance bangers"],
+      Lianne: ["One of the three most Pop-heavy lists", "Six ODESZA songs and five by Jay Chou", "#1 is Olivia Rodrigo, #2 to #4 are dance bangers"],
       Jacky: ["Almost nothing on their list is explicit", "#1 artist is 黃奇斌", "25 Mandopop and anime songs on their list"],
       Rechenna: ["More than half their list is one genre", "17 Taylor Swift songs", "8 Hilary Duff songs that nobody else has"],
       Katherine: ["Top three artists: all from one country, not the US", "#1 artist is BAEKHYUN (11 songs)", "21 EXO-family songs on their list"],
@@ -4869,7 +4908,8 @@ defineChart({
       left.append("text").attr("x", 150).attr("y", 250).attr("font-size", 12).attr("fill", C.ink2).text("Only one of us has this song or artist");
       const cg = card.append("g").attr("class", "cardinner");
       cover(cg.append("g"), R.s);
-      cg.append("text").attr("y", 266).attr("font-size", 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(R.s.title, 22));
+      { const long = R.s.title.length > 22; // long titles drop to a smaller size instead of being cut off
+        cg.append("text").attr("y", 266).attr("font-size", long ? 17 : 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(R.s.title, long ? 34 : 22)); }
       cg.append("text").attr("y", 290).attr("font-size", 14).attr("fill", C.ink2).text(R.s.artist.name);
       // clues
       const px = 760;
@@ -4923,8 +4963,8 @@ defineChart({
       avatar(ag, f, 70, { noClick: true, ringW: 5, ring: C.violet });
       const nm = over.append("text").attr("x", AX).attr("y", AY + 118).attr("text-anchor", "middle").attr("font-size", 40).attr("font-weight", 900).attr("fill", f.color).text(fullName(f).toUpperCase());
       { const maxW = 2 * (1270 - AX), est = fullName(f).length * 40 * .74, w = nm.node().getComputedTextLength() || est; if (w > maxW) nm.attr("font-size", Math.max(22, 40 * maxW / w)); }
-      const st1 = over.append("text").attr("x", SX).attr("y", CY + 375).attr("text-anchor", "start").attr("font-size", 15).attr("font-weight", 800).attr("fill", C.ink).text(`Their #${f.rankOf.get(R.s)} song · the only one of us who listens to ${trunc(R.s.artist.name, 22)}`);
-      const st2 = over.append("text").attr("x", SX).attr("y", CY + 397).attr("text-anchor", "start").attr("font-size", 12).attr("fill", C.ink2).text(`${fmtN(R.s.plays)} global plays · released ${fmtDate(R.s.date)} · the room needed ${shown} clue${shown === 1 ? "" : "s"}`);
+      const st1 = over.append("text").attr("x", SX).attr("y", CY + 364).attr("text-anchor", "start").attr("font-size", 15).attr("font-weight", 800).attr("fill", C.ink).text(`Their #${f.rankOf.get(R.s)} song · the only one of us who listens to ${trunc(R.s.artist.name, 22)}`);
+      const st2 = over.append("text").attr("x", SX).attr("y", CY + 386).attr("text-anchor", "start").attr("font-size", 12).attr("fill", C.ink2).text(`${fmtN(R.s.plays)} global plays · released ${fmtDate(R.s.date)} · the room needed ${shown} clue${shown === 1 ? "" : "s"}`);
       if (anim) {
         ag.transition().duration(900).ease(d3.easeCubicInOut).attr("transform", `translate(${AX},${AY}) scale(1)`);
         card.transition().delay(700).duration(500).ease(d3.easeBackOut.overshoot(1.6)).attr("transform", `translate(${SX},${CY + 20})`);
@@ -4971,6 +5011,13 @@ defineChart({
       afterMorph: () => spShow(false),
       reset: () => spStop(),
       prepare: () => { if (revealed) { revealed = false; shown = 0; guessed = new Map(); clues.attr("display", null).attr("opacity", 1); render(false); } },
+      // keyboard / clicker in presentation mode: next clue → reveal → next round; after the last round's reveal, → moves on
+      step() {
+        if (!revealed && shown < rounds[ri].clues.length) { shown++; render(false); flipIn(shown - 1); return true; }
+        if (!revealed) { reveal(); return true; }
+        if (ri < rounds.length - 1) { go(1); return true; }
+        return false;
+      },
       rounds,
       marks(kind) { return kind === "friend" ? FRIENDS.map((f, i) => ({ key: f.id, x: avX(i), y: AVY, r: 22, color: f.color })) : []; }
     };
@@ -5669,15 +5716,17 @@ defineChart({
 // ---------- trophy case (header) ----------
 (function trophyCase() {
   const panel = d3.select("body").append("div").attr("id", "trophycase").style("display", "none");
-  const svg = panel.append("svg").attr("width", 760).attr("height", 330).attr("viewBox", "0 0 760 330");
+  // 5 per row, as many rows as needed (15 friends = 3 rows), so nobody is clipped and the titles have room
+  const PER = 5, rows = Math.ceil(FRIENDS.length / PER), H = 105 + (rows - 1) * 130 + 85;
+  const svg = panel.append("svg").attr("width", 760).attr("height", H).attr("viewBox", `0 0 760 ${H}`);
   svg.append("text").attr("x", 20).attr("y", 30).attr("class", "panel-title").text("Trophy case · one trinket each, from the awards or the roast");
   FRIENDS.forEach((f, i) => {
-    const g = svg.append("g").attr("transform", `translate(${64 + (i % 7) * 105},${105 + Math.floor(i / 7) * 130})`);
+    const g = svg.append("g").attr("transform", `translate(${100 + (i % PER) * 140},${105 + Math.floor(i / PER) * 130})`);
     const a = avatar(g, f, 30, { trinkets: true });
     tipOn(a, () => friendTip(f));
     g.append("text").attr("y", 50).attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 900).attr("fill", C.ink).text(f.name.toUpperCase());
     const items = (TRINKETS.get(f.id) || []);
-    g.append("text").attr("y", 65).attr("text-anchor", "middle").attr("font-size", 9).attr("fill", C.ink2).text(items.length ? trunc(items[0].award, 18) : "no trinket (yet)");
+    g.append("text").attr("y", 65).attr("text-anchor", "middle").attr("font-size", 9).attr("fill", C.ink2).text(items.length ? trunc(items[0].award, 26) : "no trinket (yet)");
   });
   fbar.append("button").attr("class", "btn").attr("id", "tcbtn").style("margin-left", "8px").text("Trophy case").on("click", function () {
     const on = panel.style("display") === "none"; 

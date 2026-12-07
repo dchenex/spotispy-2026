@@ -25,15 +25,17 @@ Open `index.html` in a browser (Chrome or Safari). It is a single self-contained
 | `→`, `Space`, `Enter`, `Page Down` | Next (some slides use extra presses for their reveals) |
 | `←`, `Backspace`, `Page Up` | Back |
 | `Esc` | Exit presentation mode |
-| Mouse to the bottom edge | Shows the page counter, so you can click to jump to any slide |
+| Mouse to the bottom edge | Shows the page counter, so you can click to jump to any slide (it stays hidden over buttons and sliders) |
+| `A` | Roast: reveal all cards |
 
-**On a phone or tablet** (landscape works best): swipe left for next and right for back, or tap the ◀ ▶ arrows beside the slide; ✕ exits. Tap anything for details instead of hovering.
+**On a phone or tablet** (landscape works best): swipe left for next and right for back, or tap the ◀ ▶ arrows beside the slide (below it on a phone held upright); ✕ exits. Tap anything for details instead of hovering.
 
 Slides with extra presses:
 
 - **Artist Race:** start the countdown, then finish it instantly.
 - **Awards:** each category opens on a question; the next press reveals both winners.
 - **Roast:** one press per friend, or click **Reveal all** (or press `A`) to flip every card at once.
+- **Guess Who:** each press opens the next clue, then reveals the answer, then moves to the next round.
 - **Fest:** finishes the poster reveal.
 
 ## The slides
@@ -339,6 +341,12 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **22:00** · Guess Who: every quiz song now comes from one of its owner's two biggest genres. Four rounds changed (Brett, Hanni, Jacky, Katherine); the other eleven already qualified and are untouched
 - **22:02** · Guess Who: the 15 quiz songs and their clues are locked in (fixed in the code, so later data or rule changes can't swap them)
 - **22:05** · Added PROJECT.md, a write-up of the whole project
+- 💡 **22:30** · Second audit round: an independent check plus an adversarial one on a different model. The Guess Who songs and clues stay as locked
+- **23:00** · Fact fixes: songs now merge when they share any credited artist (one more merge, "Under the Sea": 1,332 unique songs, 134 on 2+ lists, 700 albums, 411.1B plays). Group Wrapped playlist now 125 songs. Music League counts in the Styles and Jacqulyn roasts redone with strict matching; Jacky's, Tran's, Lianne's and Chris's evidence corrected; Lianne's Guess Who clue now says six ODESZA songs
+- **23:05** · Guess Who answers stay hidden: Kenny Rogers, Juelz and Josh Nelson no longer appear on any slide or video before Guess Who (Awards receipts, Iceberg, video 8)
+- **23:15** · Breakage fixes: pressing Esc mid-transition leaves both slides intact; the page counter stays out of the way over buttons and sliders; selections and tooltips clear on slide change; the Artist Race no longer flickers new bars or drifts on fast scrubs; Guess Who steps clue by clue with the keyboard; the trophy case wraps five per row
+- **23:30** · Smaller fixes: "lead artist" wording on Most Shared and the Network panel; Artist Race "Songs on the board" counts each song once; ties shown as ties (Awards =2, Tran's 44% twins, the two most-different pairs, Iceberg picks on several lists); Iceberg names outlined for contrast; phone arrows move below the slide when held upright; tap hints in capitals say TAP; Taste Map range is exactly 30K–5B; clicking an Awards tab while presenting waits on the question; matrix tooltips and credits tidied
+- **23:40** · Instagram videos: wording matches the deck (video 2, 6, 8, 10, 14), video 1 gets its page number, and videos 2, 7 and 15 end on settled full frames; all 16 re-recorded
 
 ### Instagram page (`instagram.html`)
 

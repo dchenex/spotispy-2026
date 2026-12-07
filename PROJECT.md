@@ -4,7 +4,7 @@
 
 - **Live show:** https://dchenex.github.io/spotispy-2026/
 - **Instagram videos:** https://dchenex.github.io/spotispy-2026/instagram.html
-- **Shared playlist:** [SpotiSpy 2026: Group Wrapped](https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt) (124 songs)
+- **Shared playlist:** [SpotiSpy 2026: Group Wrapped](https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt) (125 songs)
 
 Brought to you by Daniel Chen. Built over four days, 3–6 December 2026, in conversation with Claude.
 
@@ -22,12 +22,12 @@ Each friend shared their top 100 songs of 2026. Together that is:
 |---|---|
 | Friends | 15 |
 | Songs (100 each) | 1,500 |
-| Unique songs | 1,333 |
+| Unique songs | 1,332 |
 | Artists | 1,106 |
-| Albums and EPs | 701 |
+| Albums and EPs | 700 |
 | Hours to play every list | 89 |
 | Years of music | 72 (1954 to 2026) |
-| Global plays of the unique songs | 411.5 billion |
+| Global plays of the unique songs | 411.1 billion |
 
 ## What was made
 
@@ -68,7 +68,7 @@ Every number in the show is computed from that data. Nothing is estimated or inv
 
 ## How the numbers work
 
-- **Same song, different release.** A song that appears as two releases (single and album version, remaster and so on) counts once. Two tracks merge when they share a lead artist and a title (ignoring brackets and " - …" suffixes), run within 2 seconds of each other and have play counts within 1%. This merged 18 songs.
+- **Same song, different release.** A song that appears as two releases (single and album version, remaster and so on) counts once. Two tracks merge when they share a credited artist (not necessarily the lead) and a title (ignoring brackets and " - …" suffixes), run within 2 seconds of each other and have play counts within 1%. This merged 19 songs.
 - **Artist Race scoring.** Each song gives one point to every credited artist, features included. Ties go to the best rank reached, then A to Z.
 - **Taste match %.** For any two friends: 85% from shared songs and artists, weighted by rank, plus 15% from how similar their genre mixes are. Pairs with nothing in common still get a score from genre alone.
 - **Listening Age.** A person's age as implied by when their songs were released; older music means an older listening age.
@@ -130,10 +130,10 @@ The source files that generate `index.html` and `instagram.html` are kept outsid
 
 | Day | What happened |
 |---|---|
-| Thu 3 Dec | Collected the 15 playlists, gathered inspiration and planned the show |
+| Thu 3 Dec | First playlists in (the rest arrived through Saturday), gathered inspiration and planned the show |
 | Fri 4 Dec | Mock-ups, chart selection and the first full build |
 | Sat 5 Dec | Polish: phone support, transitions, the playlist, the Instagram videos |
-| Sun 6 Dec | The audit and fixes, duplicate-song merge, Music League Seasons 1 to 3, new trinkets, the Guess Who clue rewrite |
+| Sun 6 Dec | The audit and fixes, duplicate-song merge, Music League Seasons 1 to 3, new trinkets, the Guess Who clue rewrite, then a second pair of audits (one independent, one adversarial on a different model) and their fixes |
 
 The README's revision history lists every change in order.
 
