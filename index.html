@@ -272,14 +272,14 @@ function pairStats(a, b) {
 const PAIRS = [];
 const MATCH = d3.range(N).map(() => Array(N).fill(null));
 for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const p = pairStats(i, j); p.a = i; p.b = j; PAIRS.push(p); MATCH[i][j] = MATCH[j][i] = p; }
-// taste match % = 85% shared songs + artists (rank-weighted, as before) + 15% genre-mix similarity (the Fingerprint radar overlap).
+// taste match % = 75% shared songs + artists (rank-weighted, as before) + 25% genre-mix similarity (the Fingerprint radar overlap).
 // Shared songs and artists dominate; genres give every pair a base, so pairs with nothing shared still score a little (Daniel's call).
-{ const W_SHARE = 0.85, W_GENRE = 0.15;
+{ const W_SHARE = 0.75, W_GENRE = 0.25;
   const sx = d3.extent(PAIRS, p => Math.sqrt(p.raw));
   PAIRS.forEach(p => { const A = FRIENDS[p.a], B = FRIENDS[p.b]; p.genreSim = d3.sum(A.genreShare, (v, i) => Math.min(v, B.genreShare[i])); });
   const gx = d3.extent(PAIRS, p => p.genreSim);
   PAIRS.forEach(p => { p.shareN = (Math.sqrt(p.raw) - sx[0]) / (sx[1] - sx[0]); p.genreN = p.genreSim; /* raw overlap (0–1): any two mixes share something, so nobody lands on 0 */ p.score = W_SHARE * p.shareN + W_GENRE * p.genreN; });
-  // every pair gets a score: pairs with nothing shared still earn their genre-mix part (up to ~15%)
+  // every pair gets a score: pairs with nothing shared still earn their genre-mix part (up to ~25%)
   const cmax = d3.max(PAIRS, p => p.score);
   PAIRS.forEach(p => p.pct = Math.round(96 * p.score / cmax)); }
 FRIENDS.forEach(f => { f.twin = d3.greatest(d3.range(N).filter(j => j !== f.id), j => MATCH[f.id][j].pct); });

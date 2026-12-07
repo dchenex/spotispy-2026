@@ -348,6 +348,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:30** · Smaller fixes: "lead artist" wording on Most Shared and the Network panel; Artist Race "Songs on the board" counts each song once; ties shown as ties (Awards =2, Tran's 44% twins, the two most-different pairs, Iceberg picks on several lists); Iceberg names outlined for contrast; phone arrows move below the slide when held upright; tap hints in capitals say TAP; Taste Map range is exactly 30K–5B; clicking an Awards tab while presenting waits on the question; matrix tooltips and credits tidied
 - **23:40** · Instagram videos: wording matches the deck (video 2, 6, 8, 10, 14), video 1 gets its page number, and videos 2, 7 and 15 end on settled full frames; all 16 re-recorded
 - **23:55** · Taste Twins: low match % cells fade to near-black so the strong pairs stand out (deck and video 11)
+- **00:05 (Mon 7 Dec)** · Taste match % now weighs the genre mix at 25% (was 15%); Hanni + Kelsey stay the top twins at 96%, Daniel's twin is now Hanni (94%), lowest pair 8%; video 11's low-match tap is now Styles + Katherine (10%). Videos 2, 5 and 10–13 re-recorded
 
 ### Instagram page (`instagram.html`)
 

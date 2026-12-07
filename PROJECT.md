@@ -70,7 +70,7 @@ Every number in the show is computed from that data. Nothing is estimated or inv
 
 - **Same song, different release.** A song that appears as two releases (single and album version, remaster and so on) counts once. Two tracks merge when they share a credited artist (not necessarily the lead) and a title (ignoring brackets and " - …" suffixes), run within 2 seconds of each other and have play counts within 1%. This merged 19 songs.
 - **Artist Race scoring.** Each song gives one point to every credited artist, features included. Ties go to the best rank reached, then A to Z.
-- **Taste match %.** For any two friends: 85% from shared songs and artists, weighted by rank, plus 15% from how similar their genre mixes are. Pairs with nothing in common still get a score from genre alone.
+- **Taste match %.** For any two friends: 75% from shared songs and artists, weighted by rank, plus 25% from how similar their genre mixes are. Pairs with nothing in common still get a score from genre alone.
 - **Listening Age.** A person's age as implied by when their songs were released; older music means an older listening age.
 - **The Hub and the Lone Wolf.** The Hub is the friend whose artists turn up most on everyone else's lists; the Lone Wolf is the one whose artists turn up least.
 - **Taste Map.** Release date runs left to right on a scale that stretches recent years; global plays run bottom to top on a log scale from 30K to 5B. Songs outside that range are pinned to the edge.
