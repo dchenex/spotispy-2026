@@ -3798,8 +3798,9 @@ defineChart({
     const allSongs = [...SONG_FANS.keys()];
     const solo = allSongs.filter(s => SONG_FANS.get(s).length < 2), shared = allSongs.filter(s => SONG_FANS.get(s).length >= 2)
       .sort((a, b) => SONG_FANS.get(a).length - SONG_FANS.get(b).length);
-    gAll.append("g").attr("pointer-events", "none").selectAll("circle").data(solo).join("circle")
+    const soloDots = gAll.append("g").selectAll("circle").data(solo).join("circle").attr("class", "clickable")
       .attr("cx", sx).attr("cy", sy).attr("r", 2.8).attr("fill", C.ink).attr("fill-opacity", .5); // one-list songs: plain white
+    tipOn(soloDots, s => { const f = FRIENDS[SONG_FANS.get(s)[0]]; return songTip(s) + `<br><span class="muted">Only on</span> <span style="color:${f.color};font-weight:700">${f.name}</span>'s list · #${f.rankOf.get(s)}`; });
     const sharedDots = gAll.append("g").attr("class", "tm8-shared").selectAll("circle").data(shared).join("circle").attr("class", "clickable")
       .attr("cx", sx).attr("cy", sy).attr("r", s => 2.6 + .9 * SONG_FANS.get(s).length).attr("fill", C.violet).attr("fill-opacity", .85); // shared songs: green, no ring
     tipOn(sharedDots, s => songTip(s) + `<br><span class="muted">On ${SONG_FANS.get(s).length} lists:</span> ` +

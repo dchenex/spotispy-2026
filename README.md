@@ -316,6 +316,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:52** · Iceberg is now drawn as one faceted mesh from peak to bottom (no seam, step or outline at the waterline while it breaches), deck and video 8
 - **20:54** · Network Graph → Guess Who: the lines stay attached to their nodes as the graph dives apart, and fade out with them
 - **21:00** · Styles's foam finger moved in close to his avatar; all 16 Instagram videos re-recorded
+- **21:02** · Taste Map Show all: every dot is hoverable now; white dots show the song and whose list it's on, green dots show everyone who has it
 
 ### Instagram page (`instagram.html`)
 
