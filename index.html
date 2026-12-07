@@ -1610,7 +1610,7 @@ defineChart({
       decl.attr("opacity", 0); decl2.attr("opacity", 0);
     }
     // tiles count up one after another, each landing with a punch; then the declaration. T0 = start time (ms)
-    function buildData(T0) {
+    function buildData(T0, noDecl = false) {
       const STEP = 140, at = new Map(SEQ.map((k, n) => [k, T0 + n * STEP + (k === "plays" ? 180 : 0)]));
       const cd = d => d.k === "plays" ? 800 : d.v < 100 ? 340 : 460, big = d => d.k === "plays";
       const col = (d, i) => i % 2 ? C.pink : C.violet;
@@ -1628,8 +1628,11 @@ defineChart({
         .transition().duration(320).ease(d3.easeBackOut.overshoot(2.4)).attr("transform", SC(98, 54, 1)).on("end", function () { this.removeAttribute("transform"); });
       rects.transition().delay(d => at.get(d.k) + cd(d)).duration(90).attr("stroke", col).attr("stroke-width", d => big(d) ? 4 : 3)
         .transition().duration(d => big(d) ? 600 : 450).attr("stroke", d => d.hot ? C.violet : "#26262F").attr("stroke-width", 1.5);
+      if (!noDecl) declIn(at.get("plays") + 800 + 100);
+    }
+    // the declaration wipes in left to right, then the punchline slams in (TD = start time, ms)
+    function declIn(TD) {
       // the declaration wipes in left to right, then the punchline slams in
-      const TD = at.get("plays") + 800 + 100;
       let bb; try { bb = decl.node().getBBox(); } catch (e) { bb = null; }
       if (!bb || !bb.width) bb = { x: 692 - 500, width: 1000 };
       clip.attr("x", bb.x - 8).attr("width", 0);
@@ -1649,11 +1652,9 @@ defineChart({
     // after the intro hand-off: the title has landed in the corner; the stats build first, then the people come last, one by one:
     // a ring of their colour blooms out, the avatar rises out of the dark and swells into place, the name fades up; then one shared pulse.
     function landed() {
-      blank();
-      // the stats build first on the dark stage; the people are the very last, slow, dramatic beat
-      buildData(300);
-      const P0 = 300 + SEQ.length * 140 + 180 + 800 + 100 + 620 + 360 + 500; // after the punchline lands
-      const GAP = 260, D = 1100, N = FRIENDS.length;
+      // the stat tiles have been counting up since the hand-off began (prepare), while the title flew into the corner.
+      // Then the people, slow and one by one; then one shared pulse; then the declaration lands last.
+      const P0 = 1900, GAP = 260, D = 1100, N = FRIENDS.length;
       avs.selectAll("circle.p-bloom").remove();
       avs.insert("circle", ".p-pop").attr("class", "p-bloom").attr("r", AR * .4).attr("fill", "none").attr("stroke", f => f.color).attr("stroke-width", 6).attr("opacity", 0)
         .transition().delay((f, i) => P0 + i * GAP).duration(140).attr("opacity", .9)
@@ -1661,15 +1662,16 @@ defineChart({
       pops.attr("opacity", 0).attr("transform", "translate(0,22) scale(.55)")
         .transition().delay((f, i) => P0 + i * GAP + 60).duration(D).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,-4) scale(1.1)")
         .transition().duration(420).ease(d3.easeBackOut.overshoot(1.6)).attr("transform", "translate(0,0) scale(1)").on("end", function () { this.removeAttribute("transform"); });
-      names.attr("transform", "translate(0,8)").transition().delay((f, i) => P0 + i * GAP + D * .7).duration(600).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)")
+      names.attr("opacity", 0).attr("transform", "translate(0,8)").transition().delay((f, i) => P0 + i * GAP + D * .7).duration(600).ease(d3.easeCubicOut).attr("opacity", 1).attr("transform", "translate(0,0)")
         .on("end", function () { this.removeAttribute("transform"); });
-      const ALL = P0 + (N - 1) * GAP + D + 420; // everyone is in: one shared pulse
+      const ALL = P0 + (N - 1) * GAP + D + 420;
       pops.transition("pulse").delay(ALL + 150).duration(160).attr("transform", "scale(1.12)").transition().duration(380).ease(d3.easeBackOut.overshoot(2)).attr("transform", "scale(1)")
         .on("end", function () { this.removeAttribute("transform"); });
+      declIn(ALL + 900);
     }
     return {
       enter: rollCall,
-      prepare: () => { blank(); logo.attr("opacity", 0); },   // the intro title lands on the corner logo
+      prepare: () => { blank(); logo.attr("opacity", 0); buildData(150, true); },   // the intro title lands on the corner logo while the stats count up
       afterMorph: landed,
       reset: settle,
       update(s) { avs.attr("opacity", f => s === null || s === f.id ? 1 : .3); },

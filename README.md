@@ -319,6 +319,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:02** · Taste Map Show all: every dot is hoverable now; white dots show the song and whose list it's on, green dots show everyone who has it
 - **21:08** · Intro → The Crew: the people are now the last, slow beat of the transition. Once the title lands in the corner, each friend is lit one by one (a ring of their colour blooms, the avatar rises out of the dark, then the name), the row pulses together, and only then do the numbers build
 - **21:10** · The Crew: reordered so the stats and the "Here's everything it says about you" line build first, and the people are revealed last
+- **21:12** · The Crew, final order: the stats count up while the title flies into the corner, then the people one by one, then the row pulses, and the "Here's everything it says about you" line lands last
 
 ### Instagram page (`instagram.html`)
 
