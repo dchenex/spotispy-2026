@@ -307,6 +307,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:15** · Instagram video 10 (Fingerprint): genre icons pushed off the chart's edge, each genre name beside its icon (left side to the left, right side to the right), and the pair header makes room for trinkets that stick out
 - **13:20** · All 16 Instagram videos re-recorded with the new trinkets
 - **13:22** · Video 16: the friend grid moves up so "Full slides: link below" has room of its own above the bottom edge
+- **20:25** · Artist Race: no more pauses on the call-outs or the slow-down through the top 20; the countdown now speeds up steadily from slow at #100 to fast at #1 (about 20 s in the deck, 10 s in video 3)
 
 ### Instagram page (`instagram.html`)
 
