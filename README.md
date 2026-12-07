@@ -313,6 +313,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:36** · Artist Race: the "Every 20 songs" log on the right is gone; "Songs on the board" moves up into its place
 - **20:40** · Network Graph → Guess Who: the dive no longer ends in a slam; Guess Who fades in as the dots stream past
 - **20:48** · Iceberg: the tip and the underwater body now meet at the same width at the waterline, and the ice colour fades into the deep blue, so the berg reads as one continuous piece as it breaches (deck and video 8). Video 8 also shows more artists: three rows per depth band, 57 names in all
+- **20:52** · Iceberg is now drawn as one faceted mesh from peak to bottom (no seam, step or outline at the waterline while it breaches), deck and video 8
+- **20:54** · Network Graph → Guess Who: the lines stay attached to their nodes as the graph dives apart, and fade out with them
 
 ### Instagram page (`instagram.html`)
 
