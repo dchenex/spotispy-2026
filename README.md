@@ -324,6 +324,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:15** · The Crew: the people reveal runs twice as fast (about 2.4 s for all 15)
 - **21:16** · Fix: the corner SpotiSpy 2026 logo on The Crew stays put after the intro title lands on it (it had vanished after the reorder)
 - **21:20** · Instagram video 2 (The Crew) now follows the deck's order: stats first, then the people one by one with a ring of their colour, one shared pulse, and the punchline last; the Tran and Kelsey taps follow
+- **21:24** · Scrolling the website now plays the same entrances as the presentation for The Crew (stats, people, pulse, line) and the Iceberg (breach and splash)
 
 ### Instagram page (`instagram.html`)
 
