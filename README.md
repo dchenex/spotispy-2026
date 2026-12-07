@@ -309,6 +309,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:22** · Video 16: the friend grid moves up so "Full slides: link below" has room of its own above the bottom edge
 - **20:25** · Artist Race: no more pauses on the call-outs or the slow-down through the top 20; the countdown now speeds up steadily from slow at #100 to fast at #1 (about 20 s in the deck, 10 s in video 3)
 - **20:30** · Artist Race: the pop-up call-outs every 20 songs are gone; only the winner gets one at #1 (the deck's "Every 20 songs" log still fills in)
+- **20:33** · Taste Map: plays axis widened to 30K–5B with lines at 30K, 100K, 300K and 3B, so only 19 songs are pinned to the edge (was 142). Show all now draws one-list songs in white and songs on 2+ lists in green, with no rings. Video 9 matches
 
 ### Instagram page (`instagram.html`)
 

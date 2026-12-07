@@ -3656,8 +3656,8 @@ defineChart({
 // ---------- 8. TASTE MAP ----------
 defineChart({
   num: 9, key: "tastemap", name: "Taste Map", vtitle: "Taste Map",
-  sub: "Older ↔ fresh, mainstream ↕ underground<small>Each avatar = a friend's median song · click a friend to see all 100 of their songs · Show all = everyone's songs, shared ones ringed</small>",
-  caption: "Scatter of each friend's median release date (x; years after 2018 stretched) vs. median global Spotify plays (y, log scale); quadrants split at the group medians. Click a friend to plot each of their 100 songs on the same scales; Show all plots every song, with songs on 2+ lists ringed.",
+  sub: "Older ↔ fresh, mainstream ↕ underground<small>Each avatar = a friend's median song · click a friend to see all 100 of their songs · Show all = everyone's songs, shared ones in green</small>",
+  caption: "Scatter of each friend's median release date (x; years after 2018 stretched) vs. median global Spotify plays (y, log scale); quadrants split at the group medians. Click a friend to plot each of their 100 songs on the same scales; Show all plots every song, with songs on 2+ lists in green and the rest in white.",
   build({ svg, content }) {
     const xL = 200, xR = 1150, yT = 128, yB = 622;
     // x: log of song age (years before the newest release), older LEFT. One continuous scale, no break:
@@ -3666,7 +3666,7 @@ defineChart({
     const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([xL, xR]).clamp(true);
     const xs = y => xa(Math.max(K, NOW - y + K));
     // y: log10 of global plays, mainstream (more plays) at the TOP
-    const PMAX = 9.25, PMIN = 5.5;
+    const PMAX = 9.7, PMIN = 4.45; // 30K to 5B plays: only the very deepest cuts get pinned
     const ys = d3.scaleLinear().domain([PMAX, PMIN]).range([yT, yB]).clamp(true);
     const lp = v => Math.log10(v);
     const R = 14;                                                   // every friend avatar is the same size
@@ -3677,7 +3677,7 @@ defineChart({
     // layers for the entrance: x-axis parts, y-axis parts, median dividers (lines / labels), corner labels
     const gX = g.append("g"), gY = g.append("g"), gMedL = g.append("g"), gMedT = g.append("g"), gCor = g.append("g");
     // y gridlines + ticks (log plays)
-    [1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 1e9].forEach(v => {
+    [3e4, 1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 1e9, 3e9].forEach(v => {
       gY.append("line").attr("x1", xL).attr("x2", xR).attr("y1", ys(lp(v))).attr("y2", ys(lp(v))).attr("stroke", "#16161C");
       gY.append("text").attr("x", xL - 8).attr("y", ys(lp(v))).attr("dy", ".35em").attr("text-anchor", "end").attr("font-size", 10).attr("fill", C.ink3).text(fmtN(v));
     });
@@ -3793,15 +3793,14 @@ defineChart({
     });
     tipOn(dots, f => `<b style="color:${f.color}">${f.name}</b><br><span class="muted">Median song plays</span> ${fmtN(f.medPlays)}<br><span class="muted">Median release</span> ${fmtDate(new Date(Date.UTC(Math.floor(f.medYear), Math.min(11, Math.floor((f.medYear % 1) * 12)), 15)))}<br><span class="muted">Taste twin</span> ${FRIENDS[f.twin].name} (${MATCH[f.id][f.twin].pct}%)<br><span class="k">click to see all 100 songs</span>`);
 
-    // ---- Show all: every unique song once; songs on 2+ lists emphasised (bigger, brighter, ringed, hoverable) ----
+    // ---- Show all: every unique song once; songs on 2+ lists in green (bigger, hoverable), the rest white ----
     const allSongs = [...SONG_FANS.keys()];
     const solo = allSongs.filter(s => SONG_FANS.get(s).length < 2), shared = allSongs.filter(s => SONG_FANS.get(s).length >= 2)
       .sort((a, b) => SONG_FANS.get(a).length - SONG_FANS.get(b).length);
     gAll.append("g").attr("pointer-events", "none").selectAll("circle").data(solo).join("circle")
-      .attr("cx", sx).attr("cy", sy).attr("r", 2.8).attr("fill", s => FRIENDS[SONG_FANS.get(s)[0]].color).attr("fill-opacity", .6); // one-list songs: clearly visible
+      .attr("cx", sx).attr("cy", sy).attr("r", 2.8).attr("fill", C.ink).attr("fill-opacity", .5); // one-list songs: plain white
     const sharedDots = gAll.append("g").attr("class", "tm8-shared").selectAll("circle").data(shared).join("circle").attr("class", "clickable")
-      .attr("cx", sx).attr("cy", sy).attr("r", s => 2.6 + .9 * SONG_FANS.get(s).length).attr("fill", C.violet).attr("fill-opacity", .72)
-      .attr("stroke", C.ink).attr("stroke-opacity", .55).attr("stroke-width", 1); // shared songs: still stand out, but less loudly
+      .attr("cx", sx).attr("cy", sy).attr("r", s => 2.6 + .9 * SONG_FANS.get(s).length).attr("fill", C.violet).attr("fill-opacity", .85); // shared songs: green, no ring
     tipOn(sharedDots, s => songTip(s) + `<br><span class="muted">On ${SONG_FANS.get(s).length} lists:</span> ` +
       SONG_FANS.get(s).map(id => FRIENDS[id]).sort((a, b) => a.rankOf.get(s) - b.rankOf.get(s)).map(f => `<span style="color:${f.color};font-weight:700">${f.name}</span> #${f.rankOf.get(s)}`).join(", "));
 
@@ -3849,8 +3848,8 @@ defineChart({
         info.append("tspan").text(` · median ${fmtN(f.medPlays)} plays · big dots = their top 10` + (off ? ` · ${off} off-scale, pinned to the edge` : "") + " · hover a dot");
       } else if (sub) {
         info.append("tspan").attr("fill", C.ink).attr("font-weight", 800).text(`All ${allSongs.length.toLocaleString()} songs`);
-        info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (ringed)`);
-        info.append("tspan").text(" · small dots = one friend's"); { const offA = allSongs.filter(offScale).length; if (offA) info.append("tspan").text(` · ${offA} pinned to edge`); }
+        info.append("tspan").text(" · ").append("tspan").attr("fill", C.violet).attr("font-weight", 800).text(`${shared.length} on 2+ lists (green)`);
+        info.append("tspan").text(" · white = on one list"); { const offA = allSongs.filter(offScale).length; if (offA) info.append("tspan").text(` · ${offA} pinned to edge`); }
       }
     }
 
