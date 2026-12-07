@@ -326,6 +326,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:20** · Instagram video 2 (The Crew) now follows the deck's order: stats first, then the people one by one with a ring of their colour, one shared pulse, and the punchline last; the Tran and Kelsey taps follow
 - **21:24** · Scrolling the website now plays the same entrances as the presentation for The Crew (stats, people, pulse, line) and the Iceberg (breach and splash)
 - **21:26** · Network Graph drag feels elastic: pulling a friend tugs the friends they share artists with a little (more for closer ties); pulling an artist tugs its fans, and their other artists slightly
+- **21:30** · Video 8 (Iceberg): no Shared-only switch; the finger taps The Abyss, then the card closes and the video ends on the whole iceberg
+- **21:31** · Video 11 (Taste Twins): the second tap is now a low match (Tran + Katherine, 10%) between a strong pair (Lianne + Rechenna, 80%) and the closest (Hanni + Kelsey, 96%)
 
 ### Instagram page (`instagram.html`)
 
