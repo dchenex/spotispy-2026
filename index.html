@@ -4566,6 +4566,18 @@ defineChart({
       const sx = (x1 - x0 - 110) / (ex[1] - ex[0] || 1), sy = (y1 - y0 - 110) / (ey[1] - ey[0] || 1);
       fn.forEach(d => { d.x = x0 + 55 + (d.x - ex[0]) * sx; d.y = y0 + 50 + (d.y - ey[0]) * sy; });
     }
+    // pull outliers in (Daniel: Katherine sat far from everyone): distances from the middle are softened, so the far
+    // friends move in a lot and the inner ones barely move; the order round the middle is kept
+    {
+      const mx = d3.mean(fn, d => d.x), my = d3.mean(fn, d => d.y), sxr = (x1 - x0) / (y1 - y0);
+      const rr = d => Math.hypot((d.x - mx) / sxr, d.y - my), med = d3.median(fn, rr);
+      fn.forEach(d => { const r = rr(d) || 1, k = Math.pow(r / med, 0.55) * med / r; d.x = mx + (d.x - mx) * k; d.y = my + (d.y - my) * k; });
+    }
+    { // then fit the box again, so the softened layout still fills it
+      const ex = d3.extent(fn, d => d.x), ey = d3.extent(fn, d => d.y);
+      const sx = (x1 - x0 - 110) / (ex[1] - ex[0] || 1), sy = (y1 - y0 - 110) / (ey[1] - ey[0] || 1);
+      fn.forEach(d => { d.x = x0 + 55 + (d.x - ex[0]) * sx; d.y = y0 + 50 + (d.y - ey[0]) * sy; });
+    }
 
     // ---- stage 2: friends fixed, artists settle near the friends who share them ----
     an.forEach(d => { d.x = d3.mean(d.fans, fc => fn[fc.f].x) + (rnd() - .5) * 20; d.y = d3.mean(d.fans, fc => fn[fc.f].y) + (rnd() - .5) * 20; });
