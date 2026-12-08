@@ -363,6 +363,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:55** · Network graph: dragging now has real physics. Every node is on a spring to its spot, links pull neighbours along, and everything bounces back when you let go (an evenly spaced ring was tried and dropped)
 - **21:05** · Instagram videos 2, 6, 10 and 16 use 4 × 4 grids
 - **21:10** · Network graph: far-off friends are pulled in (distances from the middle are softened, then the graph refills the space), so Katherine now sits with Chris and Tran instead of alone at the edge (deck and video 13)
+- **21:15** · Network graph: Katherine and Brett trade places (deck and video 13)
 
 ### Instagram page (`instagram.html`)
 

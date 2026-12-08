@@ -4579,6 +4579,10 @@ defineChart({
       fn.forEach(d => { d.x = x0 + 55 + (d.x - ex[0]) * sx; d.y = y0 + 50 + (d.y - ey[0]) * sy; });
     }
 
+    { // Daniel's call: Katherine and Brett trade places
+      const K = fn.find(d => d.f.name === "Katherine"), B = fn.find(d => d.f.name === "Brett");
+      if (K && B) [K.x, K.y, B.x, B.y] = [B.x, B.y, K.x, K.y];
+    }
     // ---- stage 2: friends fixed, artists settle near the friends who share them ----
     an.forEach(d => { d.x = d3.mean(d.fans, fc => fn[fc.f].x) + (rnd() - .5) * 20; d.y = d3.mean(d.fans, fc => fn[fc.f].y) + (rnd() - .5) * 20; });
     fn.forEach(d => { d.fx = d.x; d.fy = d.y; });
