@@ -359,7 +359,9 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **20:10** · Roast: with 16 cards the grid is full, so "Reveal all" moves to a pill beside the title
 - **20:20** · AJ's trinket: front-facing opera glasses on a lorgnette handle, drawn from Daniel's reference (tried theater masks and a Phantom of the Opera mask first). Roast title "Theater Kid"
 - **20:25** · Group Wrapped playlist: the 13 songs AJ newly shares added on Spotify (now 138). All 16 Instagram videos re-recorded with AJ. Side effects of AJ's list: Medium Build joins the Artist Race top 10, and the Fest's Sunday headliner is now Olivia Rodrigo
-- **20:45** · Instagram videos 2, 6 and 16 fit 16 friends: rows of 6 (short last row centred) instead of 5
+- **20:50** · Layouts for 16: Artist Race "Songs on the board" and the Fingerprint minis are 4 × 4; Time Machine's lanes tighten so the last lane and the axis stay on screen; the Fest's Download poster button moves up beside "The crowd" when the grid has no free cell; "Most different mixes" lists tied pairs on one line
+- **20:55** · Network graph: dragging now has real physics. Every node is on a spring to its spot, links pull neighbours along, and everything bounces back when you let go (an evenly spaced ring was tried and dropped)
+- **21:05** · Instagram videos 2, 6, 10 and 16 use 4 × 4 grids
 
 ### Instagram page (`instagram.html`)
 

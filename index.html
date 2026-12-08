@@ -1813,7 +1813,8 @@ defineChart({
     const rankT = svg.append("text").attr("x", 1240).attr("y", 640).attr("text-anchor", "end").attr("font-size", 92).attr("font-weight", 900).attr("fill", "#2E2E38");
     const leadT = svg.append("text").attr("x", 1240).attr("y", 664).attr("text-anchor", "end").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink2);
     // roster: one home avatar per friend, with the points they have given to the artists currently on the board
-    const RR = 13, RCOLS = 5, rosX = i => 1096 + (i % RCOLS) * 32, rosY = i => 156 + Math.floor(i / RCOLS) * 41;
+    const RR = 13, RCOLS = 4, rosX = i => 1096 + (i % RCOLS) * 32, // 4 × 4 for 16 friends
+       rosY = i => 156 + Math.floor(i / RCOLS) * 41;
     svg.append("text").attr("x", 1080).attr("y", 136).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 2).attr("fill", C.ink2).text("SONGS ON THE BOARD");
     const ros = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("transform", (f, i) => `translate(${rosX(i)},${rosY(i)})`);
     const pops = ros.append("g");
@@ -3191,7 +3192,7 @@ defineChart({
     const NOW = d3.max(FRIENDS, f => d3.max(f.songs, s => s.year)) + .05, K = 1, Y0 = 1954;
     const xa = d3.scaleLog().domain([NOW - Y0 + K, K]).range([236, 1094]).clamp(true);
     const xs = y => xa(Math.max(K, NOW - y + K));
-    const laneH = 37, y0 = 136, half = 16; // tightened so the last lane clears the presentation buttons
+    const laneH = Math.min(37, 518 / (N - 1)), y0 = 136, half = 16; // the lanes always end where 15 lanes of 37 did, so the last lane and the axis clear the buttons
     const yEnd = y0 + (N - 1) * laneH + half + 4;
     const rnd = mulberry32(7);
     const defs = svg.append("defs");
@@ -4170,7 +4171,7 @@ defineChart({
       clr.attr("opacity", SEL.size ? 1 : .35);
     }
     // small multiples: 5 columns so all FRIENDS fit (14 -> 5/5/4)
-    const cols = 5, sx0 = 800, sy0 = 140, cw = 94, chh = 112, r2 = 30;
+    const cols = 4, sx0 = 800, sy0 = 132, cw = 110, chh = 95, r2 = 24; // 4 × 4 for 16 friends, ending above the notes at y 530
     const tpos = i => [sx0 + (i % cols) * cw + cw / 2, sy0 + Math.floor(i / cols) * chh + 42];
     panelTitle(svg, sx0, 128, `All ${FRIENDS.length} fingerprints`);
     const thumbs = svg.append("g").selectAll("g").data(FRIENDS).join("g").attr("class", "clickable").attr("transform", (f, i) => `translate(${tpos(i)})`);
@@ -4188,14 +4189,14 @@ defineChart({
     thumbs.on("click", (ev, f) => toggle(f.id));
     tipOn(thumbs, f => `<b style="color:${f.color}">${f.name}</b><br>${M().axes.map((a, i) => `<span class="muted">${a}:</span> ${M().tip(f, i)}`).join("<br>")}<br><span class="k">click to toggle on the radar</span>`);
     // hint + clear button where the A/B pickers used to be
-    svg.append("text").attr("x", sx0).attr("y", 530).attr("dy", ".35em").attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).text("CLICK FINGERPRINTS TO TOGGLE THEM ON THE RADAR");
-    const clr = svg.append("g").attr("class", "clickable").attr("transform", `translate(${sx0 + 410},530)`).on("click", () => { SEL.clear(); drawMain(); });
+    svg.append("text").attr("x", sx0).attr("y", 544).attr("dy", ".35em").attr("font-size", 12).attr("font-weight", 800).attr("fill", C.ink2).text("CLICK FINGERPRINTS TO TOGGLE THEM ON THE RADAR");
+    const clr = svg.append("g").attr("class", "clickable").attr("transform", `translate(${sx0 + 410},544)`).on("click", () => { SEL.clear(); drawMain(); });
     clr.append("rect").attr("x", -30).attr("y", -13).attr("width", 60).attr("height", 26).attr("rx", 13).attr("fill", "#15151B").attr("stroke", "#2A2A33");
     clr.append("text").attr("text-anchor", "middle").attr("dy", ".35em").attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 1).attr("fill", C.ink).text("CLEAR");
     // real-data callouts
     const fN = i => FRIENDS[i].name;
     const facts = [
-      ["Most different mixes", `${fN(R_FAR.a)} & ${fN(R_FAR.b)} · only ${pct(R_FAR.o)} overlap` + RADAR_PAIRS.filter(p => p !== R_FAR && pct(p.o) === pct(R_FAR.o)).map(p => ` (${fN(p.a)} & ${fN(p.b)} too)`).join("")],
+      ["Most different mixes", [R_FAR, ...RADAR_PAIRS.filter(p => p !== R_FAR && pct(p.o) === pct(R_FAR.o))].map(p => `${fN(p.a)} & ${fN(p.b)}`).join(", ") + ` · ${pct(R_FAR.o)} overlap`],
       ["Genre twins", `${fN(R_NEAR.a)} & ${fN(R_NEAR.b)} · ${pct(R_NEAR.o)} overlap`],
       ["Most genre-distinct", `${R_ODD.name} · ${pct(R_ODD.gDistinct)} of the mix differs from the group's`],
     ];
@@ -4576,8 +4577,19 @@ defineChart({
       .force("collide", d3.forceCollide(collR).iterations(2)).stop();
     const clamp = () => nodes.forEach(d => { d.x = Math.max(x0 + d.r, Math.min(x1 - d.r, d.x)); d.y = Math.max(y0 + d.r, Math.min(y1 - d.r, d.y)); });
     for (let k = 0; k < 300; k++) { sim.tick(); clamp(); }
-    sim.stop(); // layout is final; drags below move nodes directly and never re-heat the simulation
+    sim.stop();
     const home = nodes.map(d => [d.x, d.y]);  // computed layout, restored by api.reset when the show leaves this slide
+    nodes.forEach((d, i) => { d.hx = home[i][0]; d.hy = home[i][1]; d.fx = d.fy = null; });
+    // live physics for dragging: every node is on a spring to its home spot (friends stiff, artists loose), links pull
+    // neighbours along, and released nodes bounce back. The springs are what keep the graph from contracting when it re-heats.
+    const live = d3.forceSimulation(nodes).alpha(0).alphaDecay(0.045).velocityDecay(0.32)
+      .force("link", d3.forceLink(links).id(d => d.id).distance(d => 50 + 30 / d.w).strength(d => 0.12 / d.k))
+      .force("charge", d3.forceManyBody().strength(d => d.type === "f" ? -40 : -4).distanceMax(110))
+      .force("collide", d3.forceCollide(collR).iterations(1))
+      .force("hx", d3.forceX(d => d.hx).strength(d => d.type === "f" ? 0.24 : 0.05))
+      .force("hy", d3.forceY(d => d.hy).strength(d => d.type === "f" ? 0.24 : 0.05)).stop();
+    let liveOn = false;
+    live.on("tick", () => { clamp(); draw(); }).on("end", () => { liveOn = false; layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); });
 
     // ---- layers ----
     const gL = svg.append("g"), gFF = svg.append("g").style("display", "none"), gN = svg.append("g"), gAL = svg.append("g"), gLab = svg.append("g");
@@ -4701,23 +4713,9 @@ defineChart({
     const pals = new Map(fn.map(d => { const c = new Map(); nbrs.get(d).forEach(a => a2f.get(a).forEach(o => { if (o !== d) c.set(o, (c.get(o) || 0) + 1); }));
       const mx = d3.max([...c.values()]) || 1; return [d, [...c].map(([o, n]) => [o, n / mx])]; }));
     const drag = d3.drag()
-      .on("start", () => { tip.hide(); gAL.style("display", "none"); gLab.style("display", "none"); })
-      .on("drag", (ev, d) => {
-        const nx = cl(ev.x, x0 + d.r, x1 - d.r), ny = cl(ev.y, y0 + d.r, y1 - d.r), dx = nx - d.x, dy = ny - d.y;
-        d.x = nx; d.y = ny;
-        const nudge = (n, k) => { n.x = cl(n.x + dx * k, x0 + n.r, x1 - n.r); n.y = cl(n.y + dy * k, y0 + n.r, y1 - n.r); };
-        if (d.type === "f") {
-          nbrs.get(d).forEach(a => nudge(a, 1 / a.k));
-          // the friends it shares artists with are tugged along a little, more for closer ties
-          pals.get(d).forEach(([o, w]) => nudge(o, .14 * w));
-        } else {
-          // pulling an artist tugs the friends who share it a little, and their other artists a little less
-          const fans = a2f.get(d) || [];
-          fans.forEach(f => { nudge(f, .16 / Math.sqrt(fans.length)); nbrs.get(f).forEach(o => { if (o !== d) nudge(o, .05 / o.k); }); });
-        }
-        draw();
-      })
-      .on("end", () => { layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); });
+      .on("start", (ev, d) => { tip.hide(); gAL.style("display", "none"); gLab.style("display", "none"); d.fx = d.x; d.fy = d.y; liveOn = true; live.alphaTarget(0.3).restart(); })
+      .on("drag", (ev, d) => { d.fx = cl(ev.x, x0 + d.r, x1 - d.r); d.fy = cl(ev.y, y0 + d.r, y1 - d.r); })
+      .on("end", (ev, d) => { d.fx = d.fy = null; live.alphaTarget(0); }); // let go: it springs home and the rest settles
     fg.call(drag); ag.call(drag).style("cursor", "grab");
     let mode = "artists";
     const subEl = slide.select(".subhead"), subArtists = subEl.html(), subFriends = hov("Friends ↔ friends<small>Line thickness = taste match % (each friend's two closest matches, plus every pair at 45%+) · hover a line for the pair</small>");
@@ -4771,7 +4769,7 @@ defineChart({
           .transition().delay(RUN - ms * .08).duration(ms * .14).ease(d3.easeCubicOut).style("opacity", 1)
           .on("end", () => to.content.style("transform", null).style("transform-origin", null));
       },
-      reset() { content.interrupt("divefade"); content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", null)); ln.interrupt("dive"); ffl.interrupt("dive"); ag.interrupt("dive").attr("r", d => d.r).attr("opacity", null); fg.interrupt("dive").attr("opacity", null); nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
+      reset() { content.interrupt("divefade"); content.interrupt("dive").style("transform", null).style("transform-origin", null).style("opacity", null); [gL, gFF, gAL, gLab, P].forEach(g => g.interrupt("dive").attr("opacity", null)); ln.interrupt("dive"); ffl.interrupt("dive"); ag.interrupt("dive").attr("r", d => d.r).attr("opacity", null); fg.interrupt("dive").attr("opacity", null); live.stop().alphaTarget(0); liveOn = false; nodes.forEach((d, i) => { d.x = home[i][0]; d.y = home[i][1]; d.vx = d.vy = 0; d.fx = d.fy = null; }); draw(); layoutLabels(); gLab.style("display", null); gAL.style("display", mode === "friends" ? "none" : null); if (cur !== null) api.update(cur); },
       enter() {
         this.reset && this.reset(); // a dive cut short (Esc mid-transition) must not leave the graph scattered
         ag.attr("r", 0).transition().delay((d, i) => 300 + i * 3).duration(500).attr("r", d => mode === "friends" ? 0 : d.r);
@@ -5520,8 +5518,9 @@ defineChart({
     }
     // centred in the crowd grid's free cell (beside the last friend), or under the grid if the rows come out even
     const lastRow = Math.floor((FRIENDS.length - 1) / 2), freeCell = FRIENDS.length % 2 === 1;
-    const dlX = freeCell ? px + colWp + (colWp - 12) / 2 - 6 : px + colWp - 6, dlY = 110 + (freeCell ? lastRow : lastRow + 1) * rowH;
-    content.append("div").style("position", "absolute").style("left", dlX + "px").style("top", dlY + "px").style("transform", "translate(-50%,-50%)")
+    // even rows (16 friends) leave no free cell and no room underneath, so the button moves up beside "The crowd" title
+    const dlX = freeCell ? px + colWp + (colWp - 12) / 2 - 6 : px + 2 * colWp - 12, dlY = freeCell ? 110 + lastRow * rowH : 48;
+    content.append("div").style("position", "absolute").style("left", dlX + "px").style("top", dlY + "px").style("transform", freeCell ? "translate(-50%,-50%)" : "translate(-100%,-50%)")
       .append("button").attr("class", "btn on").text("⬇ DOWNLOAD POSTER").on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); savePoster(ev.currentTarget); });
     return {
       update: upd,
