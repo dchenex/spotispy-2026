@@ -4729,9 +4729,13 @@ defineChart({
     const pals = new Map(fn.map(d => { const c = new Map(); nbrs.get(d).forEach(a => a2f.get(a).forEach(o => { if (o !== d) c.set(o, (c.get(o) || 0) + 1); }));
       const mx = d3.max([...c.values()]) || 1; return [d, [...c].map(([o, n]) => [o, n / mx])]; }));
     const drag = d3.drag()
-      .on("start", (ev, d) => { tip.hide(); gAL.style("display", "none"); gLab.style("display", "none"); d.fx = d.x; d.fy = d.y; liveOn = true; live.alphaTarget(0.3).restart(); })
-      .on("drag", (ev, d) => { d.fx = cl(ev.x, x0 + d.r, x1 - d.r); d.fy = cl(ev.y, y0 + d.r, y1 - d.r); })
-      .on("end", (ev, d) => { d.fx = d.fy = null; live.alphaTarget(0); }); // let go: it springs home and the rest settles
+      // a plain click must stay a click (it shows that friend's artist names), so the physics only wakes on the first real move
+      .on("start", (ev, d) => { d._moved = false; })
+      .on("drag", (ev, d) => {
+        if (!d._moved) { if (Math.hypot(ev.dx, ev.dy) < 1) return; d._moved = true; tip.hide(); gAL.style("display", "none"); gLab.style("display", "none"); d.fx = d.x; d.fy = d.y; liveOn = true; live.alphaTarget(0.3).restart(); }
+        d.fx = cl(ev.x, x0 + d.r, x1 - d.r); d.fy = cl(ev.y, y0 + d.r, y1 - d.r);
+      })
+      .on("end", (ev, d) => { if (!d._moved) return; d.fx = d.fy = null; live.alphaTarget(0); }); // let go: it springs home and the rest settles
     fg.call(drag); ag.call(drag).style("cursor", "grab");
     let mode = "artists";
     const subEl = slide.select(".subhead"), subArtists = subEl.html(), subFriends = hov("Friends ↔ friends<small>Line thickness = taste match % (each friend's two closest matches, plus every pair at 45%+) · hover a line for the pair</small>");

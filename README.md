@@ -364,6 +364,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:05** · Instagram videos 2, 6, 10 and 16 use 4 × 4 grids
 - **21:10** · Network graph: far-off friends are pulled in (distances from the middle are softened, then the graph refills the space), so Katherine now sits with Chris and Tran instead of alone at the edge (deck and video 13)
 - **21:15** · Network graph: Katherine and Brett trade places (deck and video 13)
+- **21:20** · Network graph: a plain click shows a friend's artist names again (the physics drag had swallowed clicks; it now only wakes once the pointer actually moves)
 
 ### Instagram page (`instagram.html`)
 
