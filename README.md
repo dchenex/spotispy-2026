@@ -1,6 +1,6 @@
 # SpotiSpy 2026
 
-**Our year in music, exposed.** An interactive party show built from 15 friends' Spotify *Your Top Songs 2026* playlists: 1,500 songs, pooled, charted and roasted.
+**Our year in music, exposed.** An interactive party show built from 16 friends' Spotify *Your Top Songs 2026* playlists: 1,600 songs, pooled, charted and roasted.
 
 **Live site:** https://dchenex.github.io/spotispy-2026/
 **Instagram version:** https://dchenex.github.io/spotispy-2026/instagram.html (16 short 4:5 videos, one per slide, with Download all)
@@ -45,7 +45,7 @@ Slides with extra presses:
 3. **Artist Race:** a #100 → #1 countdown of the group's most-played artists
 4. **Most Shared:** the songs and artists that connect the group, plus a QR code to our shared playlist (scan it, or click it)
 5. **Awards:** Old/New, Explicit/Clean, Long/Short and Taste Twins. Every #1 wins a trinket they wear for the rest of the show
-6. **Roast:** all 15 friends get a gentle, music-only roast with receipts; the 7 without an award earn their trinket here
+6. **Roast:** all 16 friends get a gentle, music-only roast with receipts; the 8 without an award earn their trinket here
 7. **Time Machine:** release dates of every song and each person's Listening Age
 8. **Iceberg:** how deep the group goes, from 50M+ monthly listeners down to the abyss
 9. **Taste Map:** older ↔ fresh vs. mainstream ↕ underground
@@ -351,6 +351,15 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:05 (Mon 7 Dec)** · Taste match % now weighs the genre mix at 25% (was 15%); Hanni + Kelsey stay the top twins at 96%, Daniel's twin is now Hanni (94%), lowest pair 8%; video 11's low-match tap is now Styles + Katherine (10%). Videos 2, 5 and 10–13 re-recorded
 - **00:20** · Fest: Olivia Dean and Bruno Mars now slam onto the poster at the same moment, one shared flash and confetti burst (deck and video 15)
 - **00:40** · Fest: the poster has a little idle life now; stars twinkle, the palm fronds sway in a light breeze and the sun's glow breathes (deck and video 15)
+
+**Mon 7 Dec 2026**
+- 💡 **19:35** · AJ joins as the 16th friend. Her *Top Songs 2026* playlist, play counts, album details and new artists' monthly listeners come from Spotify; genres from Apple Music album pages (title and length matched within 3 s; Chinese titles matched through Apple's English track names). Totals: 1,600 songs, 1,415 unique, 1,168 artists, 746 albums, 421.9B plays, 147 songs on 2+ lists
+- **20:00** · AJ's roast: "Theater kid with a Medium Build." (13 Medium Build songs nobody else has, plus 8 Broadway cast songs). Her Guess Who round: "Don't Forget Me" by Maggie Rogers, clues "Eight songs from Broadway cast albums", "#1 artist is Medium Build (13 songs)", then her trinket
+- **20:05** · Three locked texts AJ changed: Styles's quiz clue now says 79 songs on nobody else's list (AJ also has Sofa King); Jacky's roast says the rest of us have 14 Mandopop and anime songs; Jacqulyn's top 5 ends "then Chris and AJ on 9"
+- **20:10** · Roast: with 16 cards the grid is full, so "Reveal all" moves to a pill beside the title
+- **20:20** · AJ's trinket: front-facing opera glasses on a lorgnette handle, drawn from Daniel's reference (tried theater masks and a Phantom of the Opera mask first). Roast title "Theater Kid"
+- **20:25** · Group Wrapped playlist: the 13 songs AJ newly shares added on Spotify (now 138). All 16 Instagram videos re-recorded with AJ. Side effects of AJ's list: Medium Build joins the Artist Race top 10, and the Fest's Sunday headliner is now Olivia Rodrigo
+- **20:45** · Instagram videos 2, 6 and 16 fit 16 friends: rows of 6 (short last row centred) instead of 5
 
 ### Instagram page (`instagram.html`)
 

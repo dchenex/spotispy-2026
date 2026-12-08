@@ -1,10 +1,10 @@
 # SpotiSpy 2026: project overview
 
-**What it is:** a party show and a set of Instagram videos built from 15 friends' Spotify *Your Top Songs 2026* playlists. It pools 1,500 songs, charts them, hands out awards, and roasts everyone gently.
+**What it is:** a party show and a set of Instagram videos built from 16 friends' Spotify *Your Top Songs 2026* playlists. It pools 1,600 songs, charts them, hands out awards, and roasts everyone gently.
 
 - **Live show:** https://dchenex.github.io/spotispy-2026/
 - **Instagram videos:** https://dchenex.github.io/spotispy-2026/instagram.html
-- **Shared playlist:** [SpotiSpy 2026: Group Wrapped](https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt) (125 songs)
+- **Shared playlist:** [SpotiSpy 2026: Group Wrapped](https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt) (138 songs)
 
 Brought to you by Daniel Chen. Built over four days, 3–6 December 2026, in conversation with Claude.
 
@@ -14,20 +14,20 @@ For how to run the show and the full change log, see [README.md](README.md). Thi
 
 ## The crew
 
-Daniel, Tran, Israel, Josh, Hanni, Styles, Jacqulyn, Kevin, Chris, Katherine, Lianne, Brett, Kelsey, Rechenna and Jacky.
+Daniel, Tran, Israel, Josh, Hanni, Styles, Jacqulyn, Kevin, Chris, Katherine, Lianne, Brett, Kelsey, Rechenna, Jacky and AJ.
 
 Each friend shared their top 100 songs of 2026. Together that is:
 
 | | |
 |---|---|
-| Friends | 15 |
-| Songs (100 each) | 1,500 |
-| Unique songs | 1,332 |
-| Artists | 1,106 |
-| Albums and EPs | 700 |
-| Hours to play every list | 89 |
+| Friends | 16 |
+| Songs (100 each) | 1,600 |
+| Unique songs | 1,415 |
+| Artists | 1,168 |
+| Albums and EPs | 746 |
+| Hours to play every list | 95 |
 | Years of music | 72 (1954 to 2026) |
-| Global plays of the unique songs | 411.1 billion |
+| Global plays of the unique songs | 421.9 billion |
 
 ## What was made
 
@@ -41,7 +41,7 @@ Each friend shared their top 100 songs of 2026. Together that is:
 | # | Slide | What it shows |
 |---|---|---|
 | 1 | Intro | The title builds over an equalizer and the play button gets pressed |
-| 2 | The Crew | The totals count up, then the 15 friends are revealed one by one |
+| 2 | The Crew | The totals count up, then the 16 friends are revealed one by one |
 | 3 | Artist Race | A bar-chart race counting down from everyone's #100 to #1, speeding up as it goes |
 | 4 | Most Shared | The songs and artists on the most lists, plus the playlist QR code |
 | 5 | Awards | Old/New, Explicit/Clean, Long/Short and Taste Twins |
@@ -53,7 +53,7 @@ Each friend shared their top 100 songs of 2026. Together that is:
 | 11 | Taste Twins | A grid of how closely every pair matches |
 | 12 | Fan Map | Who shares artists with whom |
 | 13 | Network Graph | Friends and the artists that connect them, draggable |
-| 14 | Guess Who | A 15-round quiz: whose song is this? |
+| 14 | Guess Who | A 16-round quiz: whose song is this? |
 | 15 | SpotiSpy Fest | A two-day festival poster built from the group's artists |
 | 16 | Thank You | Everyone together, wearing their trinkets |
 
@@ -68,7 +68,7 @@ Every number in the show is computed from that data. Nothing is estimated or inv
 
 ## How the numbers work
 
-- **Same song, different release.** A song that appears as two releases (single and album version, remaster and so on) counts once. Two tracks merge when they share a credited artist (not necessarily the lead) and a title (ignoring brackets and " - …" suffixes), run within 2 seconds of each other and have play counts within 1%. This merged 19 songs.
+- **Same song, different release.** A song that appears as two releases (single and album version, remaster and so on) counts once. Two tracks merge when they share a credited artist (not necessarily the lead) and a title (ignoring brackets and " - …" suffixes), run within 2 seconds of each other and have play counts within 1%. This merged 21 songs.
 - **Artist Race scoring.** Each song gives one point to every credited artist, features included. Ties go to the best rank reached, then A to Z.
 - **Taste match %.** For any two friends: 75% from shared songs and artists, weighted by rank, plus 25% from how similar their genre mixes are. Pairs with nothing in common still get a score from genre alone.
 - **Listening Age.** A person's age as implied by when their songs were released; older music means an older listening age.
@@ -96,6 +96,7 @@ Every friend ends the show wearing a trinket on their avatar. Eight are won on t
 | Lianne | Rave Machine | Shutter shades |
 | Rechenna | Fan Club President | Fan-club tiara |
 | Jacky | Karaoke Headliner | Karaoke mic |
+| AJ | Theater Kid | Opera glasses |
 
 The roasts follow two rules: they are about music only, and they stay gentle. Each one comes with its evidence, such as "33 Noah Kahan songs, and #1 to #5 are all him."
 
@@ -107,7 +108,7 @@ One round per friend. Each round shows a song that only that friend has (nobody 
 2. **The tell:** something recognisable, usually an artist.
 3. **The giveaway:** the trinket they are wearing.
 
-The 15 songs are hand-checked and locked. None is an international pick that would give its owner away on sight, and each comes from one of its owner's two biggest genres. The clues are hand-written; the first two never mention a trinket.
+The 16 songs are hand-checked and locked (AJ's added on 7 Dec). None is an international pick that would give its owner away on sight, and each comes from one of its owner's two biggest genres. The clues are hand-written; the first two never mention a trinket.
 
 ## How it was built
 
@@ -134,6 +135,7 @@ The source files that generate `index.html` and `instagram.html` are kept outsid
 | Fri 4 Dec | Mock-ups, chart selection and the first full build |
 | Sat 5 Dec | Polish: phone support, transitions, the playlist, the Instagram videos |
 | Sun 6 Dec | The audit and fixes, duplicate-song merge, Music League Seasons 1 to 3, new trinkets, the Guess Who clue rewrite, then a second pair of audits (one independent, one adversarial on a different model) and their fixes |
+| Mon 7 Dec | AJ joins as the 16th friend: her playlist, genres, roast, opera-glasses trinket and Guess Who round; the Group Wrapped playlist grows to 138 |
 
 The README's revision history lists every change in order.
 
