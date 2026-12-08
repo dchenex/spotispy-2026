@@ -569,10 +569,11 @@ const PRES = { on: false, i: 0, busy: false };
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
   PRES.enter = enter;
-  function go(i) {
+  PRES.skip = () => go(PRES.i + 1, true); // leave the current slide now, whatever steps it has left
+  function go(i, skipSteps) {
     if (!PRES.on || PRES.busy) return;
-    // a slide can consume "next" for its own steps (the Roast reveals card after card)
-    if (current && i === PRES.i + 1 && current.api.step && current.api.step()) return;
+    // a slide can consume "next" for its own steps (the Roast reveals card after card); skipSteps jumps straight on
+    if (!skipSteps && current && i === PRES.i + 1 && current.api.step && current.api.step()) return;
     if (i < 0 || i >= PRES_ORDER.length) return;
     const from = current; PRES.i = i; show(i, from);
   }
@@ -4819,7 +4820,7 @@ defineChart({
   num: 14, key: "guess", name: "Guess Who", vtitle: "Guess Who",
   sub: "Whose song is this?",
   caption: `${FRIENDS.length}-round party quiz (one per friend): a song only one friend has (no one shares the song or artist) plus three clues: a vague read on their list, something recognisable, then the giveaway (the trinket they wear), revealed one click at a time, avatars to guess with ✓/✗ feedback, then a reveal; next/previous rounds.`,
-  build({ svg, content }) {
+  build({ svg, content, slide }) {
     // ---- one round per person: their highest-ranked song (top 30) that nobody else has, by an artist nobody else has (any credit) ----
     const artsOf = f => new Set(f.songs.flatMap(s => s.artists));
     const ARTS = FRIENDS.map(artsOf);
@@ -5036,10 +5037,16 @@ defineChart({
       } else card.attr("transform", `translate(${SX},${CY + 20})`);
     }
     function reveal() { if (revealed) return; revealed = true; row.select("text").text("REVEALED"); showReveal(true); }
-    const box = content.append("div").attr("class", "ctrl").style("left", "960px").style("top", "92px");
+    const box = content.append("div").attr("class", "ctrl").style("left", "838px").style("top", "92px"); // room for four buttons
     box.append("button").attr("class", "btn").text("◀ Prev").on("click", () => go(-1));
     box.append("button").attr("class", "btn").text("Reveal").on("click", reveal);
     box.append("button").attr("class", "btn on").text("Next ▶").on("click", () => go(1));
+    // Daniel: one button that ends the quiz and moves on to the next slide (in scroll mode it scrolls there)
+    box.append("button").attr("class", "btn").text("Skip quiz ⏭").attr("title", "End the quiz and go to the next slide").on("click", ev => {
+      ev.currentTarget.blur();
+      if (PRES.on) PRES.skip();
+      else { const card = slide.node().closest("section.card"), next = card && card.nextElementSibling; if (next) next.scrollIntoView({ behavior: "smooth" }); }
+    });
     // ---- Spotify preview: the official embed player (real album cover + 30-second preview) sits over the tile when online.
     // Nothing is stored in this file; offline (or if Spotify can't be reached) the drawn tile stays as the fallback.
     const sp = content.append("div").style("position", "absolute").style("left", (CX - 35) + "px").style("top", (CY - 8) + "px").style("width", "300px").style("height", "352px")
