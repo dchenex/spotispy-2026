@@ -366,6 +366,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:15** · Network graph: Katherine and Brett trade places (deck and video 13)
 - **21:20** · Network graph: a plain click shows a friend's artist names again (the physics drag had swallowed clicks; it now only wakes once the pointer actually moves)
 - **21:10 (video)** · Instagram video 13 uses the deck's spring physics for the drag: Daniel is pulled out into open space, his artists and closest friends follow on their links, and he springs back when the finger lets go. Also fixed a few-frame blink where every avatar vanished as the highlight started
+- **21:15 (awards)** · Awards, Taste Twins: the question sits mid-screen, and the shared-songs list shows one song per artist (one Noah Kahan song, 7 songs in all)
 
 ### Instagram page (`instagram.html`)
 

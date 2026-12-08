@@ -2476,7 +2476,13 @@ const one = (acc, dir = 1, tie = () => 0) => () => FRIENDS.map(f => ({ ids: [f.i
 const recBy = (key, dir, label, filter = () => true) => e => { const f = FRIENDS[e.ids[0]]; return f.songs.filter(s => filter(s) && clean(s)).slice().sort((p, q) => dir * (key(q) - key(p)) || f.rankOf.get(p) - f.rankOf.get(q)).slice(0, 4).map(s => ({ s, rank: f.rankOf.get(s), label: label(s, f) })); };
 const TWINS = { name: "Taste Twins", trinket: "heartglasses", rank: () => PAIRS.slice().sort((x, y) => y.pct - x.pct || y.shared.length - x.shared.length).map(p => ({ ids: [p.a, p.b], v: p.pct })), fmt: v => Math.round(v) + "%",
   unit: e => { const m = MATCH[e.ids[0]][e.ids[1]]; return `taste match · ${m.shared.length} songs and ${m.sharedArt.length} artists on both lists`; },
-  rec: e => { const [A, B] = e.ids.map(i => FRIENDS[i]); return MATCH[A.id][B.id].shared.filter(clean).sort((x, y) => A.rankOf.get(x) + B.rankOf.get(x) - A.rankOf.get(y) - B.rankOf.get(y)).slice(0, 8).map(s => ({ s, rank: null, label: `${A.init} #${A.rankOf.get(s)} · ${B.init} #${B.rankOf.get(s)}` })); } };
+  rec: e => { const [A, B] = e.ids.map(i => FRIENDS[i]);
+    const both = MATCH[A.id][B.id].shared.filter(clean).sort((x, y) => A.rankOf.get(x) + B.rankOf.get(x) - A.rankOf.get(y) - B.rankOf.get(y));
+    // one song per artist (Daniel: Hanni + Kelsey's list was mostly Noah Kahan); repeats only come back if fewer than 4 artists are shared
+    const seen = new Set(), first = [], rest = [];
+    both.forEach(x => { (seen.has(x.artist) ? rest : first).push(x); seen.add(x.artist); });
+    return (first.length >= 4 ? first : first.concat(rest)).slice(0, 8).sort((x, y) => A.rankOf.get(x) + B.rankOf.get(x) - A.rankOf.get(y) - B.rankOf.get(y))
+      .map(s => ({ s, rank: null, label: `${A.init} #${A.rankOf.get(s)} · ${B.init} #${B.rankOf.get(s)}` })); } };
 const AWARD_TABS = [
   { short: "Old / New",
     A: { name: "Time Traveler", trinket: "tophat", rank: one(f => f.medYear, -1), fmt: v => Math.floor(v), unit: "median release year of their top 100", rec: recBy(s => s.year, -1, s => String(s.date.getUTCFullYear())) },
@@ -2622,7 +2628,7 @@ defineChart({
       qG.interrupt().selectAll("*").remove();
       const words = QUESTIONS[cur].split(" "), Ls = [""];
       words.forEach(w => { if ((Ls[Ls.length - 1] + " " + w).trim().length > 46) Ls.push(w); else Ls[Ls.length - 1] = (Ls[Ls.length - 1] + " " + w).trim(); });
-      const y0 = AWARD_TABS[cur].solo ? 300 - (Ls.length - 1) * 21 : 470 - (Ls.length - 1) * 21;
+      const y0 = AWARD_TABS[cur].solo ? 400 - (Ls.length - 1) * 21 : 470 - (Ls.length - 1) * 21; // solo tab: mid-screen, under the empty podiums
       Ls.forEach((l, k) => qG.append("text").attr("x", 640).attr("y", y0 + k * 42).attr("text-anchor", "middle").attr("font-size", 32).attr("font-weight", 900).attr("fill", C.ink).text(l));
     }
     function qIn(delay) {
