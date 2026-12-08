@@ -365,6 +365,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:10** · Network graph: far-off friends are pulled in (distances from the middle are softened, then the graph refills the space), so Katherine now sits with Chris and Tran instead of alone at the edge (deck and video 13)
 - **21:15** · Network graph: Katherine and Brett trade places (deck and video 13)
 - **21:20** · Network graph: a plain click shows a friend's artist names again (the physics drag had swallowed clicks; it now only wakes once the pointer actually moves)
+- **21:10 (video)** · Instagram video 13 uses the deck's spring physics for the drag: Daniel is pulled out into open space, his artists and closest friends follow on their links, and he springs back when the finger lets go. Also fixed a few-frame blink where every avatar vanished as the highlight started
 
 ### Instagram page (`instagram.html`)
 
