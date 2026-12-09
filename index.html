@@ -168,7 +168,7 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
   background: radial-gradient(circle, rgba(29,185,84,.55) 0%, rgba(29,185,84,0) 70%); }
 .bgm .bgm-play.on::before { animation: bgmGlow 2.6s ease-in-out infinite; } /* same breathing glow as the logo's O */
 @keyframes bgmGlow { 0%, 100% { opacity: .3; transform: scale(.9); } 50% { opacity: .75; transform: scale(1.08); } }
-/* the player: a small always-on card in the left margin (clear of slide text): play / pause, what's playing, progress */
+/* the player: a small always-on card in the left margin (clear of slide text): play / pause, what's playing, */
 .bgm { width: 118px; box-sizing: border-box; padding: 8px 9px 9px; border-radius: 12px; background: rgba(18,18,22,.94); border: 1px solid #2A2A33;
   color: #CFCFD6; font-size: 11px; line-height: 1.3; transition: border-color .4s; }
 .bgm.peek { border-color: #1DB954; } /* a new song: the card's edge lights up for a few seconds */
@@ -179,8 +179,6 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 .bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; }
 .bgm .bgm-lab span { display: block; }
 .bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; margin-top: 1px; }
-.bgm .bgm-bar { clear: both; margin-top: 7px; height: 3px; border-radius: 2px; background: #2A2A33; overflow: hidden; }
-.bgm .bgm-bar div { height: 100%; width: 0; background: #1DB954; transition: width 1s linear; }
 .bgm .bgm-embed { position: absolute; left: 0; top: 0; width: 300px; height: 80px; opacity: 0; pointer-events: none; z-index: -1; } /* on-screen (Spotify won't play off-screen) but invisible */
 
 </style>
@@ -5923,7 +5921,6 @@ const MUSIC = (() => {
     const btn = row.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").html(ICON_PLAY);
     const state = row.append("span").attr("class", "bgm-state off").text("Paused");
     const lab = dock.append("div").attr("class", "bgm-lab");
-    const bar = dock.append("div").attr("class", "bgm-bar").append("div");
     btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && P.playing); P.held = !on; if (P.ctl) on ? P.ctl.play() : P.ctl.pause(); paint(); });
     dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
     function paint() { btn.classed("on", P.playing).html(P.playing ? ICON_PAUSE : ICON_PLAY); state.classed("off", !P.playing).text(P.playing ? "Now playing" : "Paused"); }
@@ -5934,7 +5931,6 @@ const MUSIC = (() => {
       dock.style("visibility", null);
       const n = m.who.split(/, | & /).length; // five names don't fit the card: "5 friends' lists"
       lab.html(`<b>${m.t}</b><span>${m.a}</span><i>${n > 3 ? `on ${n} friends' lists` : `from ${m.who}${n > 1 ? "'s lists" : "'s list"}`}</i>`);
-      if (k !== P.key) bar.style("transition", "none").style("width", "0%");
       if (k === P.key) { if (autoplay && on && P.ctl && !P.playing) P.ctl.play(); return; }
       P.key = k;
       if (autoplay && on) { dock.classed("peek", true); clearTimeout(P.peekT); P.peekT = setTimeout(() => dock.classed("peek", false), 6000); } // flash the song's name
@@ -5955,7 +5951,6 @@ const MUSIC = (() => {
               }
               return;
             }
-            if (d.duration > 0) bar.style("transition", null).style("width", (100 * d.position / d.duration).toFixed(1) + "%");
             P.playing = !d.isPaused; paint();
           });
         }));
