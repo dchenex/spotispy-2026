@@ -380,12 +380,13 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:40** · Slide music re-picked for a chiller mood: To Ease You (Daniel), Find Your People (Kelsey), Man I Need (5 lists), Don't Worry Be Happy, love. (Hanni), Freelance (Israel), Some Days (Jacky & Daniel), This Must Be the Place (AJ & Jacqulyn), Somewhere Only We Know (Tran); kept Stardust Circuit, Harry's Wondrous World, Joy Spring, Un sospiro, A Moment Apart, Gestral Summer Party
 - **23:45** · Artist Race: when the countdown crowns Noah Kahan, the music switches to The Great Divide (on Daniel's, Hanni's and Kelsey's lists); a replay goes back to Stardust Circuit
 - **23:50** · Slide music loops: when a slide's song (or its preview) ends, it starts again; a pause from the button never counts as an ending. Fixed at 00:05: Spotify never reports a pause at the end of a song, so the loop now watches for the position reaching the song's length (tested live)
-- **23:52** · Slide music, slides 8–13 (draft, not locked): A Moment Apart moves to Iceberg; Leave My Home (Katherine), ghosts (Kevin), Ride (Jacky & Lianne), Title and Registration (Brett), Dark into Light (Israel, Jacqulyn & Styles). Every friend now has a song
+- **23:52** · Slide music, slides 8–13: A Moment Apart moves to Iceberg; Leave My Home (Katherine), ghosts (Kevin), Ride (Jacky & Lianne), Title and Registration (Brett), Dark into Light (Israel, Jacqulyn & Styles). Every friend now has a song
 - **00:05** · Time Machine takes turns: Joy Spring (Chris), then seesaw (feat. IU) (Katherine), then back (tested live)
-- **00:10** · Chord slide music: Rot – Nat Lefkoff (Brett & Kelsey) replaces Title and Registration (draft)
+- **00:10** · Chord slide music: Rot – Nat Lefkoff (Brett & Kelsey) replaces Title and Registration
 - **00:15** · The song's name pops open next to the music button for 6 seconds, in a narrow card under the button that stays in the left margin, clear of slide text whenever the song changes (new slide, the race's Noah Kahan switch, the Time Machine's turn-taking)
 - **00:20** · Taste Twins: a picked cell is obvious — white ring on both of the pair's cells, their rows and columns stay bright, everything else dims; click it again or ← Back to unpick
 - **00:22** · Festival: Download Poster button lines up with the crowd cards' right edge and sits centred on the header; arrow removed
+- **00:06 (Wed 9 Dec)** · **Slide music locked.** 1 To Ease You (Daniel) · 2 Find Your People (Kelsey) · 3 Stardust Circuit (Josh) → The Great Divide when Noah Kahan wins (Daniel, Hanni, Kelsey) · 4 Man I Need (AJ, Hanni, Josh, Kelsey, Rechenna) · 5 Harry's Wondrous World (Chris) · 6 Don't Worry Be Happy (Hanni) · 7 Joy Spring (Chris) ⇄ seesaw (Katherine) · 8 A Moment Apart (Lianne, Rechenna) · 9 Leave My Home (Katherine) · 10 ghosts (Kevin) · 11 Ride (Jacky, Lianne) · 12 Rot (Brett, Kelsey) · 13 Dark into Light (Israel, Jacqulyn, Styles) · 14 quiz silent · 15 Gestral Summer Party (Josh) · 16 Somewhere Only We Know (Tran)
 
 ### Instagram page (`instagram.html`)
 
