@@ -371,6 +371,9 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **21:25** · Guess Who: a "Skip quiz ⏭" button beside Prev / Reveal / Next jumps straight to the next slide (in scroll mode it scrolls there)
 - **21:28** · Instagram video 4: no "1-way tie" stamp; with AJ in, Olivia Dean leads alone on 7 of 16 lists
 
+**Tue 8 Dec 2026**
+- **23:00** · Awards: the roster splits evenly, 8 avatars each side of the tabs
+
 ### Instagram page (`instagram.html`)
 
 - 💡 **5 Dec, ~01:00:** first version: one 12-second 4:5 video per slide (1–16), readable on a phone and showing each slide's interactivity.

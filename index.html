@@ -2540,7 +2540,7 @@ defineChart({
     const awardOf = id => ALL_AWARDS.find(aw => aw.recv && aw.recv.ids.includes(id) && played.has(aw.name));
 
     // ---- roster: 7 + 7 either side of the tabs, in FRIENDS order ----
-    const RS = 12, RY = 107, seat = FRIENDS.map((f, i) => ({ x: i < 7 ? 165 + i * 30 : 935 + (i - 7) * 30, y: RY }));
+    const RS = 12, RY = 107, HALF = Math.ceil(FRIENDS.length / 2), seat = FRIENDS.map((f, i) => ({ x: i < HALF ? 375 - (HALF - i) * 30 : 935 + (i - HALF) * 30, y: RY })); // even split (8 + 8), the left half ends where it always did
     let ros = [];
     function drawRoster() {
       rg.interrupt().attr("opacity", 1).selectAll("*").remove();
