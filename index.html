@@ -155,6 +155,22 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 /* short screens (a phone on its side): the friend bar scrolls away instead of covering the slides */
 @media (max-height: 500px) { .friendbar { position: static; } }
 
+/* ===== slide music: a play / pause button in the top-left corner, the song on hover ===== */
+#bgm { position: fixed; left: 14px; top: 14px; z-index: 60; font-family: inherit; }
+#bgm.pres { position: absolute; }
+#bgm .bgm-play { width: 34px; height: 34px; border-radius: 17px; border: 1px solid #2A2A33; cursor: pointer; padding: 0;
+  background: rgba(18,18,22,.86); color: #1DB954; font: 900 12px/1 inherit; display: grid; place-items: center; transition: background .2s, transform .15s; }
+#bgm .bgm-play:hover { transform: scale(1.08); }
+#bgm .bgm-play.on { color: #0A0A0C; background: #1DB954; font-size: 10px; letter-spacing: -1px; }
+#bgm .bgm-lab { position: absolute; left: 42px; top: 0; min-width: 160px; max-width: 280px; padding: 7px 11px; border-radius: 10px;
+  background: rgba(18,18,22,.94); border: 1px solid #2A2A33; color: #CFCFD6; font-size: 11px; line-height: 1.35; white-space: nowrap;
+  opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity .18s, transform .18s; }
+#bgm:hover .bgm-lab { opacity: 1; transform: none; }
+#bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+#bgm .bgm-lab span { display: block; overflow: hidden; text-overflow: ellipsis; }
+#bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; }
+#bgm .bgm-embed { position: fixed; left: -10000px; top: 0; width: 300px; height: 80px; } /* off-screen: it only does the playing */
+
 </style>
 </head>
 <body>
@@ -327,11 +343,11 @@ const LONE = d3.least(FRIENDS, f => f.reach);
     const best = d3.greatest(starts, s => share(per[i], s) - gShare.get(s));
     f.laWindow = best;
     f.laExcess = share(per[i], best) - gShare.get(best);
-    f.listeningAge = 2026 - (best - 16);
+    f.listeningAge = 2026 - (best - 20); // +4 on the old "- 16" (Daniel): lines our ages up with Spotify Wrapped's own Listening Ages
   });
   // tie-break at the youngest possible age (the window can't start after 2022): whoever leans hardest on recent music is youngest (Daniel's call)
   const capped = FRIENDS.filter(f => f.laWindow === starts[starts.length - 1]).sort((a, b) => b.laExcess - a.laExcess);
-  capped.forEach((f, k) => { f.listeningAge = 2026 - (f.laWindow - 16) - (capped.length - 1 - k); });
+  capped.forEach((f, k) => { f.listeningAge = 2026 - (f.laWindow - 20) - (capped.length - 1 - k); });
 }
 
 // ===== CORE: helpers, tooltip, selection, card scaffolding, presentation mode, morph engine =====
@@ -472,6 +488,19 @@ const MORPHS = {
 const SOFT_LAND = { "tastemap>radar": true }; // landed avatars fade out slowly, overlapping the fingerprints growing out of them
 const HANDOFFS = { "intro>participants": true, "fest>thanks": true, "timemachine>iceberg": true, "network>guess": true }; // signature moves: song dots sink into the sea; camera dives into the Hub // fest>thanks: the Fest crowd launches into the Thank You finale (16_thanks.js prepare/afterMorph)
 const PRES = { on: false, i: 0, busy: false };
+// Spotify's embed iFrame API, loaded once and shared (the quiz previews and the per-slide music both use it).
+// cb(API) runs when it is ready; offline or unreachable, cb never runs and the callers keep their fallbacks.
+const SPOTIFY = { state: 0, API: null, q: [] }; // state: 0 not loaded · 1 loading · 2 ready · -1 unreachable
+function withSpotify(cb) {
+  if (SPOTIFY.state === 2) return cb(SPOTIFY.API);
+  if (SPOTIFY.state === -1 || navigator.onLine === false) return;
+  SPOTIFY.q.push(cb);
+  if (SPOTIFY.state === 1) return;
+  SPOTIFY.state = 1;
+  window.onSpotifyIframeApiReady = API => { SPOTIFY.API = API; SPOTIFY.state = 2; SPOTIFY.q.splice(0).forEach(f => f(API)); };
+  const el = document.createElement("script"); el.src = "https://open.spotify.com/embed/iframe-api/v1"; el.async = true;
+  el.onerror = () => { SPOTIFY.state = -1; SPOTIFY.q = []; }; document.head.appendChild(el);
+}
 (function setupPres() {
   const ov = d3.select("body").append("div").attr("id", "pres").style("display", "none")
     .style("position", "fixed").style("inset", 0).style("background", "#000").style("z-index", 50);
@@ -555,6 +584,7 @@ const PRES = { on: false, i: 0, busy: false };
   }
   function exit() {
     if (!PRES.on) return;
+    typeof MUSIC !== "undefined" && MUSIC.onExit();
     const mid = PRES.busy; // closed in the middle of a transition (or a slide's own entrance)
     clearTT();
     PRES.on = false; ov.style("display", "none"); document.body.style.overflow = null;
@@ -591,6 +621,7 @@ const PRES = { on: false, i: 0, busy: false };
     // a new slide starts clean: no tooltip left over from the last one, no friend still highlighted from an earlier click
     tip.hide(); if (SEL !== null) toggleSel(SEL);
     INV.clear(); INV.add(def); if (from) INV.add(from);
+    typeof MUSIC !== "undefined" && MUSIC.onSlide(def.key);
     prog.text(`${i + 1} / ${PRES_ORDER.length} · #${def.num} ${def.name.toUpperCase()}`);
     const kinds = !direct && from && MORPHS[from.key + ">" + def.key];
     current = def;
@@ -3191,7 +3222,7 @@ defineChart({
 defineChart({
   num: 7, key: "timemachine", name: "Time Machine", vtitle: "Time Machine", vsize: 62,
   sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glow = your 5-year era → Listening Age</small>",
-  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 16)). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
+  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 20), +4 so it lines up with Spotify Wrapped). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
     // lanes: youngest first; ties broken by how far the window stands out (laExcess)
     const lanes = FRIENDS.slice().sort((a, b) => a.listeningAge - b.listeningAge || b.laExcess - a.laExcess);
@@ -4936,7 +4967,7 @@ defineChart({
     const CURATED = {
       Daniel: ["One of the three most explicit lists in the group", "Top artists: Noah Kahan, underscores and Tiffany Day", "68 of their 100 songs came out this year"],
       Brett: ["More than half their songs came out this year", "Nobody's artists show up less on the rest of our lists", "#1 artist is parasyte (9 songs)"],
-      Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)", "Their listening age is 39, the oldest in the group"],
+      Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)", "Their listening age is 43, the oldest in the group"],
       Hanni: ["A big Noah Kahan fan, but not the biggest", "Their #1 song is a Disney classic", "Nobody's artists show up more on the rest of our lists"],
       Styles: ["79 of their 100 songs are on nobody else's list", "Their closest taste match is Jacqulyn", "20 of their own Music League picks made their list"],
       Lianne: ["One of the three most Pop-heavy lists", "Six ODESZA songs and five by Jay Chou", "#1 is Olivia Rodrigo, #2 to #4 are dance bangers"],
@@ -5054,15 +5085,13 @@ defineChart({
     let ctl = null, api = 0, wantUri = null, wantPlay = false, inPres = false; // api: 0 not loaded · 1 loading · 2 ready · -1 unreachable
     function spLoad() {
       api = 1;
-      const prev = window.onSpotifyIframeApiReady;
-      window.onSpotifyIframeApiReady = API => {
-        if (prev) prev(API);
+      if (SPOTIFY.state === -1) { api = -1; return; }
+      withSpotify(API => {
         API.createController(sp.append("div").node(), { uri: wantUri, width: 300, height: 352 }, c => {
           ctl = c; api = 2; spOn = true; sp.style("display", null); card.attr("display", "none");
           c.addListener("ready", () => { if (wantPlay) c.play(); });
         });
-      };
-      const el = document.createElement("script"); el.src = "https://open.spotify.com/embed/iframe-api/v1"; el.async = true; el.onerror = () => { api = -1; }; document.head.appendChild(el);
+      });
     }
     function spShow(play) {
       wantUri = "spotify:track:" + rounds[ri].s.sid; wantPlay = !!play; inPres = PRES.on;
@@ -5822,6 +5851,78 @@ defineChart({
 
 { const hc = document.getElementById("headcopy"); if (hc) hc.innerHTML = hov(hc.innerHTML); }
 buildGallery();
+
+// ===== SLIDE MUSIC =====
+// Daniel: one instrumental track per slide (none on the quiz), spread across our lists, played by a small Spotify player
+// on the deck itself. Presenting: each slide's track starts as the slide comes up. Scrolling: the player follows the slide in
+// view, but only keeps playing once someone has pressed play. Needs internet (it is Spotify's own embed): offline it
+// simply never appears. Not logged in to Spotify = 30-second previews; logged in with Premium = full tracks.
+// The Instagram videos stay silent: their page sets NO_MUSIC.
+const SLIDE_MUSIC = {
+  intro:       { id: "6N10tJfiQqm4wn6KM70aoT", t: "Up Is Down", a: "Hans Zimmer", who: "Jacqulyn & Jacky" },
+  participants:{ id: "0WGLjl3EIjf9MjJFJ90yX9", t: "Waters of Nazareth", a: "Justice", who: "Israel" },
+  race:        { id: "0FeWojoJOweD1rGRFlLmW3", t: "Stardust Circuit", a: "Starjunk 95", who: "Josh" },
+  mostshared:  { id: "5LTYggtZ99RGIbNllESeGA", t: "Nights in Shibuya", a: "GRiZ", who: "Lianne" },
+  awards:      { id: "4lg0h4AJhPMxbO3VMpbUqS", t: "Harry's Wondrous World", a: "John Williams", who: "Chris" },
+  roast:       { id: "0K5pfVG4BGBB3V7xihE2ae", t: "Hammer of Justice", a: "Toby Fox", who: "Hanni" },
+  timemachine: { id: "2oMaXY0yiWhAEWD7SutXh2", t: "Joy Spring", a: "Clifford Brown & Max Roach", who: "Chris" },
+  iceberg:     { id: "6yfukz66sD3aCONTsHddLi", t: "Un sospiro", a: "Liszt", who: "Katherine" },
+  tastemap:    { id: "59wlTaYOL5tDUgXnbBQ3my", t: "A Moment Apart", a: "ODESZA", who: "Lianne & Rechenna" },
+  radar:       { id: "2agBDIr9MYDUducQPC1sFU", t: "River Flows In You", a: "Yiruma", who: "Kevin" },
+  matrix:      { id: "6dfunspapUPQtdye6I8fWs", t: "The Third Sanctuary", a: "Toby Fox", who: "Hanni" },
+  chord:       { id: "5kKloaKFvAuDNFi8m52hxy", t: "NARUTO Main Theme", a: "MUSASHI PROJECT", who: "Jacky" },
+  network:     { id: "3HmqX4ziWk4ZA1pblnux7e", t: "Overtaken x Drums of Liberation", a: "Carameii", who: "Israel" },
+  fest:        { id: "7KxSdzfHwutCbQNRthANLw", t: "Gestral Summer Party", a: "Lorien Testard", who: "Josh" },
+  thanks:      { id: "1rGZUPEI3iq6HYmI0V6a98", t: "Skating", a: "Vince Guaraldi", who: "Chris" },
+};
+const MUSIC = (() => {
+  let ctl = null, ready = false, key = null, want = null, on = true, playing = false, made = false;
+  // Daniel: just a round play / pause button in the top-left corner; hovering it shows the song. Spotify's own embed does
+  // the playing, kept out of sight off-screen.
+  const dock = d3.select(document.createElement("div")).attr("id", "bgm").style("display", "none");
+  const embed = dock.append("div").attr("class", "bgm-embed");
+  const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").text("▶");
+  const lab = dock.append("div").attr("class", "bgm-lab");
+  btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && playing); if (ctl) on ? ctl.play() : ctl.pause(); paint(); });
+  dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
+  function paint() { btn.classed("on", playing).text(playing ? "❚❚" : "▶"); }
+  function make() {
+    if (made) return; made = true;
+    withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + want.id, width: 300, height: 80 }, c => {
+      ctl = c;
+      c.addListener("ready", () => { ready = true; if (on && wantPlay()) c.play(); });
+      c.addListener("playback_update", e => { playing = !e.data.isPaused; paint(); });
+      dock.style("display", null);
+    }));
+  }
+  const wantPlay = () => on && (PRES.on || playing);
+  function cue(k) {
+    const m = SLIDE_MUSIC[k];
+    if (!m) { if (ctl) ctl.pause(); dock.style("visibility", "hidden"); key = k; return; } // the quiz (and anything without a track) is silent
+    dock.style("visibility", null);
+    lab.html(`<b>${m.t}</b><span>${m.a}</span><i>from ${m.who}${m.who.includes("&") ? "'s lists" : "'s list"}</i>`);
+    if (k === key) { if (PRES.on && on && ctl && !playing) ctl.play(); return; } // e.g. presenting starts on the slide the page was scrolled to
+    const keepGoing = PRES.on ? on : playing; key = k; want = m;
+    if (!made) { make(); return; }
+    if (ctl) { ctl.loadUri("spotify:track:" + m.id); if (keepGoing) d3.timeout(() => { if (key === k) ctl.play(); }, 700); }
+  }
+  function home(parent) { if (dock.node().parentNode !== parent) parent.appendChild(dock.node()); dock.classed("pres", parent.id === "pres"); }
+  function start() {
+    if (window.NO_MUSIC || window.IG_SLIDES) return;
+    home(document.body);
+    // scrolling: follow whichever slide fills most of the screen
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (PRES.on || !en.isIntersecting) return;
+      const d = CHARTS.find(c => c.wrap === en.target); if (d) cue(d.key);
+    }), { threshold: 0.6 });
+    CHARTS.forEach(d => io.observe(d.wrap));
+  }
+  setTimeout(start, 0);
+  return {
+    onSlide(k) { if (window.NO_MUSIC || window.IG_SLIDES) return; home(document.getElementById("pres")); cue(k); },
+    onExit() { if (!made) return; if (ctl) ctl.pause(); home(document.body); },
+  };
+})();
 
 </script>
 </body>

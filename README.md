@@ -28,6 +28,7 @@ Open `index.html` in a browser (Chrome or Safari). It is a single self-contained
 | Mouse to the bottom edge | Shows the page counter, so you can click to jump to any slide (it stays hidden over buttons and sliders) |
 | `A` | Roast: reveal all cards |
 | Skip quiz ⏭ (button) | Guess Who: end the quiz and go to the next slide |
+| ▶ / ❚❚ (top left) | Slide music on / off; hover for the song |
 
 **On a phone or tablet** (landscape works best): swipe left for next and right for back, or tap the ◀ ▶ arrows beside the slide (below it on a phone held upright); ✕ exits. Tap anything for details instead of hovering.
 
@@ -373,6 +374,8 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 
 **Tue 8 Dec 2026**
 - **23:00** · Awards: the roster splits evenly, 8 avatars each side of the tabs
+- 💡 **23:10** · Slide music: one instrumental track per slide (the quiz stays silent), picked from our own lists and spread across friends, played by Spotify's embed through a small play / pause button in the top-left corner; hover it for the song and whose list it's from. Presenting, each slide's track starts as the slide comes up; scrolling, it follows the slide in view once you've pressed play. Needs internet; 30-second previews unless you're logged in to Spotify Premium in that browser. The Instagram videos stay silent
+- **23:15** · Time Machine: Listening Ages are 4 years older (age = 2026 − (window start − 20)) to line up with Spotify Wrapped's own; Daniel 20 → Tran 43 (deck and video 7)
 
 ### Instagram page (`instagram.html`)
 
