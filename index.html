@@ -431,10 +431,17 @@ selListeners.push(s => fbar.selectAll(".fb-btn").classed("on", f => f.id === s).
 const CHARTS = [];
 function defineChart(def) { CHARTS.push(def); }
 function fitVTitle(el, max = 66) {
+  // measure the text itself (the box always fills its column): let the box shrink to the text while fitting
+  const avail = el.classList.contains("right") ? 648 : 520; // the left one stops below the music player in the top-left corner
+  el.dataset.vmax = max;
+  const top = el.style.top, bot = el.style.bottom;
+  el.style.top = "auto"; el.style.bottom = "36px";
   let fs = max; el.style.fontSize = fs + "px";
-  const avail = 648;
   while (el.scrollHeight > avail && fs > 28) { fs -= 2; el.style.fontSize = fs + "px"; }
+  el.style.top = top; el.style.bottom = bot;
 }
+// the first fit can run before Montserrat arrives (the fallback font is narrower): fit again once it has
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll(".vtitle").forEach(el => el.dataset.vmax && fitVTitle(el, +el.dataset.vmax)));
 function scaleSlides() {
   document.querySelectorAll(".slide-wrap").forEach(w => {
     const s = w.querySelector(".slide"); if (s) s.style.transform = `scale(${w.clientWidth / W})`;
@@ -2584,7 +2591,7 @@ defineChart({
     const awardOf = id => ALL_AWARDS.find(aw => aw.recv && aw.recv.ids.includes(id) && played.has(aw.name));
 
     // ---- roster: 7 + 7 either side of the tabs, in FRIENDS order ----
-    const RS = 12, RY = 107, HALF = Math.ceil(FRIENDS.length / 2), seat = FRIENDS.map((f, i) => ({ x: i < HALF ? 375 - (HALF - i) * 30 : 935 + (i - HALF) * 30, y: RY })); // even split (8 + 8), the left half ends where it always did
+    const RS = 12, RY = 107, HALF = Math.ceil(FRIENDS.length / 2), RG = 28, seat = FRIENDS.map((f, i) => ({ x: i < HALF ? 375 - (HALF - i) * RG : 935 + (i - HALF) * RG, y: RY })); // 28 apart keeps the left end clear of the music player // even split (8 + 8), the left half ends where it always did
     let ros = [];
     function drawRoster() {
       rg.interrupt().attr("opacity", 1).selectAll("*").remove();
