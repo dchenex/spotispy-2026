@@ -4325,17 +4325,18 @@ defineChart({
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
       return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared song${d.p.shared.length === 1 ? "" : "s"} · ${d.p.sharedArt.length} shared artist${d.p.sharedArt.length === 1 ? "" : "s"} · genre mix ${Math.round(d.p.genreSim * 100)}% alike${d.p.best ? `<br><span class="muted">The song that brings you together:</span><br>` + songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : ""}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
     });
-    // the picked pair stays obvious: a white ring on its two cells (A×B and B×A), its row and column stay bright, the rest dims
+    // the picked cell stays obvious: a white ring on it (not its mirror), its row and column stay bright, the rest dims
     let picked = null;
     function mark(d) {
       picked = d ? [d.i, d.j] : null;
-      const on = c => picked && ((c.i === picked[0] && c.j === picked[1]) || (c.i === picked[1] && c.j === picked[0]));
-      const lane = c => picked && (picked.includes(c.i) || picked.includes(c.j));
+      const on = c => picked && c.i === picked[0] && c.j === picked[1];
+      const lane = c => picked && (c.i === picked[0] || c.j === picked[1]);
       cg.select(".selring").interrupt().attr("opacity", c => on(c) ? 1 : 0);
       cg.filter(c => on(c)).raise().select(".selring").attr("stroke-width", 5).transition().duration(400).attr("stroke-width", 2.5);
       cg.select("rect:not(.selring)").transition().duration(250).attr("fill-opacity", c => !picked || lane(c) ? 1 : .28);
       cg.select("text").transition().duration(250).attr("fill-opacity", c => !picked || lane(c) ? 1 : .35);
-      [rowAv, colAv].forEach(av => av.transition("pick").duration(250).attr("opacity", f => !picked || picked.includes(f.id) ? 1 : .35));
+      rowAv.transition("pick").duration(250).attr("opacity", f => !picked || f.id === picked[0] ? 1 : .35);
+      colAv.transition("pick").duration(250).attr("opacity", f => !picked || f.id === picked[1] ? 1 : .35);
     }
     function panelDefault() {
       mark(null);
@@ -4393,7 +4394,7 @@ defineChart({
       gPanel.append("text").attr("x", px).attr("y", 636).attr("font-size", 12).attr("fill", C.violet).attr("font-weight", 700).attr("class", "clickable").text("← BACK TO TOP TWINS").on("click", panelDefault);
       if (d.p.shared.length > list.length) gPanel.append("text").attr("x", px + PW).attr("y", 636).attr("text-anchor", "end").attr("font-size", 11).attr("fill", C.ink3).text(`+${d.p.shared.length - list.length} more shared songs`);
     }
-    cg.filter(d => d.p).on("click", (ev, d) => picked && picked.includes(d.i) && picked.includes(d.j) ? panelDefault() : panelPair(d));
+    cg.filter(d => d.p).on("click", (ev, d) => picked && picked[0] === d.i && picked[1] === d.j ? panelDefault() : panelPair(d));
     panelDefault();
     htmlCtrl(content, x0, 650, [["cluster", "Clustered"], ["alpha", "A–Z"], ["match", "Most matched"]], k => {
       if (k === "cluster") order = ORDER.slice();
