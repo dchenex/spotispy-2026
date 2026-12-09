@@ -390,7 +390,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:15** · The music button is now a small always-on player card: play/pause, song, artist, and whose list; the edge lights green when the song changes. Presenting: top-left in the margin, clear of slide text. Scrolling: bottom-left, clear of the page header
 - **00:20** · Clear of the player: the left-side vertical titles now fit below it (Network Graph, Parental Advisory and a few others come out a little smaller), they re-fit once the font has loaded, and the Awards roster sits 28px apart so its first avatar clears the card
 - **00:25** · Awards: both titles of a pair share one size, the smaller of the two (Squeaky Clean now matches Parental Advisory)
-- **12:55** · Roasts no longer repeat the awards: Tran (Time Traveler) is now "Allergic to singles. Album tracks only." (5 singles, 87 album tracks, both group extremes); Daniel (Day-One Listener) is now "Newfound artists get the On Repeat treatment." (100 songs from 44 artists, the fewest). Instagram roast video re-recorded
+- **12:55** · Roasts no longer repeat the awards: Tran (Time Traveler) is now "Allergic to singles. Album tracks only." (5 singles, 87 album tracks, both group extremes); Daniel (Day-One Listener) is now "Newly found artists get the On Repeat treatment." (100 songs from 44 artists, the fewest; next Rechenna 51, Katherine 59, Chris and Kelsey 64)
 
 ### Instagram page (`instagram.html`)
 
