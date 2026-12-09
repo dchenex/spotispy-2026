@@ -380,6 +380,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:40** · Slide music re-picked for a chiller mood: To Ease You (Daniel), Find Your People (Kelsey), Man I Need (5 lists), Don't Worry Be Happy, love. (Hanni), Freelance (Israel), Some Days (Jacky & Daniel), This Must Be the Place (AJ & Jacqulyn), Somewhere Only We Know (Tran); kept Stardust Circuit, Harry's Wondrous World, Joy Spring, Un sospiro, A Moment Apart, Gestral Summer Party
 - **23:45** · Artist Race: when the countdown crowns Noah Kahan, the music switches to The Great Divide (on Daniel's, Hanni's and Kelsey's lists); a replay goes back to Stardust Circuit
 - **23:50** · Slide music loops: when a slide's song (or its 30-second preview) ends, it starts again; a pause from the button never counts as an ending
+- **23:52** · Slide music, slides 8–13 (draft, not locked): A Moment Apart moves to Iceberg; Leave My Home (Katherine), ghosts (Kevin), Ride (Jacky & Lianne), Title and Registration (Brett), Dark into Light (Israel, Jacqulyn & Styles). Every friend now has a song
 
 ### Instagram page (`instagram.html`)
 
