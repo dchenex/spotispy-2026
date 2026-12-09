@@ -382,6 +382,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:50** · Slide music loops: when a slide's song (or its preview) ends, it starts again; a pause from the button never counts as an ending. Fixed at 00:05: Spotify never reports a pause at the end of a song, so the loop now watches for the position reaching the song's length (tested live)
 - **23:52** · Slide music, slides 8–13 (draft, not locked): A Moment Apart moves to Iceberg; Leave My Home (Katherine), ghosts (Kevin), Ride (Jacky & Lianne), Title and Registration (Brett), Dark into Light (Israel, Jacqulyn & Styles). Every friend now has a song
 - **00:05** · Time Machine takes turns: Joy Spring (Chris), then seesaw (feat. IU) (Katherine), then back (tested live)
+- **00:10** · Chord slide music: Rot – Nat Lefkoff (Brett & Kelsey) replaces Title and Registration (draft)
 
 ### Instagram page (`instagram.html`)
 
