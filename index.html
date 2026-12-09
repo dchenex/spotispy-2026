@@ -5873,7 +5873,8 @@ const SLIDE_MUSIC = {
   mostshared:  { id: "1qbmS6ep2hbBRaEZFpn7BX", t: "Man I Need", a: "Olivia Dean", who: "AJ, Hanni, Josh, Kelsey & Rechenna" },
   awards:      { id: "4lg0h4AJhPMxbO3VMpbUqS", t: "Harry's Wondrous World", a: "John Williams", who: "Chris" },
   roast:       { id: "4hObp5bmIJ3PP3cKA9K9GY", t: "Don't Worry Be Happy", a: "Bobby McFerrin", who: "Hanni" },
-  timemachine: { id: "2oMaXY0yiWhAEWD7SutXh2", t: "Joy Spring", a: "Clifford Brown & Max Roach", who: "Chris" },
+  timemachine: { id: "2oMaXY0yiWhAEWD7SutXh2", t: "Joy Spring", a: "Clifford Brown & Max Roach", who: "Chris", then: "timemachine_b" },
+  timemachine_b: { id: "3lTdjfpGVeYLeHfrczXw1a", t: "seesaw (feat. IU)", a: "Crush", who: "Katherine", of: "timemachine", then: "timemachine" }, // the Time Machine takes turns
   iceberg:     { id: "59wlTaYOL5tDUgXnbBQ3my", t: "A Moment Apart", a: "ODESZA", who: "Lianne & Rechenna" },
   tastemap:    { id: "52t3ddfTYXhGdLTz84w1Wb", t: "Leave My Home", a: "FKJ", who: "Katherine" },
   radar:       { id: "1IQrWMzaUT0mwjP64lfQvR", t: "ghosts", a: "Jeremy Zucker", who: "Kevin" },
@@ -5911,12 +5912,20 @@ const MUSIC = (() => {
       if (!P.made) {
         P.made = true;
         withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + m.id, width: 300, height: 80 }, c => {
-          P.ctl = c; P.c = c; dock.style("display", null);
+          P.ctl = c; dock.style("display", null);
           c.addListener("ready", () => { if (P.wantPlay) c.play(); });
           c.addListener("playback_update", e => {
-            const d = e.data; (P.log = P.log || []).push([Math.round(performance.now()), d.isPaused, d.isBuffering, d.position, d.duration]); if (P.log.length > 60) P.log.shift();
-            const end = d.duration > 0 && d.position >= d.duration - 800; // the song (or its preview) ran out
-            if (d.isPaused && end && P.playing && on && !P.held) { c.seek(0); c.play(); return; } // loop: start it again
+            const d = e.data;
+            // Spotify never reports a pause when a song runs out: the position simply reaches the duration and updates stop
+            const end = d.duration > 0 && d.position >= d.duration - 300;
+            if (end && on && !P.held) {
+              if (performance.now() - (P.looped || 0) > 3000) { // the end is reported twice
+                P.looped = performance.now();
+                const nx = SLIDE_MUSIC[P.key] && SLIDE_MUSIC[P.key].then; // the slide's other song takes its turn, or this one starts over
+                if (nx) P.cue(nx, true); else { c.seek(0); c.play(); }
+              }
+              return;
+            }
             P.playing = !d.isPaused; paint();
           });
         }));
@@ -5947,7 +5956,7 @@ const MUSIC = (() => {
       if (!stage) stage = player(document.getElementById("pres"), true);
       page.pause(); page.hide(true); stage.cue(k, true);
     },
-    _players: () => [page, stage],
+    _players: () => [page, stage], // for testing
     onExit() { if (stage) stage.pause(); if (page) page.hide(false); },
     // a slide changes its own song mid-slide (the race's winner): only when that slide's song is the one cued
     swap(k) {
