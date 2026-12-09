@@ -5897,10 +5897,11 @@ const MUSIC = (() => {
     const embed = dock.append("div").attr("class", "bgm-embed");
     const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").html(ICON_PLAY);
     const lab = dock.append("div").attr("class", "bgm-lab");
-    btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && P.playing); if (P.ctl) on ? P.ctl.play() : P.ctl.pause(); paint(); });
+    btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && P.playing); P.held = !on; if (P.ctl) on ? P.ctl.play() : P.ctl.pause(); paint(); });
     dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
     function paint() { btn.classed("on", P.playing).html(P.playing ? ICON_PAUSE : ICON_PLAY); }
     P.cue = (k, autoplay) => {
+      P.held = !(autoplay && on);
       const m = SLIDE_MUSIC[k];
       if (!m) { if (P.ctl) P.ctl.pause(); dock.style("visibility", "hidden"); P.key = k; return; } // the quiz is silent
       dock.style("visibility", null);
@@ -5912,14 +5913,18 @@ const MUSIC = (() => {
         withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + m.id, width: 300, height: 80 }, c => {
           P.ctl = c; dock.style("display", null);
           c.addListener("ready", () => { if (P.wantPlay) c.play(); });
-          c.addListener("playback_update", e => { P.playing = !e.data.isPaused; paint(); });
+          c.addListener("playback_update", e => {
+            const d = e.data, end = d.duration > 0 && d.position >= d.duration - 800; // the song (or its preview) ran out
+            if (d.isPaused && end && P.playing && on && !P.held) { c.seek(0); c.play(); return; } // loop: start it again
+            P.playing = !d.isPaused; paint();
+          });
         }));
         P.wantPlay = autoplay && on;
         return;
       }
       if (P.ctl) { P.ctl.loadUri("spotify:track:" + m.id); if (autoplay && on) d3.timeout(() => { if (P.key === k) P.ctl.play(); }, 700); }
     };
-    P.pause = () => { if (P.ctl) P.ctl.pause(); };
+    P.pause = () => { P.held = true; if (P.ctl) P.ctl.pause(); };
     P.hide = h => dock.classed("away", h); // the page's button steps aside while presenting (both sit in the same corner)
     return P;
   }

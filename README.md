@@ -379,6 +379,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:30** · Slide music fixed: Spotify won't play an embed that's off-screen, so the player now sits on-screen under the button, invisible; the page and the presentation each have their own player that never moves (moving one reloaded it and lost the pause). The button is drawn like the first slide's play-button O, with the same breathing glow while music plays. Tested live: autoplays per slide when presenting, Escape stops it
 - **23:40** · Slide music re-picked for a chiller mood: To Ease You (Daniel), Find Your People (Kelsey), Man I Need (5 lists), Don't Worry Be Happy, love. (Hanni), Freelance (Israel), Some Days (Jacky & Daniel), This Must Be the Place (AJ & Jacqulyn), Somewhere Only We Know (Tran); kept Stardust Circuit, Harry's Wondrous World, Joy Spring, Un sospiro, A Moment Apart, Gestral Summer Party
 - **23:45** · Artist Race: when the countdown crowns Noah Kahan, the music switches to The Great Divide (on Daniel's, Hanni's and Kelsey's lists); a replay goes back to Stardust Circuit
+- **23:50** · Slide music loops: when a slide's song (or its 30-second preview) ends, it starts again; a pause from the button never counts as an ending
 
 ### Instagram page (`instagram.html`)
 
