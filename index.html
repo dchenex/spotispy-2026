@@ -2694,9 +2694,13 @@ defineChart({
     const OFF = "translateX(260px)", ON = "translateX(0px)"; // +x is "towards my own edge" for both (the left title is rotated 180°)
     function setTitles() {
       const T = AWARD_TABS[cur];
+      function pairSize() { // the two sides of a pair share one size: the smaller of the two fits
+        const fs = Math.min(parseFloat(vL.style("font-size")), parseFloat(vR.style("font-size"))) + "px"; vL.style("font-size", fs); vR.style("font-size", fs);
+      }
+      if (document.fonts && document.fonts.ready && !T.solo) document.fonts.ready.then(() => setTimeout(() => { if (AWARD_TABS[cur] === T) { fitVTitle(vL.node(), 64); fitVTitle(vR.node(), 64); pairSize(); } }, 0));
       tL.interrupt().style("transform", null); tR.interrupt().style("transform", null);
       tL.text(T.A.name); fitVTitle(vL.node(), 64);
-      vR.style("display", T.solo ? "none" : null); if (!T.solo) { tR.text(T.B.name); fitVTitle(vR.node(), 64); }
+      vR.style("display", T.solo ? "none" : null); if (!T.solo) { tR.text(T.B.name); fitVTitle(vR.node(), 64); pairSize(); }
       vs.interrupt().attr("transform", null).attr("opacity", 1).attr("display", T.solo ? "none" : null);
       btns.classed("on", (d, i) => i === cur);
     }

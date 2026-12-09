@@ -389,6 +389,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:06 (Wed 9 Dec)** · **Slide music locked.** 1 To Ease You (Daniel) · 2 Find Your People (Kelsey) · 3 Stardust Circuit (Josh) → The Great Divide when Noah Kahan wins (Daniel, Hanni, Kelsey) · 4 Man I Need (AJ, Hanni, Josh, Kelsey, Rechenna) · 5 Harry's Wondrous World (Chris) · 6 Don't Worry Be Happy (Hanni) · 7 Joy Spring (Chris) ⇄ seesaw (Katherine) · 8 A Moment Apart (Lianne, Rechenna) · 9 Leave My Home (Katherine) · 10 ghosts (Kevin) · 11 Ride (Jacky, Lianne) · 12 Rot (Brett, Kelsey) · 13 Dark into Light (Israel, Jacqulyn, Styles) · 14 quiz silent · 15 Gestral Summer Party (Josh) · 16 Somewhere Only We Know (Tran)
 - **00:15** · The music button is now a small always-on player card: play/pause, song, artist, and whose list; the edge lights green when the song changes. Presenting: top-left in the margin, clear of slide text. Scrolling: bottom-left, clear of the page header
 - **00:20** · Clear of the player: the left-side vertical titles now fit below it (Network Graph, Parental Advisory and a few others come out a little smaller), they re-fit once the font has loaded, and the Awards roster sits 28px apart so its first avatar clears the card
+- **00:25** · Awards: both titles of a pair share one size, the smaller of the two (Squeaky Clean now matches Parental Advisory)
 
 ### Instagram page (`instagram.html`)
 
