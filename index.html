@@ -170,7 +170,7 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 .bgm .bgm-lab { position: absolute; left: 42px; top: 0; min-width: 160px; max-width: 280px; padding: 7px 11px; border-radius: 10px;
   background: rgba(18,18,22,.94); border: 1px solid #2A2A33; color: #CFCFD6; font-size: 11px; line-height: 1.35; white-space: nowrap;
   opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity .18s, transform .18s; }
-.bgm:hover .bgm-lab { opacity: 1; transform: none; }
+.bgm:hover .bgm-lab, .bgm.peek .bgm-lab { opacity: 1; transform: none; } /* peek: shown for a few seconds when the song changes */
 .bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .bgm .bgm-lab span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; }
@@ -5909,6 +5909,7 @@ const MUSIC = (() => {
       lab.html(`<b>${m.t}</b><span>${m.a}</span><i>from ${m.who}${m.who.includes("&") ? "'s lists" : "'s list"}</i>`);
       if (k === P.key) { if (autoplay && on && P.ctl && !P.playing) P.ctl.play(); return; }
       P.key = k;
+      if (autoplay && on) { dock.classed("peek", true); clearTimeout(P.peekT); P.peekT = setTimeout(() => dock.classed("peek", false), 3500); } // flash the song's name
       if (!P.made) {
         P.made = true;
         withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + m.id, width: 300, height: 80 }, c => {

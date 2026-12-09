@@ -383,6 +383,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **23:52** · Slide music, slides 8–13 (draft, not locked): A Moment Apart moves to Iceberg; Leave My Home (Katherine), ghosts (Kevin), Ride (Jacky & Lianne), Title and Registration (Brett), Dark into Light (Israel, Jacqulyn & Styles). Every friend now has a song
 - **00:05** · Time Machine takes turns: Joy Spring (Chris), then seesaw (feat. IU) (Katherine), then back (tested live)
 - **00:10** · Chord slide music: Rot – Nat Lefkoff (Brett & Kelsey) replaces Title and Registration (draft)
+- **00:15** · The song's name pops open next to the music button for 3.5 seconds whenever the song changes (new slide, the race's Noah Kahan switch, the Time Machine's turn-taking)
 
 ### Instagram page (`instagram.html`)
 
