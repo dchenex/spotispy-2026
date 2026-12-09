@@ -156,24 +156,25 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 @media (max-height: 500px) { .friendbar { position: static; } }
 
 /* ===== slide music: a play / pause button in the top-left corner, the song on hover ===== */
-#bgm { position: fixed; left: 14px; top: 14px; z-index: 60; font-family: inherit; }
-#bgm.pres { position: absolute; }
-#bgm .bgm-play { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: block;
+#bgm, .bgm { position: fixed; left: 14px; top: 14px; z-index: 60; font-family: inherit; }
+.bgm.pres { position: absolute; }
+.bgm.away { visibility: hidden; }
+.bgm .bgm-play { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: block;
   background: #1DB954; transition: transform .15s; }
-#bgm .bgm-play svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
-#bgm .bgm-play:hover { transform: scale(1.08); }
-#bgm .bgm-play::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; opacity: 0; pointer-events: none;
+.bgm .bgm-play svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
+.bgm .bgm-play:hover { transform: scale(1.08); }
+.bgm .bgm-play::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; opacity: 0; pointer-events: none;
   background: radial-gradient(circle, rgba(29,185,84,.55) 0%, rgba(29,185,84,0) 70%); }
-#bgm .bgm-play.on::before { animation: bgmGlow 2.6s ease-in-out infinite; } /* same breathing glow as the logo's O */
+.bgm .bgm-play.on::before { animation: bgmGlow 2.6s ease-in-out infinite; } /* same breathing glow as the logo's O */
 @keyframes bgmGlow { 0%, 100% { opacity: .3; transform: scale(.9); } 50% { opacity: .75; transform: scale(1.08); } }
-#bgm .bgm-lab { position: absolute; left: 42px; top: 0; min-width: 160px; max-width: 280px; padding: 7px 11px; border-radius: 10px;
+.bgm .bgm-lab { position: absolute; left: 42px; top: 0; min-width: 160px; max-width: 280px; padding: 7px 11px; border-radius: 10px;
   background: rgba(18,18,22,.94); border: 1px solid #2A2A33; color: #CFCFD6; font-size: 11px; line-height: 1.35; white-space: nowrap;
   opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity .18s, transform .18s; }
-#bgm:hover .bgm-lab { opacity: 1; transform: none; }
-#bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-#bgm .bgm-lab span { display: block; overflow: hidden; text-overflow: ellipsis; }
-#bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; }
-#bgm .bgm-embed { position: fixed; left: 0; top: 0; width: 300px; height: 80px; opacity: 0; pointer-events: none; z-index: -1; } /* on-screen (Spotify won't play off-screen) but invisible */
+.bgm:hover .bgm-lab { opacity: 1; transform: none; }
+.bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.bgm .bgm-lab span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; }
+.bgm .bgm-embed { position: absolute; left: 0; top: 0; width: 300px; height: 80px; opacity: 0; pointer-events: none; z-index: -1; } /* on-screen (Spotify won't play off-screen) but invisible */
 
 </style>
 </head>
@@ -5881,51 +5882,62 @@ const SLIDE_MUSIC = {
 };
 const ICON_PLAY = '<svg viewBox="0 0 34 34"><path d="M13.6,10.4 L23.8,17 L13.6,23.6 Z" fill="#0A0A0C" stroke="#0A0A0C" stroke-width="2" stroke-linejoin="round"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 34 34"><rect x="11.5" y="10.5" width="4" height="13" rx="1.6" fill="#0A0A0C"/><rect x="18.5" y="10.5" width="4" height="13" rx="1.6" fill="#0A0A0C"/></svg>'; // the first slide's play-button O
 const MUSIC = (() => {
-  let ctl = null, ready = false, key = null, want = null, on = true, playing = false, made = false;
-  // Daniel: just a round play / pause button in the top-left corner, drawn like the first slide's play-button O; hovering
-  // it shows the song. Spotify's own embed does the playing: it refuses to play off-screen, so it sits on-screen, invisible.
-  const dock = d3.select(document.createElement("div")).attr("id", "bgm").style("display", "none");
-  const embed = dock.append("div").attr("class", "bgm-embed");
-  const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").html(ICON_PLAY);
-  const lab = dock.append("div").attr("class", "bgm-lab");
-  btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && playing); if (ctl) on ? ctl.play() : ctl.pause(); paint(); });
-  dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
-  function paint() { btn.classed("on", playing).html(playing ? ICON_PAUSE : ICON_PLAY); }
-  function make() {
-    if (made) return; made = true;
-    withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + want.id, width: 300, height: 80 }, c => {
-      ctl = c;
-      c.addListener("ready", () => { ready = true; if (on && wantPlay()) c.play(); });
-      c.addListener("playback_update", e => { playing = !e.data.isPaused; paint(); });
-      dock.style("display", null);
-    }));
+  // Two players that never move: one on the page (scrolling) and one inside the presentation layer (full screen shows only
+  // that layer). Moving an embed in the page makes the browser reload it and lose track of play / pause, so each stays put
+  // and the other one pauses when its mode takes over. Spotify refuses to play an embed that sits off-screen, so each
+  // embed sits on-screen under its button, fully transparent.
+  let on = true, key = null, want = null; // on: the slide music is wanted (the button turns it off for the rest of the show)
+  function player(parent, pres) {
+    const P = { ctl: null, made: false, playing: false, key: null };
+    const dock = d3.select(parent).append("div").attr("class", "bgm" + (pres ? " pres" : "")).style("display", "none");
+    const embed = dock.append("div").attr("class", "bgm-embed");
+    const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").html(ICON_PLAY);
+    const lab = dock.append("div").attr("class", "bgm-lab");
+    btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && P.playing); if (P.ctl) on ? P.ctl.play() : P.ctl.pause(); paint(); });
+    dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
+    function paint() { btn.classed("on", P.playing).html(P.playing ? ICON_PAUSE : ICON_PLAY); }
+    P.cue = (k, autoplay) => {
+      const m = SLIDE_MUSIC[k];
+      if (!m) { if (P.ctl) P.ctl.pause(); dock.style("visibility", "hidden"); P.key = k; return; } // the quiz is silent
+      dock.style("visibility", null);
+      lab.html(`<b>${m.t}</b><span>${m.a}</span><i>from ${m.who}${m.who.includes("&") ? "'s lists" : "'s list"}</i>`);
+      if (k === P.key) { if (autoplay && on && P.ctl && !P.playing) P.ctl.play(); return; }
+      P.key = k;
+      if (!P.made) {
+        P.made = true;
+        withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + m.id, width: 300, height: 80 }, c => {
+          P.ctl = c; dock.style("display", null);
+          c.addListener("ready", () => { if (P.wantPlay) c.play(); });
+          c.addListener("playback_update", e => { P.playing = !e.data.isPaused; paint(); });
+        }));
+        P.wantPlay = autoplay && on;
+        return;
+      }
+      if (P.ctl) { P.ctl.loadUri("spotify:track:" + m.id); if (autoplay && on) d3.timeout(() => { if (P.key === k) P.ctl.play(); }, 700); }
+    };
+    P.pause = () => { if (P.ctl) P.ctl.pause(); };
+    P.hide = h => dock.classed("away", h); // the page's button steps aside while presenting (both sit in the same corner)
+    return P;
   }
-  const wantPlay = () => on && (PRES.on || playing);
-  function cue(k) {
-    const m = SLIDE_MUSIC[k];
-    if (!m) { if (ctl) ctl.pause(); dock.style("visibility", "hidden"); key = k; return; } // the quiz (and anything without a track) is silent
-    dock.style("visibility", null);
-    lab.html(`<b>${m.t}</b><span>${m.a}</span><i>from ${m.who}${m.who.includes("&") ? "'s lists" : "'s list"}</i>`);
-    if (k === key) { if (PRES.on && on && ctl && !playing) ctl.play(); return; } // e.g. presenting starts on the slide the page was scrolled to
-    const keepGoing = PRES.on ? on : playing; key = k; want = m;
-    if (!made) { make(); return; }
-    if (ctl) { ctl.loadUri("spotify:track:" + m.id); if (keepGoing) d3.timeout(() => { if (key === k) ctl.play(); }, 700); }
-  }
-  function home(parent) { if (dock.node().parentNode !== parent) parent.appendChild(dock.node()); dock.classed("pres", parent.id === "pres"); }
+  let page = null, stage = null;
   function start() {
     if (window.NO_MUSIC || window.IG_SLIDES) return;
-    home(document.body);
-    // scrolling: follow whichever slide fills most of the screen
+    page = player(document.body, false);
+    // scrolling: follow whichever slide fills most of the screen; keep playing only if it already was
     const io = new IntersectionObserver(es => es.forEach(en => {
       if (PRES.on || !en.isIntersecting) return;
-      const d = CHARTS.find(c => c.wrap === en.target); if (d) cue(d.key);
+      const d = CHARTS.find(c => c.wrap === en.target); if (d) page.cue(d.key, page.playing);
     }), { threshold: 0.6 });
     CHARTS.forEach(d => io.observe(d.wrap));
   }
   setTimeout(start, 0);
   return {
-    onSlide(k) { if (window.NO_MUSIC || window.IG_SLIDES) return; home(document.getElementById("pres")); cue(k); },
-    onExit() { if (!made) return; if (ctl) ctl.pause(); home(document.body); },
+    onSlide(k) {
+      if (!page) return;
+      if (!stage) stage = player(document.getElementById("pres"), true);
+      page.pause(); page.hide(true); stage.cue(k, true);
+    },
+    onExit() { if (stage) stage.pause(); if (page) page.hide(false); },
   };
 })();
 
