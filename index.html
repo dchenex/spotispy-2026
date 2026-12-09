@@ -158,10 +158,14 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 /* ===== slide music: a play / pause button in the top-left corner, the song on hover ===== */
 #bgm { position: fixed; left: 14px; top: 14px; z-index: 60; font-family: inherit; }
 #bgm.pres { position: absolute; }
-#bgm .bgm-play { width: 34px; height: 34px; border-radius: 17px; border: 1px solid #2A2A33; cursor: pointer; padding: 0;
-  background: rgba(18,18,22,.86); color: #1DB954; font: 900 12px/1 inherit; display: grid; place-items: center; transition: background .2s, transform .15s; }
+#bgm .bgm-play { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: block;
+  background: #1DB954; transition: transform .15s; }
+#bgm .bgm-play svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
 #bgm .bgm-play:hover { transform: scale(1.08); }
-#bgm .bgm-play.on { color: #0A0A0C; background: #1DB954; font-size: 10px; letter-spacing: -1px; }
+#bgm .bgm-play::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(29,185,84,.55) 0%, rgba(29,185,84,0) 70%); }
+#bgm .bgm-play.on::before { animation: bgmGlow 2.6s ease-in-out infinite; } /* same breathing glow as the logo's O */
+@keyframes bgmGlow { 0%, 100% { opacity: .3; transform: scale(.9); } 50% { opacity: .75; transform: scale(1.08); } }
 #bgm .bgm-lab { position: absolute; left: 42px; top: 0; min-width: 160px; max-width: 280px; padding: 7px 11px; border-radius: 10px;
   background: rgba(18,18,22,.94); border: 1px solid #2A2A33; color: #CFCFD6; font-size: 11px; line-height: 1.35; white-space: nowrap;
   opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity .18s, transform .18s; }
@@ -169,7 +173,7 @@ svg text { font-family: "Montserrat", Arial, sans-serif; }
 #bgm .bgm-lab b { display: block; color: #fff; font-weight: 800; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 #bgm .bgm-lab span { display: block; overflow: hidden; text-overflow: ellipsis; }
 #bgm .bgm-lab i { display: block; font-style: normal; color: #1DB954; font-weight: 700; }
-#bgm .bgm-embed { position: fixed; left: -10000px; top: 0; width: 300px; height: 80px; } /* off-screen: it only does the playing */
+#bgm .bgm-embed { position: fixed; left: 0; top: 0; width: 300px; height: 80px; opacity: 0; pointer-events: none; z-index: -1; } /* on-screen (Spotify won't play off-screen) but invisible */
 
 </style>
 </head>
@@ -5875,17 +5879,18 @@ const SLIDE_MUSIC = {
   fest:        { id: "7KxSdzfHwutCbQNRthANLw", t: "Gestral Summer Party", a: "Lorien Testard", who: "Josh" },
   thanks:      { id: "1rGZUPEI3iq6HYmI0V6a98", t: "Skating", a: "Vince Guaraldi", who: "Chris" },
 };
+const ICON_PLAY = '<svg viewBox="0 0 34 34"><path d="M13.6,10.4 L23.8,17 L13.6,23.6 Z" fill="#0A0A0C" stroke="#0A0A0C" stroke-width="2" stroke-linejoin="round"/></svg>', ICON_PAUSE = '<svg viewBox="0 0 34 34"><rect x="11.5" y="10.5" width="4" height="13" rx="1.6" fill="#0A0A0C"/><rect x="18.5" y="10.5" width="4" height="13" rx="1.6" fill="#0A0A0C"/></svg>'; // the first slide's play-button O
 const MUSIC = (() => {
   let ctl = null, ready = false, key = null, want = null, on = true, playing = false, made = false;
-  // Daniel: just a round play / pause button in the top-left corner; hovering it shows the song. Spotify's own embed does
-  // the playing, kept out of sight off-screen.
+  // Daniel: just a round play / pause button in the top-left corner, drawn like the first slide's play-button O; hovering
+  // it shows the song. Spotify's own embed does the playing: it refuses to play off-screen, so it sits on-screen, invisible.
   const dock = d3.select(document.createElement("div")).attr("id", "bgm").style("display", "none");
   const embed = dock.append("div").attr("class", "bgm-embed");
-  const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").text("▶");
+  const btn = dock.append("button").attr("class", "bgm-play").attr("aria-label", "Play or pause the slide music").html(ICON_PLAY);
   const lab = dock.append("div").attr("class", "bgm-lab");
   btn.on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); on = !(on && playing); if (ctl) on ? ctl.play() : ctl.pause(); paint(); });
   dock.on("keydown", ev => ev.stopPropagation()).on("click", ev => ev.stopPropagation());
-  function paint() { btn.classed("on", playing).text(playing ? "❚❚" : "▶"); }
+  function paint() { btn.classed("on", playing).html(playing ? ICON_PAUSE : ICON_PLAY); }
   function make() {
     if (made) return; made = true;
     withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + want.id, width: 300, height: 80 }, c => {
