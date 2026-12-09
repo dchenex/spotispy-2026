@@ -391,6 +391,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:20** · Clear of the player: the left-side vertical titles now fit below it (Network Graph, Parental Advisory and a few others come out a little smaller), they re-fit once the font has loaded, and the Awards roster sits 28px apart so its first avatar clears the card
 - **00:25** · Awards: both titles of a pair share one size, the smaller of the two (Squeaky Clean now matches Parental Advisory)
 - **12:55** · Roasts no longer repeat the awards: Tran (Time Traveler) is now "Allergic to singles. Album tracks only." (5 singles, 87 album tracks, both group extremes); Daniel (Day-One Listener) is now "Newly found artists get the On Repeat treatment." (100 songs from 44 artists, the fewest; next Rechenna 51, Katherine 59, Chris and Kelsey 64)
+- **13:15** · Roast evidence simplified for everyone to one short line with its key stat, facts re-checked: Josh now leads with 60 dance tracks (most by far), Hanni with 7 Disney movie songs (most), Kevin with his five-genre spread, Lianne with her festival lineup (ODESZA x5, Disclosure x3, ILLENIUM x2…). Instagram roast video re-recorded
 
 ### Instagram page (`instagram.html`)
 
