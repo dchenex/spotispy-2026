@@ -385,6 +385,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:10** · Chord slide music: Rot – Nat Lefkoff (Brett & Kelsey) replaces Title and Registration (draft)
 - **00:15** · The song's name pops open next to the music button for 6 seconds, in a narrow card under the button that stays in the left margin, clear of slide text whenever the song changes (new slide, the race's Noah Kahan switch, the Time Machine's turn-taking)
 - **00:20** · Taste Twins: a picked cell is obvious — white ring on both of the pair's cells, their rows and columns stay bright, everything else dims; click it again or ← Back to unpick
+- **00:22** · Festival: Download Poster button lines up with the crowd cards' right edge and sits centred on the header; arrow removed
 
 ### Instagram page (`instagram.html`)
 

@@ -5605,9 +5605,9 @@ defineChart({
     // centred in the crowd grid's free cell (beside the last friend), or under the grid if the rows come out even
     const lastRow = Math.floor((FRIENDS.length - 1) / 2), freeCell = FRIENDS.length % 2 === 1;
     // even rows (16 friends) leave no free cell and no room underneath, so the button moves up beside "The crowd" title
-    const dlX = freeCell ? px + colWp + (colWp - 12) / 2 - 6 : px + 2 * colWp - 12, dlY = freeCell ? 110 + lastRow * rowH : 48;
+    const dlX = freeCell ? px + colWp + (colWp - 12) / 2 - 6 : px + 2 * colWp - 18, dlY = freeCell ? 110 + lastRow * rowH : 46; // right edge on the cards, centred on the two-line header
     content.append("div").style("position", "absolute").style("left", dlX + "px").style("top", dlY + "px").style("transform", freeCell ? "translate(-50%,-50%)" : "translate(-100%,-50%)")
-      .append("button").attr("class", "btn on").text("⬇ DOWNLOAD POSTER").on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); savePoster(ev.currentTarget); });
+      .append("button").attr("class", "btn on").text("DOWNLOAD POSTER").on("click", ev => { ev.stopPropagation(); ev.currentTarget.blur(); savePoster(ev.currentTarget); });
     return {
       update: upd,
       enter: () => { armed = false; reveal(); },
