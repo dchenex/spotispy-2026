@@ -5911,10 +5911,11 @@ const MUSIC = (() => {
       if (!P.made) {
         P.made = true;
         withSpotify(API => API.createController(embed.append("div").node(), { uri: "spotify:track:" + m.id, width: 300, height: 80 }, c => {
-          P.ctl = c; dock.style("display", null);
+          P.ctl = c; P.c = c; dock.style("display", null);
           c.addListener("ready", () => { if (P.wantPlay) c.play(); });
           c.addListener("playback_update", e => {
-            const d = e.data, end = d.duration > 0 && d.position >= d.duration - 800; // the song (or its preview) ran out
+            const d = e.data; (P.log = P.log || []).push([Math.round(performance.now()), d.isPaused, d.isBuffering, d.position, d.duration]); if (P.log.length > 60) P.log.shift();
+            const end = d.duration > 0 && d.position >= d.duration - 800; // the song (or its preview) ran out
             if (d.isPaused && end && P.playing && on && !P.held) { c.seek(0); c.play(); return; } // loop: start it again
             P.playing = !d.isPaused; paint();
           });
@@ -5946,6 +5947,7 @@ const MUSIC = (() => {
       if (!stage) stage = player(document.getElementById("pres"), true);
       page.pause(); page.hide(true); stage.cue(k, true);
     },
+    _players: () => [page, stage],
     onExit() { if (stage) stage.pause(); if (page) page.hide(false); },
     // a slide changes its own song mid-slide (the race's winner): only when that slide's song is the one cued
     swap(k) {
