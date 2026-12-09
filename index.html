@@ -4292,6 +4292,8 @@ defineChart({
     const cg = gCells.selectAll("g").data(cells).join("g").attr("class", "clickable");
     cg.append("rect").attr("width", cs - 3).attr("height", cs - 3).attr("rx", 5)
       .attr("fill", d => d.p ? HEAT(d.p.pct) : "#17171C").attr("stroke", d => d.p ? "none" : FRIENDS[d.i].color).attr("stroke-width", d => d.p ? 0 : 1.5).attr("stroke-opacity", .5);
+    cg.append("rect").attr("class", "selring").attr("x", -2).attr("y", -2).attr("width", cs + 1).attr("height", cs + 1).attr("rx", 7)
+      .attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", 2.5).attr("opacity", 0).attr("pointer-events", "none");
     cg.append("text").attr("x", (cs - 3) / 2).attr("y", (cs - 3) / 2).attr("dy", ".35em").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700)
       .attr("fill", d => d.p && d.p.pct > 62 ? "#0A0A0C" : C.ink).attr("pointer-events", "none").text(d => d.p && d.p.pct ? d.p.pct : "");
     const layout = (t) => {
@@ -4307,7 +4309,20 @@ defineChart({
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
       return `<b style="color:${A.color}">${A.name}</b> × <b style="color:${B.color}">${B.name}</b> · <span class="k">${d.p.pct}% match</span><br>${d.p.shared.length} shared song${d.p.shared.length === 1 ? "" : "s"} · ${d.p.sharedArt.length} shared artist${d.p.sharedArt.length === 1 ? "" : "s"} · genre mix ${Math.round(d.p.genreSim * 100)}% alike${d.p.best ? `<br><span class="muted">The song that brings you together:</span><br>` + songLine(d.p.best) + ` <span class="muted">(#${A.rankOf.get(d.p.best)} / #${B.rankOf.get(d.p.best)})</span>` : ""}${d.p.shared.length ? `<br><span class="k">click for the full list</span>` : ""}`;
     });
+    // the picked pair stays obvious: a white ring on its two cells (A×B and B×A), its row and column stay bright, the rest dims
+    let picked = null;
+    function mark(d) {
+      picked = d ? [d.i, d.j] : null;
+      const on = c => picked && ((c.i === picked[0] && c.j === picked[1]) || (c.i === picked[1] && c.j === picked[0]));
+      const lane = c => picked && (picked.includes(c.i) || picked.includes(c.j));
+      cg.select(".selring").interrupt().attr("opacity", c => on(c) ? 1 : 0);
+      cg.filter(c => on(c)).raise().select(".selring").attr("stroke-width", 5).transition().duration(400).attr("stroke-width", 2.5);
+      cg.select("rect:not(.selring)").transition().duration(250).attr("fill-opacity", c => !picked || lane(c) ? 1 : .28);
+      cg.select("text").transition().duration(250).attr("fill-opacity", c => !picked || lane(c) ? 1 : .35);
+      [rowAv, colAv].forEach(av => av.transition("pick").duration(250).attr("opacity", f => !picked || picked.includes(f.id) ? 1 : .35));
+    }
     function panelDefault() {
+      mark(null);
       gPanel.selectAll("*").remove();
       panelTitle(gPanel, px, 112, "Top taste twins");
       const top = PAIRS.slice().sort((a, b) => b.pct - a.pct).slice(0, 5);
@@ -4340,6 +4355,7 @@ defineChart({
       [[0, ext[0] + "% · least alike"], [steps.length - 1, ext[1] + "% · closest pair"]].forEach(([k, t], q) => lg.append("text").attr("x", q ? k * 40 + 38 : 0).attr("y", 44).attr("text-anchor", q ? "end" : "start").attr("font-size", 11).attr("fill", C.ink2).text(t));
     }
     function panelPair(d) {
+      mark(d);
       gPanel.selectAll("*").remove();
       const A = FRIENDS[d.i], B = FRIENDS[d.j];
       avatar(gPanel.append("g").attr("transform", `translate(${px + 20},122)`), A, 20);
@@ -4361,7 +4377,7 @@ defineChart({
       gPanel.append("text").attr("x", px).attr("y", 636).attr("font-size", 12).attr("fill", C.violet).attr("font-weight", 700).attr("class", "clickable").text("← BACK TO TOP TWINS").on("click", panelDefault);
       if (d.p.shared.length > list.length) gPanel.append("text").attr("x", px + PW).attr("y", 636).attr("text-anchor", "end").attr("font-size", 11).attr("fill", C.ink3).text(`+${d.p.shared.length - list.length} more shared songs`);
     }
-    cg.filter(d => d.p).on("click", (ev, d) => panelPair(d));
+    cg.filter(d => d.p).on("click", (ev, d) => picked && picked.includes(d.i) && picked.includes(d.j) ? panelDefault() : panelPair(d));
     panelDefault();
     htmlCtrl(content, x0, 650, [["cluster", "Clustered"], ["alpha", "A–Z"], ["match", "Most matched"]], k => {
       if (k === "cluster") order = ORDER.slice();
