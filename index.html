@@ -2059,6 +2059,7 @@ defineChart({
       for (let k = 1; k < n; k++) t = t.transition().duration(220).attr("opacity", peak * .75).transition().duration(480).ease(d3.easeCubicOut).attr("opacity", 0);
     }
     function celebrate() {
+      typeof MUSIC !== "undefined" && MUSIC.swap("race_done"); // Noah Kahan takes #1: his song takes over
       const win = rankNow[0];
       flashBar(win, .7, 5);
       rankT.interrupt("pop").attr("transform", pivot(1240, 650, 1.3)).transition("pop").duration(600).ease(d3.easeBackOut.overshoot(2)).attr("transform", pivot(1240, 650, 1)).on("end", function () { d3.select(this).attr("transform", null); });
@@ -2067,7 +2068,9 @@ defineChart({
       rings.filter(f => f.id === win.fan).interrupt().attr("r", RR + 2).attr("opacity", 1).transition().duration(900).ease(d3.easeCubicOut).attr("r", RR + 12).attr("opacity", 0);
     }
     function stop() { timers.forEach(t => t.stop()); timers.clear(); playing = false; playBtn.text("▶ Play"); }
-    function start(delay) { teaser.interrupt().transition().duration(250).attr("opacity", 0).on("end", () => teaser.attr("display", "none")); playing = true; playBtn.text("❚❚ Pause"); later(advance, delay); }
+    function start(delay) {
+      typeof MUSIC !== "undefined" && MUSIC.swap("race"); // a replay goes back to the race song
+      teaser.interrupt().transition().duration(250).attr("opacity", 0).on("end", () => teaser.attr("display", "none")); playing = true; playBtn.text("❚❚ Pause"); later(advance, delay); }
     // one beat of the countdown: reveal the next rank, with the tier / lead-change / finish moments
     function advance() {
       const prev = fi >= 0 ? frames[fi] : null;
@@ -5877,6 +5880,7 @@ const SLIDE_MUSIC = {
   matrix:      { id: "1mt71aWdYMEvfZEx3q8CPI", t: "Freelance", a: "Toro y Moi", who: "Israel" },
   chord:       { id: "3HAhiAaTsr733iuWQdaawf", t: "Some Days", a: "Mree", who: "Jacky & Daniel" },
   network:     { id: "6aBUnkXuCEQQHAlTokv9or", t: "This Must Be the Place", a: "Talking Heads", who: "AJ & Jacqulyn" },
+  race_done:   { id: "4oR1cEFrN0rq9DLTrEQjMd", t: "The Great Divide", a: "Noah Kahan", who: "Daniel, Hanni & Kelsey", of: "race" }, // once the race crowns Noah Kahan
   fest:        { id: "7KxSdzfHwutCbQNRthANLw", t: "Gestral Summer Party", a: "Lorien Testard", who: "Josh" },
   thanks:      { id: "0ll8uFnc0nANY35E0Lfxvg", t: "Somewhere Only We Know", a: "Keane", who: "Tran" },
 };
@@ -5938,6 +5942,12 @@ const MUSIC = (() => {
       page.pause(); page.hide(true); stage.cue(k, true);
     },
     onExit() { if (stage) stage.pause(); if (page) page.hide(false); },
+    // a slide changes its own song mid-slide (the race's winner): only when that slide's song is the one cued
+    swap(k) {
+      const p = PRES.on ? stage : page, base = x => (SLIDE_MUSIC[x] && SLIDE_MUSIC[x].of) || x;
+      if (!p || !p.key || p.key === k || base(p.key) !== base(k)) return;
+      p.cue(k, PRES.on || p.playing);
+    },
   };
 })();
 
