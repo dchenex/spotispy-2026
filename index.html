@@ -3250,7 +3250,7 @@ defineChart({
 // ---------- 7. TIME MACHINE ----------
 defineChart({
   num: 7, key: "timemachine", name: "Time Machine", vtitle: "Time Machine", vsize: 62,
-  sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glow = your 3–5-year era → Listening Age</small>",
+  sub: "When was your music released?<small><b style=\"color:#1DB954;letter-spacing:1.5px\">LISTENING AGE</b> &nbsp;era = the 3–5-year window with the highest <b style=\"color:#F5F5F7\">(your share)<sup>1.25</sup> ÷ (group’s share)</b> · age = <b style=\"color:#F5F5F7\">2026 − era start + 18</b></small>",
   caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 3-, 4- or 5-year window (2+ songs) with the highest (your rank-weighted share)^1.25 ÷ (the group's share), and age = 2026 − window start + 18; the formula was fitted to 11 of our real Wrapped ages (off by about 4 years on average). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
     // lanes: youngest first; ties broken by how far the window stands out (laExcess)
@@ -3279,15 +3279,8 @@ defineChart({
       gAxis.append("text").attr("x", xs(v)).attr("y", yEnd + 15).attr("text-anchor", "middle").attr("font-size", 11)
         .attr("font-weight", MAJOR.includes(v) ? 700 : 500).attr("fill", MAJOR.includes(v) ? C.ink2 : C.ink3).text(v === 1954 ? "’54" : v);
     });
-    // the Listening Age formula, spelled out under the axis
-    const fml = gAxis.append("text").attr("x", 236).attr("y", yEnd + 35).attr("font-size", 11.5).attr("fill", C.ink2);
-    fml.append("tspan").attr("font-weight", 900).attr("letter-spacing", 1.5).attr("fill", C.violet).text("LISTENING AGE  ");
-    fml.append("tspan").text("era = the 3–5-year window with the highest ");
-    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).text("(your share)");
-    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).attr("font-size", 8).attr("dy", -5).text("1.25");
-    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).attr("dy", 5).text(" ÷ (group’s share)");
-    fml.append("tspan").text("   ·   age = ");
-    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).text("2026 − era start + 18");
+    gAxis.append("text").attr("x", 236).attr("y", yEnd + 34).attr("font-size", 10).attr("fill", C.ink3)
+      .text("Dot = song (bigger = higher rank, filled = shared) · glow = your era · log time axis, so recent years get room");
 
     // ---- right column header ----
     g.append("text").attr("x", 1118).attr("y", top - 6).attr("font-size", 10).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink2).text("LISTENING AGE");
