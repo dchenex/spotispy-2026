@@ -74,7 +74,7 @@ All stats are computed from that data. Nothing is estimated or made up. The roas
 | `index.html` | The whole show: data, charts and animations in one file |
 | `instagram.html` | The Instagram version: 16 twelve-second 4:5 videos to watch or download (single files or one zip) |
 | `PROJECT.md` | Project overview: the data, how the numbers work, awards and trinkets, how it was built |
-| `preview-3.jpg` | The link-preview image (Fest poster) shown when the link is shared |
+| `preview-4.jpg` | The link-preview image (Fest poster) shown when the link is shared |
 | `.nojekyll` | Tells GitHub Pages to serve the file as-is |
 
 ## Revision history
@@ -396,6 +396,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **19:40** · Listening Age eras are now 3, 4 or 5 years long (fitted: avg error 4.0 years): era = the window (2+ songs, ending by 2026) with the highest (your share)^1.25 ÷ (group's share); age = 2026 − era start + 18. Rows now run strictly newest era → oldest. Daniel & Brett 20 … Hanni 50 (1994–97 Disney), Styles 54, Jacqulyn 67, Chris 77, Tran 85. Formula on the slide updated; Tran's quiz clue says 85; Instagram Time Machine re-recorded
 - **19:55** · Music League roasts list the next five: Styles (own picks) — Lianne 14, Jacky 12, Jacqulyn 10, then Tran, Kevin and Kelsey on 6; Jacqulyn (others' picks) — Styles 18, Kelsey 13, Lianne 11, Chris 9, AJ 9. Instagram roast video re-recorded
 - **Thu 10 Dec 02:20** · Trinket fidelity pass: fine detail layered on every drawn trinket (quilted headphone cushions, top-hat sheen, kernel creases, confetti, hinge screws, cloth folds, shako braid, slat depth, stitched propeller seams, gem facets, mic mesh rim, engraved opera glasses). Placement and sizes unchanged; detail only draws on avatars big enough to show it. all 16 Instagram videos re-recorded
+- **05:05** · Link preview regenerated from the current Fest poster (Olivia Dean / Olivia Rodrigo headlining, Noah Kahan special guest) with "16 friends · 1,600 songs"; new file name preview-4.jpg so apps fetch it fresh
 
 ### Instagram page (`instagram.html`)
 
