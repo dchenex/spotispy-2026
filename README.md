@@ -392,6 +392,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **00:25** · Awards: both titles of a pair share one size, the smaller of the two (Squeaky Clean now matches Parental Advisory)
 - **12:55** · Roasts no longer repeat the awards: Tran (Time Traveler) is now "Allergic to singles. Album tracks only." (5 singles, 87 album tracks, both group extremes); Daniel (Day-One Listener) is now "Newly found artists get the On Repeat treatment." (100 songs from 44 artists, the fewest; next Rechenna 51, Katherine 59, Chris and Kelsey 64)
 - **13:15** · Roast evidence simplified for everyone to one short line with its key stat, facts re-checked: Josh now leads with 60 dance tracks (most by far), Hanni with 7 Disney movie songs (most), Kevin with his five-genre spread, Lianne with her festival lineup (ODESZA x5, Disclosure x3, ILLENIUM x2…). Instagram roast video re-recorded
+- **19:30** · Listening Age re-fitted to 11 real Wrapped ages (avg error 15.8 → 4.5 years): era = the 5-year window (2+ songs) with the highest (your rank-weighted share)^1.5 ÷ (group's share); age = 2026 − era start + 16 (Spotify's own rule). Tran 84, Chris 75, Jacqulyn 65, Styles 53 …; the formula is printed under the Time Machine axis; Tran's quiz clue now says 84; Instagram Time Machine video re-recorded
 
 ### Instagram page (`instagram.html`)
 

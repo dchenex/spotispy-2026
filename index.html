@@ -342,22 +342,28 @@ const LONE = d3.least(FRIENDS, f => f.reach);
 
 // (genre shares are computed above, before the taste match uses them)
 
-// ---- Spotify-style Listening Age: the 5-year release window where a friend's rank-weighted share most exceeds the group's ----
+// ---- Spotify-style Listening Age (fitted to the group's real Wrapped ages, Dec 9) ----
+// Era = the 5-year release window (2+ songs) that maximizes  share^1.5 / group share,  shares rank-weighted (#1 = 100 … #100 = 1).
+// The ratio rewards an era the rest of us barely play (Spotify: "more than other listeners your age"); the extra ^0.5 on your own
+// share keeps two stray oldies from beating a real chunk of your list. Age = 2026 − era start + 16 (Spotify: you were 16–21 then).
+// laExcess (shown as "+N pts") stays the plain gap: your share of that era minus the group's.
 {
   const share = (items, s) => d3.sum(items, d => d.y >= s && d.y < s + 5 ? d.w : 0) / d3.sum(items, d => d.w);
   const per = FRIENDS.map(f => f.songs.map((s, i) => ({ y: s.year, w: 100 - i })));
   const all = per.flat();
-  const starts = d3.range(1960, 2023);
+  const starts = d3.range(1950, 2023);
   const gShare = new Map(starts.map(s => [s, share(all, s)]));
   FRIENDS.forEach((f, i) => {
-    const best = d3.greatest(starts, s => share(per[i], s) - gShare.get(s));
+    const ok = starts.filter(s => per[i].filter(d => d.y >= s && d.y < s + 5).length >= 2);
+    const best = d3.greatest(ok, s => Math.pow(share(per[i], s), 1.5) / (gShare.get(s) || 1e-9));
     f.laWindow = best;
-    f.laExcess = share(per[i], best) - gShare.get(best);
-    f.listeningAge = 2026 - (best - 20); // +4 on the old "- 16" (Daniel): lines our ages up with Spotify Wrapped's own Listening Ages
+    f.laShare = share(per[i], best);
+    f.laExcess = f.laShare - gShare.get(best);
+    f.listeningAge = 2026 - best + 16;
   });
-  // tie-break at the youngest possible age (the window can't start after 2022): whoever leans hardest on recent music is youngest (Daniel's call)
-  const capped = FRIENDS.filter(f => f.laWindow === starts[starts.length - 1]).sort((a, b) => b.laExcess - a.laExcess);
-  capped.forEach((f, k) => { f.listeningAge = 2026 - (f.laWindow - 20) - (capped.length - 1 - k); });
+  // the window can't start after 2022: everyone who lands there would tie at 20, so whoever leans hardest on it is youngest
+  const capped = FRIENDS.filter(f => f.laWindow === starts[starts.length - 1]).sort((a, b) => b.laShare - a.laShare);
+  capped.forEach((f, k) => { f.listeningAge = 2026 - f.laWindow + 16 + k; });
 }
 
 // ===== CORE: helpers, tooltip, selection, card scaffolding, presentation mode, morph engine =====
@@ -3246,7 +3252,7 @@ defineChart({
 defineChart({
   num: 7, key: "timemachine", name: "Time Machine", vtitle: "Time Machine", vsize: 62,
   sub: "When was your music released?<small>Dot = song (bigger = higher rank, filled = shared) · glow = your 5-year era → Listening Age</small>",
-  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window where their rank-weighted share most beats the group's (age = 2026 − (window start − 20), +4 so it lines up with Spotify Wrapped). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
+  caption: "Release-date beeswarm per friend with a Spotify-style Listening Age: the glowing band is the 5-year window (2+ songs) with the highest (your rank-weighted share)^1.5 ÷ (the group's share), and age = 2026 − window start + 16, Spotify’s own “you were 16–21 then” rule; the formula was fitted to 11 of our real Wrapped ages (off by about 4 years on average). The time axis is a continuous log of song age (as on the Taste Map), so recent years get the most room.",
   build({ svg, content, slide }) {
     // lanes: youngest first; ties broken by how far the window stands out (laExcess)
     const lanes = FRIENDS.slice().sort((a, b) => a.listeningAge - b.listeningAge || b.laExcess - a.laExcess);
@@ -3274,8 +3280,15 @@ defineChart({
       gAxis.append("text").attr("x", xs(v)).attr("y", yEnd + 15).attr("text-anchor", "middle").attr("font-size", 11)
         .attr("font-weight", MAJOR.includes(v) ? 700 : 500).attr("fill", MAJOR.includes(v) ? C.ink2 : C.ink3).text(v === 1954 ? "’54" : v);
     });
-    gAxis.append("text").attr("x", 236).attr("y", yEnd + 34).attr("font-size", 10).attr("fill", C.ink3)
-      .text("Log time axis (same as the Taste Map): each step left reaches further back, so recent years get room.");
+    // the Listening Age formula, spelled out under the axis
+    const fml = gAxis.append("text").attr("x", 236).attr("y", yEnd + 35).attr("font-size", 11.5).attr("fill", C.ink2);
+    fml.append("tspan").attr("font-weight", 900).attr("letter-spacing", 1.5).attr("fill", C.violet).text("LISTENING AGE  ");
+    fml.append("tspan").text("era = the 5-year window with the highest ");
+    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).text("(your share)");
+    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).attr("font-size", 8).attr("dy", -5).text("1.5");
+    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).attr("dy", 5).text(" ÷ (group’s share)");
+    fml.append("tspan").text("   ·   age = ");
+    fml.append("tspan").attr("font-weight", 800).attr("fill", C.ink).text("2026 − era start + 16");
 
     // ---- right column header ----
     g.append("text").attr("x", 1118).attr("y", top - 6).attr("font-size", 10).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink2).text("LISTENING AGE");
@@ -5008,7 +5021,7 @@ defineChart({
     const CURATED = {
       Daniel: ["One of the three most explicit lists in the group", "Top artists: Noah Kahan, underscores and Tiffany Day", "68 of their 100 songs came out this year"],
       Brett: ["More than half their songs came out this year", "Nobody's artists show up less on the rest of our lists", "#1 artist is parasyte (9 songs)"],
-      Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)", "Their listening age is 43, the oldest in the group"],
+      Tran: ["Full of huge hits: the most mainstream list we have", "#1 artist is Weezer (7 songs)", "Their listening age is 84, the oldest in the group"],
       Hanni: ["A big Noah Kahan fan, but not the biggest", "Their #1 song is a Disney classic", "Nobody's artists show up more on the rest of our lists"],
       Styles: ["79 of their 100 songs are on nobody else's list", "Their closest taste match is Jacqulyn", "20 of their own Music League picks made their list"],
       Lianne: ["One of the three most Pop-heavy lists", "Six ODESZA songs and five by Jay Chou", "#1 is Olivia Rodrigo, #2 to #4 are dance bangers"],
