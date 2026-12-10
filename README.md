@@ -394,6 +394,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **13:15** · Roast evidence simplified for everyone to one short line with its key stat, facts re-checked: Josh now leads with 60 dance tracks (most by far), Hanni with 7 Disney movie songs (most), Kevin with his five-genre spread, Lianne with her festival lineup (ODESZA x5, Disclosure x3, ILLENIUM x2…). Instagram roast video re-recorded
 - **19:30** · Listening Age re-fitted to 11 real Wrapped ages (avg error 15.8 → 4.5 years): era = the 5-year window (2+ songs) with the highest (your rank-weighted share)^1.5 ÷ (group's share); age = 2026 − era start + 16 (Spotify's own rule). Tran 84, Chris 75, Jacqulyn 65, Styles 53 …; the formula is printed under the Time Machine axis; Tran's quiz clue now says 84; Instagram Time Machine video re-recorded
 - **19:40** · Listening Age eras are now 3, 4 or 5 years long (fitted: avg error 4.0 years): era = the window (2+ songs, ending by 2026) with the highest (your share)^1.25 ÷ (group's share); age = 2026 − era start + 18. Rows now run strictly newest era → oldest. Daniel & Brett 20 … Hanni 50 (1994–97 Disney), Styles 54, Jacqulyn 67, Chris 77, Tran 85. Formula on the slide updated; Tran's quiz clue says 85; Instagram Time Machine re-recorded
+- **19:55** · Music League roasts list the next five: Styles (own picks) — Lianne 14, Jacky 12, Jacqulyn 10, then Tran, Kevin and Kelsey on 6; Jacqulyn (others' picks) — Styles 18, Kelsey 13, Lianne 11, Chris 9, AJ 9. Instagram roast video re-recorded
 
 ### Instagram page (`instagram.html`)
 
