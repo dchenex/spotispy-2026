@@ -1305,6 +1305,94 @@ TRINKET_DEFS.fantiara = { slot: "head", label: "Fan-club tiara", roast: "loyal",
     k.sparkle(-.98, -1.22, .11, TK.white, .2); k.sparkle(.96, -1.06, .08, TK.gold, .9); k.sparkle(.3, -1.6, .07, TK.white, 1.4);
   } };
 
+// ---- fidelity pass (Dec 10): fine detail layered on top of each worn trinket. Shapes, sizes and placement are unchanged;
+// everything here only draws at readable sizes (k.fine), so small avatars stay as clean as before.
+const TK_DETAIL = {
+  headbeanie(k) {
+    [-1, 1].forEach(s => { const X = x => x * s;
+      [-.4, -.2, 0, .2].forEach(y => k.line(`M${X(.8)},${y} L${X(.88)},${y + .06}`, "#3A3A46", .018));              // cushion quilting
+      k.path(`M${X(1.0)},-.34 Q${X(1.0)},-.38 ${X(1.04)},-.38 L${X(1.15)},-.38 Q${X(1.21)},-.38 ${X(1.21)},-.3 L${X(1.21)},.12 Q${X(1.21)},.2 ${X(1.15)},.2 L${X(1.04)},.2 Q${X(1.0)},.2 ${X(1.0)},.16Z`,
+        null, { stroke: "#0E7A35", w: .018, op: .8 });                                                                 // inset ring on the cap
+      [[.9, -.45], [.96, -.41]].forEach(([x, y]) => k.circ(X(x), y, .018, "#EEF0F6", { stroke: false }));             // slider rivets
+    });
+    k.line("M-.5,-1.06 C-.2,-1.18 .2,-1.18 .5,-1.06", "#5A5A68", .02, { op: .8 });                                     // seam along the band
+  },
+  tophat(k) {
+    k.line("M.4,-1.66 L.38,-1.12", "#5A5470", .035, { op: .75 });                                                     // satin sheen
+    k.line("M-.1,-1.66 L-.1,-1.14", "#4A4560", .02, { op: .6 });
+    k.line("M-.4,-1.77 Q0,-1.83 .4,-1.77", TK.white, .022, { op: .35 });                                               // lip of the crown
+    k.line("M-.9,-.84 Q0,-.74 .9,-.84", "#4E4860", .02, { op: .8 });                                                   // brim edge
+    k.fillOnly("M-.27,-1.0 L-.15,-1.0 L-.15,-.89 L-.27,-.9Z", "#E0388C");                                              // ribbon through the buckle
+    k.line("M-.5,-1.05 Q0,-.97 .5,-1.05", "#FF8CC2", .02, { op: .8 });                                                 // ribbon edge shine
+  },
+  popcorn(k) {
+    [[-.3,-1.74],[.05,-1.82],[.4,-1.72],[-.62,-1.62]].forEach(([x, y]) =>
+      k.path(`M${x - .05},${y} q.05,.05 .1,0`, null, { stroke: "#D9A532", w: .02 }));                                  // kernel creases (on the top kernels, above the rim)
+    k.fillOnly("M.44,-1.52 L.86,-1.46 L.66,-.8 Q.56,-.78 .46,-.77Z", "rgba(0,0,0,.13)");                               // shaded side of the bucket
+    k.line("M-.82,-1.5 Q0,-1.6 .82,-1.5", TK.white, .022, { op: .55 });                                                // rim shine
+    k.line("M-.6,-.9 Q0,-.8 .6,-.9", "rgba(0,0,0,.18)", .03);                                                           // base seam
+  },
+  partyhat(k) {
+    [[-.26,-1.02,.04],[.32,-1.12,.035],[0,-1.42,.032],[-.06,-.98,.03],[.18,-1.6,.026],[.44,-.96,.03]].forEach(([x, y, r], i) =>
+      k.circ(x, y, r, i % 2 ? "#FFFFFF" : "#29E6FF", { stroke: false, op: .9 }));                                        // confetti dots
+    k.line("M-.58,-.86 Q.05,-.74 .62,-.86", TK.white, .02, { op: .5 });                                                // rolled paper edge
+  },
+  heartglasses(k) {
+    [-1, 1].forEach(s => { k.circ(.8 * s, -.5, .028, TK.gold, { w: .012 });                                            // hinge screws
+      k.circ(.42 * s + .16, -.24, .03, TK.white, { stroke: false, op: .8 }); });                                       // second lens glint
+    k.line("M-.08,-.55 Q0,-.6 .08,-.55", TK.white, .02, { op: .7 });                                                   // bridge shine
+  },
+  sunglasses(k) {
+    const P = .1, X0 = -.8, Y0 = -.64, px = (c, r, col) => k.fillOnly(`M${(X0 + c * P).toFixed(3)},${(Y0 + r * P).toFixed(3)} h${P} v${P} h${-P}Z`, col);
+    [[4, 3], [5, 2], [13, 3], [14, 2]].forEach(([c, r]) => px(c, r, "#26262E"));                                       // a darker pixel step for depth
+  },
+  bandit(k) {
+    k.line("M-.66,-.3 Q-.45,-.25 -.26,-.31", "#3A3A46", .022, { op: .9 });                                            // cloth folds
+    k.line("M.3,-.31 Q.48,-.25 .66,-.29", "#3A3A46", .022, { op: .9 });
+    k.line("M-.1,-.5 Q0,-.46 .1,-.5", "#3A3A46", .02, { op: .8 });
+    k.line("M1.04,-.5 L1.28,-.68", "#3A3A46", .02); k.line("M1.02,-.4 L1.3,-.3", "#3A3A46", .02);                        // tie creases
+    k.circ(.97, -.48, .022, "#4A4A56", { stroke: false });                                                               // knot shine
+  },
+  shako(k) {
+    k.line("M-.52,-1.02 Q-.26,-.9 0,-1.0 Q.26,-.9 .52,-1.02", TK.gold, .035, { op: .95 });                             // gold braid swag
+    k.line("M-.52,-1.02 Q-.26,-.9 0,-1.0 Q.26,-.9 .52,-1.02", TK.goldD, .012).attr("stroke-dasharray", ".04 .03");
+    k.circ(0, -1.0, .045, TK.gold, { w: .015 });
+    k.line("M-.08,-1.32 L0,-1.36 L.04,-1.3", TK.white, .02, { op: .8 });                                               // star glint
+    k.line("M-.42,-.66 Q0,-.6 .38,-.66", TK.white, .025, { op: .4 });                                                  // patent-leather visor shine
+    k.line("M-.5,-1.56 Q0,-1.64 .5,-1.56", TK.goldL, .018, { op: .8 });                                                // top band shine
+  },
+  shutter(k) {
+    [-1, 1].forEach(s => [-.53, -.44, -.35].forEach((y, i) =>
+      k.line(`M${.42 * s - .28},${y + .03} L${.42 * s + .28},${y + .03}`, "#0A6F80", .018, { op: .85 })));            // slat depth
+    k.line("M-1.0,-.47 L-.82,-.52", TK.white, .018, { op: .6 }); k.line(".82,-.52 L1.0,-.47".replace(/^/, "M"), TK.white, .018, { op: .6 });
+  },
+  propeller(k) {
+    // panel seams and a little stitching where the colours meet
+    ["M-.3,-.74 L-.6,-1.26", "M.3,-.74 L.6,-1.26", "M-.12,-.74 L-.12,-1.33", "M.12,-.74 L.12,-1.33"].forEach(d => k.line(d, TK.white, .014, { op: .7 }).attr("stroke-dasharray", ".035 .035"));
+    k.circ(0, -1.32, .05, "#2D7BFF", { w: .015 });                                                                       // button on top
+  },
+  fantiara(k) {
+    k.path("M-.07,-1.12 L0,-1.04 L.07,-1.12", null, { stroke: TK.white, w: .018, op: .8 });                            // facet on the heart
+    [[-.48, -1.02], [.48, -1.02]].forEach(([x, y]) => k.path(`M${x - .04},${y} L${x},${y + .04} L${x + .04},${y}`, null, { stroke: "#E6F7FF", w: .014, op: .9 })); // gem facets
+    k.line("M-.7,-.82 Q0,-.92 .7,-.82", "#FF8CC2", .018, { op: .8 });                                                  // banner sheen
+  },
+  headsetmic(k) {
+    k.circ(.5, .6, .26, null, { stroke: "#C98A0E", w: .018, op: .8 });                                                 // mesh rim
+    k.circ(.38, .48, .035, TK.white, { stroke: false, op: .85 });                                                       // ball glint
+    k.line("M.82,.86 L1.08,1.2", "#55555F", .015, { op: .9 });                                                          // handle bevel
+  },
+  operaglasses(k) {
+    const y = -.42, R = .33;
+    [-1, 1].forEach(sd => { const x = .4 * sd;
+      k.circ(x, y, R * .9, null, { stroke: TK.goldD, w: .014, op: .9 });                                                // engraved rings
+      k.circ(x, y, R * .7, null, { stroke: "#C9781A", w: .012, op: .9 });
+      k.circ(x + R * .2, y + R * .22, .025, TK.white, { stroke: false, op: .6 });                                       // second reflection
+    });
+    [.0, .18, .36, .54, .72].forEach(t => { const x = .66 + .45 * t, yy = -.2 + .9 * t; k.line(`M${x - .05},${yy + .02} L${x + .05},${yy - .02}`, TK.goldD, .014, { op: .9 }); }); // twisted handle
+  },
+};
+Object.entries(TK_DETAIL).forEach(([t, add]) => { const def = TRINKET_DEFS[t]; if (!def) return; const base = def.draw;
+  def.draw = function (k, ctx) { const res = base.call(this, k, ctx); if (k.fine) add(k, ctx); return res; }; });
 const SLOT_ORDER = ["eyes", "head"];
 const FACE_SLOTS = ["eyes"];
 let TRINKETS = new Map(); // fid -> [{t, award, kind: "award"|"roast"}] (exactly one per friend once the Roast is set up)
