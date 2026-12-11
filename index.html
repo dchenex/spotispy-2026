@@ -613,7 +613,7 @@ function withSpotify(cb) {
     PRES.on = false; ov.style("display", "none"); document.body.style.overflow = null;
     document.body.appendChild(tipEl); tip.hide();
     morph.selectAll("*").interrupt().remove();
-    CHARTS.forEach(d => { unplace(d); d.content.interrupt().style("opacity", 1).style("transform", null); d3.select(d.slide).select(".vtitle").interrupt().style("translate", null).style("opacity", null); d3.select(d.slide).select(".subhead").interrupt().style("opacity", null).style("translate", null); });
+    CHARTS.forEach(d => { unplace(d); d.content.interrupt().style("opacity", 1).style("transform", null); d3.select(d.slide).selectAll(".vtitle").interrupt().style("translate", null).style("opacity", null); d3.select(d.slide).select(".subhead").interrupt().style("opacity", null).style("translate", null); });
     // a transition cut short leaves its slides half-built (hidden names, sunk dots, a dimmed matrix): settle them for scroll mode.
     // Slides with a reset() snap to their finished state; the rest replay their own entrance.
     if (mid) INV.forEach(d => { killAll(d.slide); d.content.style("opacity", 1).style("transform", null); if (d.api.reset) d.api.reset(); else if (d.api.enter) d.api.enter(); });
@@ -632,7 +632,7 @@ function withSpotify(cb) {
   }
   // titles never move: the side title and the subheading only fade in (the outgoing slide's titles are gone by then, so text never overlaps)
   function titleIn(def, delay = 0) {
-    d3.select(def.slide).select(".vtitle").interrupt().style("translate", null).style("opacity", 0)
+    d3.select(def.slide).selectAll(".vtitle").interrupt().style("translate", null).style("opacity", 0) // all of them: Awards has two
       .transition().delay(delay).duration(500).ease(d3.easeCubicOut).style("opacity", 1);
     d3.select(def.slide).select(".subhead").interrupt().style("translate", null).style("opacity", 0)
       .transition().delay(delay + 120).duration(450).ease(d3.easeCubicOut).style("opacity", 1);
@@ -675,14 +675,14 @@ function withSpotify(cb) {
     const LMS = from.api.leaveMs || 900; // most hand-offs take 0.9 s; a slide can ask for longer (the Network Graph dive)
     titlesOut(from, 300); titleIn(to, LMS > 900 ? LMS * .9 : 380);
     from.api.leave(LMS, to);
-    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + (LMS > 900 ? 300 : 50));
+    later(() => { unplace(from); d3.select(from.slide).style("background", null); d3.select(from.slide).select(".sample").style("opacity", null); d3.select(from.slide).selectAll(".vtitle,.subhead").style("opacity", null); from.api.reset && from.api.reset(); to.api.afterMorph && to.api.afterMorph(); PRES.busy = false; }, LMS + (LMS > 900 ? 300 : 50));
   }
   function morphTo(from, to, kinds) {
     PRES.busy = true;
     const src = kinds.flatMap(k => (from.api.marks ? from.api.marks(k) : []).map(m => ({ ...m, kind: k })));
     // the target slide must be laid out to report positions: place it hidden
     place(to); to.content.style("opacity", 0);
-    d3.select(to.slide).select(".vtitle").style("opacity", 0); d3.select(to.slide).select(".subhead").style("opacity", 0);
+    d3.select(to.slide).selectAll(".vtitle").style("opacity", 0); d3.select(to.slide).select(".subhead").style("opacity", 0);
     to.api.prepare && to.api.prepare();
     const tgt = new Map(kinds.flatMap(k => (to.api.marks ? to.api.marks(k) : []).map(m => [k + ":" + m.key, m])));
     stage.node().appendChild(from.slide); stage.node().appendChild(morph.node()); // from on top of to, morph on top of all
