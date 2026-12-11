@@ -62,7 +62,8 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
 .slide { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: var(--bg); overflow: hidden; }
 .slide svg.main { position: absolute; left: 0; top: 0; }
 .vtitle { position: absolute; left: 22px; top: 36px; bottom: 36px; width: 90px; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 900; text-transform: uppercase; color: var(--violet); line-height: 1; white-space: nowrap; display: flex; align-items: center; justify-content: flex-start; letter-spacing: 1px; }
-.vtitle.right { left: auto; right: 22px; transform: none; color: var(--pink); }
+.vtitle.right { left: auto; right: 22px; transform: none; color: var(--pink); justify-content: flex-end; } /* reads top-down, so flex-end sits it on the bottom like the left one */
+.vtitle.award { letter-spacing: 0; bottom: 54px; } /* both Awards titles share one bottom line, just above the ◂ / Next / Esc buttons */
 .subhead { position: absolute; left: 140px; top: 30px; right: 160px; font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink); }
 .subhead small { display: block; font-size: 13px; font-weight: 500; letter-spacing: .3px; text-transform: none; color: var(--ink2); margin-top: 4px; }
 .sample { position: absolute; right: 16px; bottom: 12px; font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--ink2); border: 1px solid #3a3a44; border-radius: 4px; padding: 3px 7px; background: #0A0A0C; z-index: 5; }
@@ -435,18 +436,18 @@ selListeners.push(s => fbar.selectAll(".fb-btn").classed("on", f => f.id === s).
 // ---- cards ----
 const CHARTS = [];
 function defineChart(def) { CHARTS.push(def); }
-function fitVTitle(el, max = 66) {
+function fitVTitle(el, max = 66, room) {
   // measure the text itself (the box always fills its column): let the box shrink to the text while fitting
-  const avail = el.classList.contains("right") ? 648 : 520; // the left one stops below the music player in the top-left corner
-  el.dataset.vmax = max;
+  const avail = room || (el.classList.contains("right") ? 648 : 520); // the left one stops below the music player in the top-left corner
+  el.dataset.vmax = max; if (room) el.dataset.vroom = room;
   const top = el.style.top, bot = el.style.bottom;
-  el.style.top = "auto"; el.style.bottom = "36px";
+  el.style.top = "auto"; el.style.bottom = getComputedStyle(el).bottom;
   let fs = max; el.style.fontSize = fs + "px";
   while (el.scrollHeight > avail && fs > 28) { fs -= 2; el.style.fontSize = fs + "px"; }
   el.style.top = top; el.style.bottom = bot;
 }
 // the first fit can run before Montserrat arrives (the fallback font is narrower): fit again once it has
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll(".vtitle").forEach(el => el.dataset.vmax && fitVTitle(el, +el.dataset.vmax)));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll(".vtitle").forEach(el => el.dataset.vmax && fitVTitle(el, +el.dataset.vmax, +el.dataset.vroom || undefined)));
 function scaleSlides() {
   document.querySelectorAll(".slide-wrap").forEach(w => {
     const s = w.querySelector(".slide"); if (s) s.style.transform = `scale(${w.clientWidth / W})`;
@@ -698,7 +699,7 @@ function withSpotify(cb) {
     titlesOut(from, 320);
     const n = src.length, FLY = n > 400 ? 1300 : 1250, STAG = n > 400 ? 700 : 450;
     const order = d3.scaleLinear().domain(d3.extent(src, m => m.x + m.y * 0.3)).range([0, STAG]);
-    later(() => { unplace(from); from.api.afterLeave && from.api.afterLeave(); from.content.style("opacity", 1); d3.select(from.slide).select(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
+    later(() => { unplace(from); from.api.afterLeave && from.api.afterLeave(); from.content.style("opacity", 1); d3.select(from.slide).selectAll(".vtitle").style("translate", null).style("opacity", null); d3.select(from.slide).select(".subhead").style("opacity", null); }, 600);
     titleIn(to, 550);
     // camera: a small zoom pulse on the proxy layer
     morph.style("transform-origin", "50% 50%").style("transform", "scale(1)")
@@ -2691,7 +2692,7 @@ defineChart({
   caption: "Three head-to-head award pairs plus the solo Taste Twins award: the titles slam in, the podium steps up out of the roster, the #1 gets the trinket with a sparkle, then the stat counts up and the receipts list in.",
   build({ svg, content, slide }) {
     // ---- titles: the text sits in an inner span so it can slam in from its edge without fighting core's own title slide ----
-    const vL = slide.select(".vtitle"), vR = slide.append("div").attr("class", "vtitle right");
+    const vL = slide.select(".vtitle").classed("award", true), vR = slide.append("div").attr("class", "vtitle right award");
     const tL = vL.text("").append("span").style("display", "inline-block"), tR = vR.append("span").style("display", "inline-block");
     const vs = svg.append("text").attr("x", 640).attr("y", 310).attr("text-anchor", "middle").attr("font-size", 26).attr("font-weight", 900).attr("fill", "#3A3A46").text("VS");
     const g = svg.append("g");                       // the current tab (rebuilt on every tab change / settle)
@@ -2810,14 +2811,15 @@ defineChart({
 
     // ---- titles ----
     const OFF = "translateX(260px)", ON = "translateX(0px)"; // +x is "towards my own edge" for both (the left title is rotated 180°)
+    const AW_ROOM = 544; // the left title stops just under the music player (its card ends ~124px down); the right one has the full height
     function setTitles() {
       const T = AWARD_TABS[cur];
       function pairSize() { // the two sides of a pair share one size: the smaller of the two fits
         const fs = Math.min(parseFloat(vL.style("font-size")), parseFloat(vR.style("font-size"))) + "px"; vL.style("font-size", fs); vR.style("font-size", fs);
       }
-      if (document.fonts && document.fonts.ready && !T.solo) document.fonts.ready.then(() => setTimeout(() => { if (AWARD_TABS[cur] === T) { fitVTitle(vL.node(), 64); fitVTitle(vR.node(), 64); pairSize(); } }, 0));
+      if (document.fonts && document.fonts.ready && !T.solo) document.fonts.ready.then(() => setTimeout(() => { if (AWARD_TABS[cur] === T) { fitVTitle(vL.node(), 64, AW_ROOM); fitVTitle(vR.node(), 64); pairSize(); } }, 0));
       tL.interrupt().style("transform", null); tR.interrupt().style("transform", null);
-      tL.text(T.A.name); fitVTitle(vL.node(), 64);
+      tL.text(T.A.name); fitVTitle(vL.node(), 64, AW_ROOM);
       vR.style("display", T.solo ? "none" : null); if (!T.solo) { tR.text(T.B.name); fitVTitle(vR.node(), 64); pairSize(); }
       vs.interrupt().attr("transform", null).attr("opacity", 1).attr("display", T.solo ? "none" : null);
       btns.classed("on", (d, i) => i === cur);
