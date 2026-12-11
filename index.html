@@ -2321,7 +2321,7 @@ defineChart({
     const artTop = [...ARTIST_FANS].sort((a, b) => b[1].length - a[1].length || d3.sum(b[1], x => x.c) - d3.sum(a[1], x => x.c)).slice(0, 10)
       .map(([a, fans]) => ({ key: "a" + a.id, title: a.name, sub: `${a.genre.replace("Electronic/Dance", "Electronic")} · ${fmtN(a.listeners)} listeners`, artist: a, fans: fans.slice().sort((x, y) => y.c - x.c).map(x => x.f), cnt: new Map(fans.map(x => [x.f, x.c])), rankOf: i => FRIENDS[i].songs.findIndex(s => s.artist === a) + 1 }));
     const rowY = k => 140 + k * 53, avX = j => 462 + j * 28; // 14 avatars end at x≈839, count follows at ≤x 850
-    const PX = 950, OFF_Y = 420, OFF_R = 12, offX = n => PX + 27 + n * 66; // "not on the board" cluster, under the callouts
+    const PX = 950, OFF_Y = 262, OFF_R = 12, offX = n => PX + 27 + n * 66; // "not on the board" cluster, under the callouts
     const anthem = songsTop[0], topA = artTop[0];
     const fanT = (j, s = 1) => `translate(${avX(j)},0) scale(${s})`;
     // one home avatar per friend: the highest row they appear in, else the "not on the board" cluster
@@ -2382,46 +2382,54 @@ defineChart({
       // three callouts, each in its own group so the entrance can land them one at a time
       const c0 = gP.append("g").attr("class", "co co0"), c1 = gP.append("g").attr("class", "co co1"), c2 = gP.append("g").attr("class", "co co2");
       const anthemTies = songsTop.filter(d => d.fans.length === anthem.fans.length).length;
+      // the group anthem is a Songs-view callout; the most-shared artist an Artists-view one
+      if (mode === "songs") {
       panelTitle(c0, px, 140, anthem.fans.length === N ? `Group anthem · all ${N} lists` : `Group anthem · ${anthem.fans.length} of ${N} lists`);
       c0.append("text").attr("x", px).attr("y", 172).attr("font-size", 24).attr("font-weight", 900).attr("fill", C.pink).text(`“${trunc(anthem.title, 20)}”`);
       c0.append("text").attr("x", px).attr("y", 193).attr("font-size", 13).attr("fill", C.ink2).text(`${anthem.sub} · avg rank #${Math.round(d3.mean(anthem.fans, anthem.rankOf))}`);
       c0.append("text").attr("x", px).attr("y", 212).attr("font-size", 11).attr("fill", C.ink3).text(anthemTies > 1 ? `${anthemTies} songs tie at ${anthem.fans.length} lists; best avg rank wins` : `no other song is on ${anthem.fans.length} lists`);
+      }
       // every artist on the top fan count is part of the tie (same rule as the bracket in the list); song count only orders them
       const aTie = artTop.filter(d => d.fans.length === topA.fans.length), songsOf = d => d3.sum([...d.cnt.values()]);
-      panelTitle(c1, px, 250, aTie.length > 2 ? `Most-shared artist · ${aTie.length}-way tie` : aTie.length > 1 ? "Most-shared artist · tie" : "Most-shared artist");
+      if (mode === "artists") {
+      panelTitle(c1, px, 140, aTie.length > 2 ? `Most-shared artist · ${aTie.length}-way tie` : aTie.length > 1 ? "Most-shared artist · tie" : "Most-shared artist");
       const cav = (g, i, k, x, y, r) => avatar(g.append("g").attr("class", "cav").datum(k).attr("transform", `translate(${x},${y})`), FRIENDS[i], r);
       if (aTie.length === 1) {
-        c1.append("text").attr("x", px).attr("y", 280).attr("font-size", 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(topA.title, 22));
-        c1.append("text").attr("x", px).attr("y", 300).attr("font-size", 12).attr("fill", C.ink2).text(`${topA.fans.length} of ${N} friends · ${songsOf(topA)} songs across their lists`);
-        topA.fans.forEach((i, k) => cav(c1, i, k, px + 10 + k * 22, 322, 10));
+        c1.append("text").attr("x", px).attr("y", 168).attr("font-size", 22).attr("font-weight", 900).attr("fill", C.ink).text(trunc(topA.title, 22));
+        c1.append("text").attr("x", px).attr("y", 187).attr("font-size", 12).attr("fill", C.ink2).text(`${topA.fans.length} of ${N} friends · ${songsOf(topA)} songs across their lists`);
+        topA.fans.forEach((i, k) => cav(c1, i, k, px + 9 + k * 20, 207, 9));
       } else {
         // one line per tied artist: name, then who has them
         aTie.slice(0, 3).forEach((a, t) => {
-          const y = 276 + t * 24, row = c1.append("g").attr("class", t ? "tie2" : null);
+          const y = 166 + t * 24, row = c1.append("g").attr("class", t ? "tie2" : null);
           row.append("text").attr("x", px).attr("y", y).attr("dy", ".35em").attr("font-size", 14).attr("font-weight", 900).attr("fill", C.ink).text(trunc(a.title, 15));
           a.fans.forEach((i, k) => cav(c1, i, k, px + 136 + k * 19, y, 8.5));
         });
         const lead = aTie.filter(d => songsOf(d) === songsOf(aTie[0])), first = n => n.split(" ")[0];
-        const sy = 276 + Math.min(3, aTie.length) * 24 - 2;
+        const sy = 166 + Math.min(3, aTie.length) * 24 - 2;
         c1.append("text").attr("class", "tie2").attr("x", px).attr("y", sy).attr("font-size", 11.5).attr("fill", C.ink2).text(`each lead artist on ${topA.fans.length} of ${N} lists`);
         c1.append("text").attr("class", "tie2").attr("x", px).attr("y", sy + 15).attr("font-size", 11.5).attr("fill", C.ink2)
           .text(`${lead.length > 1 ? lead.map(d => first(d.title)).join(" & ") + " lead" : first(lead[0].title) + " leads"} on lead-artist songs (${songsOf(aTie[0])}${lead.length > 1 ? " each" : ""})`);
       }
       // "TIE" stamp: only visible as a beat during the entrance (settled opacity 0)
       if (aTie.length === 2) { // a 3-way tie is already spelled out in the heading and the list's bracket
-        const st = c1.append("g").attr("class", "stamp").attr("opacity", 0).attr("pointer-events", "none").attr("transform", `translate(${px + 208},334) rotate(-9)`);
+        const st = c1.append("g").attr("class", "stamp").attr("opacity", 0).attr("pointer-events", "none").attr("transform", `translate(${px + 208},222) rotate(-9)`);
         st.append("rect").attr("x", -40).attr("y", -21).attr("width", 80).attr("height", 42).attr("rx", 8).attr("fill", C.bg).attr("stroke", C.pink).attr("stroke-width", 3);
         st.append("text").attr("text-anchor", "middle").attr("dy", ".36em").attr("font-size", 26).attr("font-weight", 900).attr("letter-spacing", 3).attr("fill", C.pink).text("TIE");
       }
+      }
       // playlist rule: a song is in if 2+ friends have it, except Noah Kahan songs, which need 3+ (keeps him from taking over the shuffle)
-      const playlist = [...SONG_FANS].filter(([s, f]) => f.length >= (s.artist.name === "Noah Kahan" ? 3 : 2)).length;
-      // bottom-right corner: count on the left, the playlist QR on the right; the QR itself is the link (click or tap opens Spotify)
-      const QS = 80, QP = 6, qx = px + 290 - QS - QP, qy = 550;
-      panelTitle(c2, px, 528, "Group Wrapped playlist");
-      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", 586).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
-      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 605).attr("font-size", 12).attr("fill", C.ink2).text("songs on 2+ lists");
-      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 620).attr("font-size", 11).attr("fill", C.ink3).text("(Noah Kahan needs 3+)");
-      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", 637).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text(IS_TOUCH ? "Tap the code to open →" : "Scan or click the code →");
+      const plSongs = [...SONG_FANS].filter(([s, f]) => f.length >= (s.artist.name === "Noah Kahan" ? 3 : 2)), playlist = plSongs.length;
+      // bottom-right section: count on the left, the playlist QR on the right; the QR itself is the link (click or tap opens Spotify).
+      // Artists view adds who filled it underneath, so the section starts higher there
+      const Y0 = mode === "artists" ? 372 : 528;
+      const QS = 80, QP = 6, qx = px + 290 - QS - QP, qy = Y0 + 22;
+      c2.append("line").attr("x1", px).attr("x2", px + 290).attr("y1", Y0 - 24).attr("y2", Y0 - 24).attr("stroke", "#2A2A31").attr("stroke-width", 1);
+      panelTitle(c2, px, Y0, "Group Wrapped playlist");
+      c2.append("text").attr("class", "big").datum(playlist).attr("x", px).attr("y", Y0 + 58).attr("font-size", 44).attr("font-weight", 900).attr("fill", C.violet).text(playlist);
+      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", Y0 + 77).attr("font-size", 12).attr("fill", C.ink2).text("songs on 2+ lists");
+      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", Y0 + 92).attr("font-size", 11).attr("fill", C.ink3).text("(Noah Kahan needs 3+)");
+      c2.append("text").attr("class", "bigsub").attr("x", px).attr("y", Y0 + 109).attr("font-size", 11).attr("font-weight", 700).attr("fill", C.pink).text(IS_TOUCH ? "Tap the code to open →" : "Scan or click the code →");
       const qr = c2.append("a").attr("href", "https://open.spotify.com/playlist/4pRRPJ44xtcjHfs52X5Cqt").attr("target", "_blank").attr("rel", "noopener").attr("class", "plqr")
         .style("cursor", "pointer").on("click", ev => ev.stopPropagation())
         .append("g").attr("transform", `translate(${qx},${qy})`);
@@ -2430,7 +2438,24 @@ defineChart({
       qr.append("path").attr("d", QR_D).attr("fill", "#0A0A0C").attr("transform", `scale(${QS / QR_N})`);
       qr.append("path").attr("d", QR_EYES).attr("fill", "#0A0A0C").attr("fill-rule", "evenodd").attr("transform", `scale(${QS / QR_N})`);
       qr.on("mouseenter", () => qr.select(".qrcard").attr("stroke-width", 3)).on("mouseleave", () => qr.select(".qrcard").attr("stroke-width", 0));
-      gP.append("text").attr("class", "hint").attr("x", px).attr("y", 486).attr("font-size", 12).attr("fill", C.ink3).text(hov(mode === "artists" ? "Click an artist to list their songs on our lists." : "Click a row to see where each friend ranks it."));
+      // who filled it (Artists view): each friend's songs on the playlist, two columns of 8, most first
+      if (mode === "artists") {
+        const cnt = new Map(FRIENDS.map(f => [f.id, 0]));
+        plSongs.forEach(([, f]) => f.forEach(i => cnt.set(i, cnt.get(i) + 1)));
+        const who = FRIENDS.map(f => ({ f, n: cnt.get(f.id) })).sort((p, q) => q.n - p.n || p.f.name.localeCompare(q.f.name)), top = who[0].n;
+        const half = Math.ceil(who.length / 2), BW = 86, wy = Y0 + 132;
+        c2.append("text").attr("x", px).attr("y", wy).attr("font-size", 11).attr("font-weight", 800).attr("letter-spacing", 1.5).attr("fill", C.ink3).text("WHO FILLED IT");
+        c2.append("text").attr("x", px + 290).attr("y", wy).attr("text-anchor", "end").attr("font-size", 11).attr("fill", C.ink3).text("songs each");
+        who.forEach((d, n) => {
+          const x0 = px + (n < half ? 0 : 152), y = wy + 22 + (n % half) * 20, row = c2.append("g").attr("class", "who");
+          avatar(row.append("g").attr("transform", `translate(${x0 + 8},${y})`), d.f, 8, { trinkets: false });
+          row.append("rect").attr("x", x0 + 22).attr("y", y - 3.5).attr("width", BW).attr("height", 7).attr("rx", 3.5).attr("fill", "#1A1A1E");
+          row.append("rect").attr("x", x0 + 22).attr("y", y - 3.5).attr("width", BW * d.n / top).attr("height", 7).attr("rx", 3.5).attr("fill", d.f.color);
+          row.append("text").attr("x", x0 + 136).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end").attr("font-size", 11.5).attr("font-weight", 800).attr("fill", C.ink).text(d.n);
+          tipOn(row, () => `<b style="color:${d.f.color}">${d.f.name}</b><br><span class="muted">${d.n} of the ${playlist} playlist songs are on their list</span>`);
+        });
+      }
+      gP.append("text").attr("class", "hint").attr("x", px).attr("y", mode === "artists" ? 318 : 486).attr("font-size", 12).attr("fill", C.ink3).text(hov(mode === "artists" ? "Click an artist to list their songs on our lists." : "Click a row to see where each friend ranks it."));
     }
     function draw() {
       g.selectAll("*").interrupt(); gN.selectAll("*").interrupt();

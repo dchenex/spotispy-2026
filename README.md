@@ -397,6 +397,7 @@ Times come from the project's file timestamps (Pacific time), so they're approxi
 - **19:55** · Music League roasts list the next five: Styles (own picks) — Lianne 14, Jacky 12, Jacqulyn 10, then Tran, Kevin and Kelsey on 6; Jacqulyn (others' picks) — Styles 18, Kelsey 13, Lianne 11, Chris 9, AJ 9. Instagram roast video re-recorded
 - **Thu 10 Dec 02:20** · Trinket fidelity pass: fine detail layered on every drawn trinket (quilted headphone cushions, top-hat sheen, kernel creases, confetti, hinge screws, cloth folds, shako braid, slat depth, stitched propeller seams, gem facets, mic mesh rim, engraved opera glasses). Placement and sizes unchanged; detail only draws on avatars big enough to show it. all 16 Instagram videos re-recorded
 - **05:05** · Link preview regenerated from the current Fest poster (Olivia Dean / Olivia Rodrigo headlining, Noah Kahan special guest) with "16 friends · 1,600 songs"; new file name preview-4.jpg so apps fetch it fresh
+- 💡 **19:45** · Most Shared: the right column follows the view. Artists shows the most-shared artist (moved up and tightened); Songs shows the group anthem. Everything about the playlist is grouped bottom-right under a **Group Wrapped playlist** heading: the 138, the QR and, on Artists, a new **Who filled it** chart of each friend's songs on the playlist (Hanni 35, Jacqulyn and Lianne 33 … Brett 5). "Not on the board" moves up under the callout. Clicking a row still swaps the column for that artist's songs or the rank breakdown.
 
 ### Instagram page (`instagram.html`)
 
